@@ -2,7 +2,26 @@
 
 A single-page calculator that compares the ways to buy Microsoft Copilot Credits over a 12-month term and flags the cheapest.
 
-Open `index.html` in a browser. There's nothing to install or build.
+Open `index.html` in a browser. There's nothing to install or build. Click **? How to use this tool** at the top of the page for the same instructions in the app.
+
+## How to use it
+
+1. **Enter average monthly usage.** The Copilot Credits the customer uses in a typical month. Find it in the Power Platform admin center (Licensing → Copilot Studio) or the Azure cost report for the Copilot Studio meter.
+2. **Set the months.** 12 for a full year, or fewer for part of the term (a 6-month pilot, say).
+3. **Add P3 special pricing (optional).** Click **+ Add P3 special pricing**, pick the type and enter the value. See [P3 special pricing](#p3-special-pricing).
+4. **Click Compute.** The cheapest option is tagged **Best**.
+
+### Reading the results
+
+| Column | Meaning |
+|---|---|
+| Credits used | What the customer consumes |
+| Credits bought | What they pay for; a gap means credits expire unused |
+| Term cost | Total spend for the months entered |
+| $/credit used | Real price per credit consumed, including waste (PAYG is $0.0100) |
+| Notes | Packs per month, P3 tier chosen, any PAYG overflow |
+
+Before quoting a customer, confirm current prices with Microsoft or your distributor. If usage swings a lot month to month, or the customer has an Azure commitment (MACC) to burn down, P3 may be worth more than the table shows.
 
 ## Options compared
 

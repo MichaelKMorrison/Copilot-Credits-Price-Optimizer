@@ -18,7 +18,7 @@
     button.secondary { background:transparent; color:#93c5fd; border:1px dashed #374151; }
     select { padding:8px; margin:4px 0; border-radius:4px; border:1px solid #374151; width:100%; box-sizing:border-box; }
     .promo { border:1px solid #374151; border-radius:6px; padding:4px 10px 10px; margin-top:8px; }
-    .promo-tag { background:#f59e0b; color:#111827; padding:1px 6px; border-radius:6px; font-size:11px; margin-left:4px; }
+    .promo-tag { white-space:nowrap; display:inline-block; background:#f59e0b; color:#111827; padding:1px 6px; border-radius:6px; font-size:11px; margin-left:4px; }
     .error { color:#f87171; font-size:13px; min-height:1em; }
     table { width:100%; border-collapse:collapse; margin-top:12px; }
     th, td { border-bottom:1px solid #374151; padding:8px; text-align:right; }
@@ -26,6 +26,10 @@
     .best { background:#10b981; color:#fff; padding:2px 6px; border-radius:6px; font-size:12px; }
     .muted { color:#9ca3af; font-size:12px; }
     .note { background:#111827; border-left:3px solid #f59e0b; color:#e5e7eb; font-size:14px; padding:10px 14px; border-radius:4px; margin:0 0 12px; }
+    .help-btn { width:auto; padding:6px 14px; margin-top:8px; }
+    .help { max-width:1160px; margin:0 auto 4px; line-height:1.5; font-size:14px; }
+    .help h3 { margin:14px 0 4px; font-size:15px; }
+    .help li { margin:3px 0; }
     footer { max-width:1200px; margin:auto; padding:0 20px 20px; color:#9ca3af; font-size:12px; }
   </style>
 </head>
@@ -33,7 +37,43 @@
 <header>
   <h1>Copilot Credits Price Optimizer</h1>
   <p>Compare pay-as-you-go, capacity packs, the Copilot Credit Pre-Purchase Plan (P3) and hybrids over a 12-month term.</p>
+  <button type="button" class="secondary help-btn" id="helpToggle" onclick="toggleHelp()">? How to use this tool</button>
 </header>
+<section id="helpBox" class="card help" hidden>
+  <h2>How to use this tool</h2>
+  <ol>
+    <li><strong>Enter average monthly usage.</strong> Type the number of Copilot Credits the customer uses in a typical month. Find it in the Power Platform admin center (Licensing &rarr; Copilot Studio) or the Azure cost report for the Copilot Studio meter.</li>
+    <li><strong>Set the months.</strong> Leave it at 12 for a full year. Use fewer if the customer only needs credits for part of the term, for example a 6-month pilot.</li>
+    <li><strong>Add P3 special pricing (optional).</strong> If Microsoft is offering a P3 promotion, click <em>+ Add P3 special pricing</em>, pick the type and enter the value:
+      <ul>
+        <li><em>Percent off</em>: 10 = 10% off each P3 tier.</li>
+        <li><em>Bonus credits</em>: 100 = buy one, get one free.</li>
+        <li><em>Dollar amount off</em>: taken off each tier's price.</li>
+      </ul>
+    </li>
+    <li><strong>Click Compute.</strong> The table updates, and the cheapest option is tagged <span class="best">Best</span>.</li>
+  </ol>
+  <h3>Reading the results</h3>
+  <ul>
+    <li><strong>Credits used</strong>: what the customer consumes. <strong>Credits bought</strong>: what they pay for. A gap means credits expire unused.</li>
+    <li><strong>Term cost</strong>: total spend for the months entered.</li>
+    <li><strong>$/credit used</strong>: the real price per credit consumed, including waste. Compare with PAYG at $0.0100.</li>
+    <li><strong>Notes</strong>: how many packs, which P3 tier, and any PAYG overflow.</li>
+  </ul>
+  <h3>The five options</h3>
+  <ul>
+    <li><strong>Pay-as-you-go</strong>: $0.01 per credit, billed through Azure, no commitment.</li>
+    <li><strong>Capacity packs</strong>: $200/month for 25,000 credits, rounded up to whole packs. Unused credits expire each month.</li>
+    <li><strong>Capacity packs + PAYG</strong>: whole packs, then PAYG or one more pack for the remainder, whichever is cheaper.</li>
+    <li><strong>P3 commit</strong>: the smallest Pre-Purchase Plan tier that covers the year's usage. Paid up front; unused credits expire at the end of the term.</li>
+    <li><strong>P3 commit + PAYG</strong>: tests every P3 tier with PAYG for anything over it and keeps the cheapest.</li>
+  </ul>
+  <h3>Before you quote a customer</h3>
+  <ul>
+    <li>Confirm current prices with Microsoft or your distributor; they change.</li>
+    <li>The tool uses one average month. If usage swings a lot, or the customer has an Azure commitment (MACC) to burn down, P3 may be worth more than the table shows.</li>
+  </ul>
+</section>
 <main>
   <section class="card">
     <h2>Inputs</h2>
@@ -217,6 +257,11 @@ function updatePromoHint() {
   const [label, hint] = PROMO_TEXT[document.getElementById("promoType").value];
   document.getElementById("promoValueLabel").textContent = label;
   document.getElementById("promoHint").textContent = hint;
+}
+function toggleHelp() {
+  const box = document.getElementById("helpBox");
+  box.hidden = !box.hidden;
+  document.getElementById("helpToggle").textContent = box.hidden ? "? How to use this tool" : "× Hide instructions";
 }
 function togglePromo() {
   const box = document.getElementById("promoBox");
