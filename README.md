@@ -9,7 +9,8 @@ Open `index.html` in a browser. There's nothing to install or build. Click **? H
 1. **Enter average monthly usage.** The Copilot Credits the customer uses in a typical month. Find it in the Power Platform admin center (Licensing → Copilot Studio) or the Azure cost report for the Copilot Studio meter.
 2. **Set the months.** 12 for a full year, or fewer for part of the term (a 6-month pilot, say).
 3. **Add P3 special pricing (optional).** Click **+ Add P3 special pricing**, pick the type and enter the value. See [P3 special pricing](#p3-special-pricing).
-4. **Click Compute.** The cheapest option is tagged **Best**.
+4. **Enter the MACC shortfall (optional).** If the customer expects to miss their Azure Consumption Commitment, enter the dollars they'd still owe. PAYG and P3 spend burns that down at no extra cost; capacity packs don't count. A **Net cost after MACC** column appears and **Best** is picked from it.
+5. **Click Compute.** The cheapest option is tagged **Best**.
 
 ### Reading the results
 
@@ -18,10 +19,11 @@ Open `index.html` in a browser. There's nothing to install or build. Click **? H
 | Credits used | What the customer consumes |
 | Credits bought | What they pay for; a gap means credits expire unused |
 | Term cost | Total spend for the months entered |
-| $/credit used | Real price per credit consumed, including waste (PAYG is $0.0100) |
+| Net cost after MACC | Shown only with a shortfall entered: term cost minus spend that burns down MACC money owed anyway |
+| $/credit used | Real price per credit consumed, including waste, after MACC if entered (PAYG is $0.0100) |
 | Notes | Packs per month, P3 tier chosen, any PAYG overflow |
 
-Before quoting a customer, confirm current prices with Microsoft or your distributor. If usage swings a lot month to month, or the customer has an Azure commitment (MACC) to burn down, P3 may be worth more than the table shows.
+Before quoting a customer, confirm current prices with Microsoft or your distributor. If usage swings a lot month to month, P3 may be worth more than the table shows. Confirm with Microsoft that the customer's MACC covers Copilot Credit spend.
 
 ## Options compared
 
@@ -29,7 +31,7 @@ Before quoting a customer, confirm current prices with Microsoft or your distrib
 |---|---|
 | Pay-as-you-go | $0.01 per credit |
 | Capacity packs | $200 per month for 25,000 credits, rounded up to whole packs; unused credits expire monthly |
-| Capacity packs + PAYG | Whole packs, then PAYG or one more pack for the remainder, whichever costs less |
+| Capacity packs + PAYG | The mix of whole packs and PAYG with the lowest cost, net of MACC if entered |
 | P3 commit | Smallest Pre-Purchase Plan tier that covers the term's usage; one year, paid up front |
 | P3 commit + PAYG | Every P3 tier tested with PAYG for any overflow; the cheapest is shown |
 
@@ -68,7 +70,7 @@ Checked December 2026. Verify before quoting a customer.
 
 - Uses one average monthly figure; it doesn't model seasonal usage.
 - Doesn't model stacking multiple P3 plans, or combining P3 with capacity packs.
-- Ignores MACC drawdown, which can make P3 worth more to a customer than the price alone shows.
+- Treats the MACC shortfall as one figure for the term; it doesn't model other Azure spend changing during the year.
 
 ## License
 

@@ -51,27 +51,30 @@
         <li><em>Dollar amount off</em>: taken off each tier's price.</li>
       </ul>
     </li>
+    <li><strong>Enter the MACC shortfall (optional).</strong> If the customer has an Azure Consumption Commitment (MACC) they expect to miss, enter the dollars they'd still owe. PAYG and P3 spend burns that down, so it costs them nothing extra up to that amount. Capacity packs don't count. A <em>Net cost after MACC</em> column appears, and <span class="best">Best</span> is picked from it.</li>
     <li><strong>Click Compute.</strong> The table updates, and the cheapest option is tagged <span class="best">Best</span>.</li>
   </ol>
   <h3>Reading the results</h3>
   <ul>
     <li><strong>Credits used</strong>: what the customer consumes. <strong>Credits bought</strong>: what they pay for. A gap means credits expire unused.</li>
     <li><strong>Term cost</strong>: total spend for the months entered.</li>
-    <li><strong>$/credit used</strong>: the real price per credit consumed, including waste. Compare with PAYG at $0.0100.</li>
+    <li><strong>Net cost after MACC</strong> (only with a shortfall entered): term cost minus the part that burns down MACC money the customer would owe anyway.</li>
+    <li><strong>$/credit used</strong>: the real price per credit consumed, including waste (after MACC, if entered). Compare with PAYG at $0.0100.</li>
     <li><strong>Notes</strong>: how many packs, which P3 tier, and any PAYG overflow.</li>
   </ul>
   <h3>The five options</h3>
   <ul>
     <li><strong>Pay-as-you-go</strong>: $0.01 per credit, billed through Azure, no commitment.</li>
     <li><strong>Capacity packs</strong>: $200/month for 25,000 credits, rounded up to whole packs. Unused credits expire each month.</li>
-    <li><strong>Capacity packs + PAYG</strong>: whole packs, then PAYG or one more pack for the remainder, whichever is cheaper.</li>
+    <li><strong>Capacity packs + PAYG</strong>: the mix of whole packs and PAYG with the lowest cost (net of MACC, if entered).</li>
     <li><strong>P3 commit</strong>: the smallest Pre-Purchase Plan tier that covers the year's usage. Paid up front; unused credits expire at the end of the term.</li>
     <li><strong>P3 commit + PAYG</strong>: tests every P3 tier with PAYG for anything over it and keeps the cheapest.</li>
   </ul>
   <h3>Before you quote a customer</h3>
   <ul>
     <li>Confirm current prices with Microsoft or your distributor; they change.</li>
-    <li>The tool uses one average month. If usage swings a lot, or the customer has an Azure commitment (MACC) to burn down, P3 may be worth more than the table shows.</li>
+    <li>The tool uses one average month. If usage swings a lot month to month, P3 may be worth more than the table shows.</li>
+    <li>Confirm with Microsoft that the customer's MACC covers Copilot Credit spend, and get the shortfall figure from their Azure account team.</li>
   </ul>
 </section>
 <main>
@@ -82,6 +85,9 @@
     <label for="months">Months of usage in the 12-month term</label>
     <input type="number" id="months" value="12" min="1" max="12" step="1" />
     <p class="hint">P3 is a one-year, pay-up-front plan, so it's priced against total usage for the term. Capacity packs and PAYG are priced per month.</p>
+    <label for="macc">Expected Azure MACC shortfall ($, optional)</label>
+    <input type="number" id="macc" value="" min="0" step="any" placeholder="Leave blank if no MACC" />
+    <p class="hint">Money the customer will owe Microsoft anyway if they miss their Azure commitment. PAYG and P3 spend counts toward MACC; capacity packs (bought in the Microsoft 365 admin center) don't.</p>
     <button type="button" class="secondary" id="promoToggle" onclick="togglePromo()">+ Add P3 special pricing</button>
     <div id="promoBox" class="promo" hidden>
       <label for="promoType">Promotion type</label>
@@ -103,7 +109,7 @@
     <table>
       <thead>
         <tr>
-          <th>Option</th><th>Credits used</th><th>Credits bought</th><th>Term cost</th><th>$/credit used</th><th>Notes</th>
+          <th>Option</th><th>Credits used</th><th>Credits bought</th><th>Term cost</th><th class="macc-col">Net cost after MACC</th><th>$/credit used</th><th>Notes</th>
         </tr>
       </thead>
       <tbody id="resultsBody"></tbody>
@@ -137,7 +143,7 @@ const tiers = [
 // 1. PAYG only
 function paygCost(monthly, months) {
   const used = monthly * months;
-  return { used, bought: used, cost: used * PAYG_PRICE, notes: "No commitment" };
+  return { used, bought: used, cost: used * PAYG_PRICE, azure: used * PAYG_PRICE, notes: "No commitment" };
 }
 
 // 2. Capacity packs only: round up to whole packs each month; unused credits expire monthly
@@ -147,24 +153,31 @@ function packOnlyCost(monthly, months) {
     used: monthly * months,
     bought: packs * PACK_SIZE * months,
     cost: packs * PACK_PRICE * months,
+    azure: 0,
     notes: `${packs} pack${packs === 1 ? "" : "s"}/month; unused credits expire monthly`
   };
 }
 
-// 3. Capacity packs + PAYG: whole packs, then the cheaper of PAYG or one more pack for the remainder
-function packHybridCost(monthly, months) {
-  const fullPacks = Math.floor(monthly / PACK_SIZE);
-  const leftover = monthly - fullPacks * PACK_SIZE;
-  const leftoverCost = Math.min(leftover * PAYG_PRICE, leftover > 0 ? PACK_PRICE : 0);
-  const extraPack = leftover > 0 && PACK_PRICE < leftover * PAYG_PRICE;
-  const packs = fullPacks + (extraPack ? 1 : 0);
-  const monthlyCost = fullPacks * PACK_PRICE + leftoverCost;
-  return {
-    used: monthly * months,
-    bought: (packs * PACK_SIZE + (extraPack ? 0 : leftover)) * months,
-    cost: monthlyCost * months,
-    notes: `${packs} pack${packs === 1 ? "" : "s"}/month` + (!extraPack && leftover > 0 ? ` + ${leftover.toLocaleString()} PAYG credits/month` : "")
-  };
+// 3. Capacity packs + PAYG: try every pack count from 0 up to full coverage, cover the rest with PAYG,
+// and keep the lowest net cost (PAYG counts toward MACC; packs don't). Ties go to the lower gross cost.
+function packHybridCost(monthly, months, shortfall = 0) {
+  let best = null;
+  for (let packs = 0; packs <= Math.ceil(monthly / PACK_SIZE); packs++) {
+    const paygCredits = Math.max(0, monthly - packs * PACK_SIZE);
+    const azure = paygCredits * PAYG_PRICE * months;
+    const cost = packs * PACK_PRICE * months + azure;
+    const net = cost - Math.min(azure, shortfall);
+    if (!best || net < best.net - 1e-9 || (Math.abs(net - best.net) < 1e-9 && cost < best.cost)) {
+      best = {
+        used: monthly * months,
+        bought: (packs * PACK_SIZE + paygCredits) * months,
+        cost, azure, net,
+        notes: (packs > 0 ? `${packs} pack${packs === 1 ? "" : "s"}/month` : "No packs") +
+               (paygCredits > 0 ? ` + ${paygCredits.toLocaleString()} PAYG credits/month` : "")
+      };
+    }
+  }
+  return best;
 }
 
 // Apply a P3 promotion to every tier.
@@ -196,6 +209,7 @@ function commitOnlyCost(termUsage, p3) {
     used: termUsage,
     bought: tier.credits + overage,
     cost: tier.cost + overage * PAYG_PRICE,
+    azure: tier.cost + overage * PAYG_PRICE,
     notes: `Tier ${tier.tier} (${(tier.discount * 100).toFixed(0)}% off list)` + (overage > 0 ? `; ${overage.toLocaleString()} over tier 9 at PAYG` : "; unused credits expire at term end")
   };
 }
@@ -213,6 +227,7 @@ function commitHybridCost(termUsage, p3) {
     used: termUsage,
     bought: tier.credits + overflow,
     cost,
+    azure: cost,
     notes: `Tier ${tier.tier}` + (overflow > 0 ? ` + ${overflow.toLocaleString()} PAYG credits` : " (no PAYG needed)")
   };
 }
@@ -222,6 +237,9 @@ function readInputs() {
   const months = Number(document.getElementById("months").value);
   if (!Number.isFinite(monthly) || monthly <= 0 || !Number.isInteger(monthly)) return { error: "Enter a whole number of credits above 0." };
   if (!Number.isInteger(months) || months < 1 || months > 12) return { error: "Months must be a whole number from 1 to 12." };
+  const maccRaw = document.getElementById("macc").value.trim();
+  const shortfall = maccRaw === "" ? 0 : Number(maccRaw);
+  if (!Number.isFinite(shortfall) || shortfall < 0) return { error: "MACC shortfall must be 0 or more, or blank." };
   let promo = null;
   if (!document.getElementById("promoBox").hidden) {
     const type = document.getElementById("promoType").value;
@@ -230,20 +248,20 @@ function readInputs() {
     if (type === "percent" && value >= 100) return { error: "Percent off must be below 100." };
     if (value > 0) promo = { type, value };
   }
-  return { monthly, months, promo };
+  return { monthly, months, promo, shortfall };
 }
 
-function computeAll(monthly, months, promo = null) {
+function computeAll(monthly, months, promo = null, shortfall = 0) {
   const termUsage = monthly * months;
   const p3 = applyPromo(tiers, promo);
   const tag = promo ? ` <span class='promo-tag'>${promoLabel(promo)}</span>` : "";
   return [
     { label: "Pay-as-you-go",        ...paygCost(monthly, months) },
     { label: "Capacity packs",       ...packOnlyCost(monthly, months) },
-    { label: "Capacity packs + PAYG",...packHybridCost(monthly, months) },
+    { label: "Capacity packs + PAYG",...packHybridCost(monthly, months, shortfall) },
     { label: "P3 commit",      tag,  ...commitOnlyCost(termUsage, p3) },
     { label: "P3 commit + PAYG", tag,...commitHybridCost(termUsage, p3) }
-  ];
+  ].map(r => ({ ...r, net: r.cost - Math.min(r.azure, shortfall) }));
 }
 
 const fmtUsd = n => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -278,18 +296,23 @@ function computeAndRender() {
   if (input.error) { errEl.textContent = input.error; document.getElementById("summary").textContent = ""; return; }
   errEl.textContent = "";
 
-  const rows = computeAll(input.monthly, input.months, input.promo);
-  const bestCost = Math.min(...rows.map(r => r.cost));
-  const payg = rows[0].cost;
+  const useMacc = input.shortfall > 0;
+  document.querySelectorAll(".macc-col").forEach(el => el.hidden = !useMacc);
+  const rows = computeAll(input.monthly, input.months, input.promo, input.shortfall);
+  const score = r => useMacc ? r.net : r.cost;
+  const bestCost = Math.min(...rows.map(score));
+  const bestGross = Math.min(...rows.filter(r => Math.abs(score(r) - bestCost) < 0.005).map(r => r.cost));
+  const payg = score(rows[0]);
 
   rows.forEach(r => {
     const tr = document.createElement("tr");
-    const isBest = Math.abs(r.cost - bestCost) < 0.005;
+    const isBest = Math.abs(score(r) - bestCost) < 0.005 && Math.abs(r.cost - bestGross) < 0.005;
     tr.innerHTML = `<td>${r.label}${r.tag || ""}${isBest ? " <span class='best'>Best</span>" : ""}</td>
       <td>${r.used.toLocaleString()}</td>
       <td>${r.bought.toLocaleString()}</td>
       <td>${fmtUsd(r.cost)}</td>
-      <td>${(r.cost / r.used).toFixed(4)}</td>
+      ${useMacc ? `<td>${fmtUsd(r.net)}</td>` : ""}
+      <td>${(score(r) / r.used).toFixed(4)}</td>
       <td>${r.notes}</td>`;
     tbody.appendChild(tr);
   });
@@ -297,7 +320,8 @@ function computeAndRender() {
   const saving = payg - bestCost;
   document.getElementById("summary").textContent =
     `${(input.monthly * input.months).toLocaleString()} credits over ${input.months} month${input.months === 1 ? "" : "s"}. ` +
-    (saving > 0.005 ? `Best option saves ${fmtUsd(saving)} (${(saving / payg * 100).toFixed(1)}%) vs PAYG.` : "PAYG is the cheapest option.") +
+    (useMacc ? `Ranked by net cost after a ${fmtUsd(input.shortfall)} MACC shortfall. ` : "") +
+    (saving > 0.005 ? `Best option saves ${fmtUsd(saving)}${payg > 0 ? ` (${(saving / payg * 100).toFixed(1)}%)` : ""} vs PAYG.` : "PAYG is the cheapest option.") +
     (input.promo ? ` P3 rows include your promotion (${promoLabel(input.promo)}).` : "");
 }
 
