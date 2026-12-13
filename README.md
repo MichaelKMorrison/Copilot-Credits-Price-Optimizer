@@ -14,6 +14,16 @@ Open `index.html` in a browser. There's nothing to install or build.
 | P3 commit | Smallest Pre-Purchase Plan tier that covers the term's usage; one year, paid up front |
 | P3 commit + PAYG | Every P3 tier tested with PAYG for any overflow; the cheapest is shown |
 
+## P3 special pricing
+
+Click **+ Add P3 special pricing** to apply a promotion to every P3 tier:
+
+- **Percent off**: 10 = 10% off each tier's price.
+- **Bonus credits**: extra credits at the same price. 100 = buy one, get one free.
+- **Dollar amount off**: subtracted from each tier's price.
+
+PAYG and capacity pack prices aren't affected.
+
 ## P3 tiers
 
 | Tier | Credits | Discount | $/credit | Price |

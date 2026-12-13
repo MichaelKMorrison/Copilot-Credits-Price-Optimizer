@@ -15,6 +15,10 @@
     .hint { color:#9ca3af; font-size:12px; margin:2px 0 0; }
     input, button { padding:8px; margin:4px 0; border-radius:4px; border:1px solid #374151; width:100%; box-sizing:border-box; }
     button { background:#2563eb; color:#fff; border:none; cursor:pointer; margin-top:12px; }
+    button.secondary { background:transparent; color:#93c5fd; border:1px dashed #374151; }
+    select { padding:8px; margin:4px 0; border-radius:4px; border:1px solid #374151; width:100%; box-sizing:border-box; }
+    .promo { border:1px solid #374151; border-radius:6px; padding:4px 10px 10px; margin-top:8px; }
+    .promo-tag { background:#f59e0b; color:#111827; padding:1px 6px; border-radius:6px; font-size:11px; margin-left:4px; }
     .error { color:#f87171; font-size:13px; min-height:1em; }
     table { width:100%; border-collapse:collapse; margin-top:12px; }
     th, td { border-bottom:1px solid #374151; padding:8px; text-align:right; }
@@ -38,6 +42,18 @@
     <label for="months">Months of usage in the 12-month term</label>
     <input type="number" id="months" value="12" min="1" max="12" step="1" />
     <p class="hint">P3 is a one-year, pay-up-front plan, so it's priced against total usage for the term. Capacity packs and PAYG are priced per month.</p>
+    <button type="button" class="secondary" id="promoToggle" onclick="togglePromo()">+ Add P3 special pricing</button>
+    <div id="promoBox" class="promo" hidden>
+      <label for="promoType">Promotion type</label>
+      <select id="promoType" onchange="updatePromoHint()">
+        <option value="percent">Percent off P3 price</option>
+        <option value="bonus">Bonus credits (e.g. buy one, get one free)</option>
+        <option value="dollars">Dollar amount off P3 price</option>
+      </select>
+      <label for="promoValue" id="promoValueLabel">Percent off</label>
+      <input type="number" id="promoValue" value="10" min="0" step="any" />
+      <p class="hint" id="promoHint"></p>
+    </div>
     <button onclick="computeAndRender()">Compute</button>
     <p class="error" id="error"></p>
   </section>
@@ -111,22 +127,43 @@ function packHybridCost(monthly, months) {
   };
 }
 
+// Apply a P3 promotion to every tier.
+// percent: % off the tier price; bonus: % extra credits at the same price (100 = buy one, get one free);
+// dollars: flat $ off the tier price (never below $0).
+function applyPromo(baseTiers, promo) {
+  if (!promo) return baseTiers;
+  return baseTiers.map(t => {
+    let credits = t.credits, cost = t.cost;
+    if (promo.type === "percent") cost = t.cost * (1 - promo.value / 100);
+    if (promo.type === "bonus")   credits = Math.round(t.credits * (1 + promo.value / 100));
+    if (promo.type === "dollars") cost = Math.max(0, t.cost - promo.value);
+    return { ...t, credits, cost };
+  });
+}
+
+function promoLabel(promo) {
+  if (!promo) return "";
+  if (promo.type === "percent") return `${promo.value}% off`;
+  if (promo.type === "bonus")   return promo.value === 100 ? "buy one, get one free" : `${promo.value}% bonus credits`;
+  return `${fmtUsd(promo.value)} off`;
+}
+
 // 4. P3 only: smallest tier that covers term usage; above tier 9, overage goes to PAYG
-function commitOnlyCost(termUsage) {
-  const tier = tiers.find(t => t.credits >= termUsage) || tiers[tiers.length - 1];
+function commitOnlyCost(termUsage, p3) {
+  const tier = p3.find(t => t.credits >= termUsage) || p3[p3.length - 1];
   const overage = Math.max(0, termUsage - tier.credits);
   return {
     used: termUsage,
     bought: tier.credits + overage,
     cost: tier.cost + overage * PAYG_PRICE,
-    notes: `Tier ${tier.tier} (${(tier.discount * 100).toFixed(0)}% off)` + (overage > 0 ? `; ${overage.toLocaleString()} over tier 9 at PAYG` : "; unused credits expire at term end")
+    notes: `Tier ${tier.tier} (${(tier.discount * 100).toFixed(0)}% off list)` + (overage > 0 ? `; ${overage.toLocaleString()} over tier 9 at PAYG` : "; unused credits expire at term end")
   };
 }
 
 // 5. P3 + PAYG: try every tier and pay PAYG for any overflow; keep the cheapest
-function commitHybridCost(termUsage) {
+function commitHybridCost(termUsage, p3) {
   let best = null;
-  for (const t of tiers) {
+  for (const t of p3) {
     const overflow = Math.max(0, termUsage - t.credits);
     const cost = t.cost + overflow * PAYG_PRICE;
     if (!best || cost < best.cost) best = { tier: t, overflow, cost };
@@ -145,21 +182,48 @@ function readInputs() {
   const months = Number(document.getElementById("months").value);
   if (!Number.isFinite(monthly) || monthly <= 0 || !Number.isInteger(monthly)) return { error: "Enter a whole number of credits above 0." };
   if (!Number.isInteger(months) || months < 1 || months > 12) return { error: "Months must be a whole number from 1 to 12." };
-  return { monthly, months };
+  let promo = null;
+  if (!document.getElementById("promoBox").hidden) {
+    const type = document.getElementById("promoType").value;
+    const value = Number(document.getElementById("promoValue").value);
+    if (!Number.isFinite(value) || value < 0) return { error: "Enter a promotion value of 0 or more." };
+    if (type === "percent" && value >= 100) return { error: "Percent off must be below 100." };
+    if (value > 0) promo = { type, value };
+  }
+  return { monthly, months, promo };
 }
 
-function computeAll(monthly, months) {
+function computeAll(monthly, months, promo = null) {
   const termUsage = monthly * months;
+  const p3 = applyPromo(tiers, promo);
+  const tag = promo ? ` <span class='promo-tag'>${promoLabel(promo)}</span>` : "";
   return [
     { label: "Pay-as-you-go",        ...paygCost(monthly, months) },
     { label: "Capacity packs",       ...packOnlyCost(monthly, months) },
     { label: "Capacity packs + PAYG",...packHybridCost(monthly, months) },
-    { label: "P3 commit",            ...commitOnlyCost(termUsage) },
-    { label: "P3 commit + PAYG",     ...commitHybridCost(termUsage) }
+    { label: "P3 commit",      tag,  ...commitOnlyCost(termUsage, p3) },
+    { label: "P3 commit + PAYG", tag,...commitHybridCost(termUsage, p3) }
   ];
 }
 
 const fmtUsd = n => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const PROMO_TEXT = {
+  percent: ["Percent off", "Applied to every P3 tier's price. 10 = 10% off."],
+  bonus:   ["Bonus credits (%)", "Extra credits at the same price. 100 = buy one, get one free; 50 = 50% more credits."],
+  dollars: ["Dollar amount off ($)", "Subtracted from the P3 tier price."]
+};
+function updatePromoHint() {
+  const [label, hint] = PROMO_TEXT[document.getElementById("promoType").value];
+  document.getElementById("promoValueLabel").textContent = label;
+  document.getElementById("promoHint").textContent = hint;
+}
+function togglePromo() {
+  const box = document.getElementById("promoBox");
+  box.hidden = !box.hidden;
+  document.getElementById("promoToggle").textContent = box.hidden ? "+ Add P3 special pricing" : "− Remove P3 special pricing";
+  computeAndRender();
+}
 
 function computeAndRender() {
   const errEl = document.getElementById("error");
@@ -169,14 +233,14 @@ function computeAndRender() {
   if (input.error) { errEl.textContent = input.error; document.getElementById("summary").textContent = ""; return; }
   errEl.textContent = "";
 
-  const rows = computeAll(input.monthly, input.months);
+  const rows = computeAll(input.monthly, input.months, input.promo);
   const bestCost = Math.min(...rows.map(r => r.cost));
   const payg = rows[0].cost;
 
   rows.forEach(r => {
     const tr = document.createElement("tr");
     const isBest = Math.abs(r.cost - bestCost) < 0.005;
-    tr.innerHTML = `<td>${r.label}${isBest ? " <span class='best'>Best</span>" : ""}</td>
+    tr.innerHTML = `<td>${r.label}${r.tag || ""}${isBest ? " <span class='best'>Best</span>" : ""}</td>
       <td>${r.used.toLocaleString()}</td>
       <td>${r.bought.toLocaleString()}</td>
       <td>${fmtUsd(r.cost)}</td>
@@ -188,11 +252,12 @@ function computeAndRender() {
   const saving = payg - bestCost;
   document.getElementById("summary").textContent =
     `${(input.monthly * input.months).toLocaleString()} credits over ${input.months} month${input.months === 1 ? "" : "s"}. ` +
-    (saving > 0.005 ? `Best option saves ${fmtUsd(saving)} (${(saving / payg * 100).toFixed(1)}%) vs PAYG.` : "PAYG is the cheapest option.");
+    (saving > 0.005 ? `Best option saves ${fmtUsd(saving)} (${(saving / payg * 100).toFixed(1)}%) vs PAYG.` : "PAYG is the cheapest option.") +
+    (input.promo ? ` P3 rows include your promotion (${promoLabel(input.promo)}).` : "");
 }
 
 if (typeof module !== "undefined") module.exports = { tiers, computeAll };
-else computeAndRender();
+else { updatePromoHint(); computeAndRender(); }
 </script>
 </body>
 </html>
