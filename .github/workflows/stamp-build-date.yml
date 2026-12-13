@@ -1,0 +1,38 @@
+name: Stamp last compiled date
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stamp-build-date
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    # Skip the commit this workflow makes itself
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Write today's date (Pacific time) into index.html
+        run: |
+          DATE=$(TZ=America/Los_Angeles date +"%B %-d, %Y")
+          sed -i -E "s|(<span id=\"build-date\">)[^<]*(</span>)|\1${DATE}\2|" index.html
+          grep -o '<span id="build-date">[^<]*</span>' index.html
+
+      - name: Commit if the date changed
+        run: |
+          if git diff --quiet; then
+            echo "Date already current; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Stamp last compiled date [skip ci]"
+          git push

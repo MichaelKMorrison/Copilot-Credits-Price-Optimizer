@@ -72,6 +72,10 @@ Checked December 2026. Verify before quoting a customer.
 - Doesn't model stacking multiple P3 plans, or combining P3 with capacity packs.
 - Treats the MACC shortfall as one figure for the term; it doesn't model other Azure spend changing during the year.
 
+## Last compiled date
+
+The "Last compiled" line at the bottom of the page is filled in by a GitHub Action (`.github/workflows/stamp-build-date.yml`). On every push to `main`, it writes today's date (Pacific time) into `index.html` and commits it back. Run `git pull` before your next push to pick up that commit.
+
 ## License
 
 GPL-3.0
