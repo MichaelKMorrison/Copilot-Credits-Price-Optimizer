@@ -4,13 +4,32 @@ A single-page calculator that compares the ways to buy Microsoft Copilot Credits
 
 Open `index.html` in a browser. There's nothing to install or build. Click **? How to use this tool** at the top of the page for the same instructions in the app.
 
+## Countries, languages and currencies
+
+Pick a country at the top of the page. The page switches to that country's language and currency, and formats numbers the local way (for example, `1 200 000,00 €` in France).
+
+- **31 countries:** the United States, Canada, Mexico, the United Kingdom and all 27 EU member states.
+- **22 languages.** Countries with more than one official language get a Language list: Canada (English/French), Belgium (Dutch/French/German), Finland (Finnish/Swedish), Luxembourg (French/German) and Cyprus (Greek/English). Ireland and Malta use English.
+- **Sharing:** the choice is saved in the browser and added to the address, for example `?country=CA&lang=fr`, so a link opens in the same language and currency.
+
+### Exchange rates
+
+- Prices are Microsoft's USD list prices. For other currencies, the page loads the day's USD rates from [ExchangeRate-API](https://www.exchangerate-api.com) (updated daily at about 00:00 UTC), with [fawazahmed0/currency-api](https://github.com/fawazahmed0/exchange-api) as a backup. If both fail, it shows USD.
+- Converted amounts are **estimates**, and the USD amount appears under each one. Microsoft bills Azure (PAYG and P3) at a monthly exchange rate and capacity packs at local Microsoft 365 prices, so the customer's invoice will differ a little.
+- The MACC shortfall and "amount off" promotion are entered in the selected currency and converted to USD for the math.
+
+### Editing translations
+
+Translations live in `index.html`, in the `<script id="i18n">` block: one `I18N.xx` object per language. A missing key falls back to English. The translations were machine-drafted; have a native speaker check licensing terms before showing the page to customers.
+
 ## How to use it
 
+1. **Pick a country** (and language, if the country has more than one).
 1. **Enter average monthly usage.** The Copilot Credits the customer uses in a typical month. Find it in the Power Platform admin center (Licensing → Copilot Studio) or the Azure cost report for the Copilot Studio meter.
-2. **Set the months.** 12 for a full year, or fewer for part of the term (a 6-month pilot, say).
-3. **Add P3 special pricing (optional).** Click **+ Add P3 special pricing**, pick the type and enter the value. See [P3 special pricing](#p3-special-pricing).
-4. **Enter the MACC shortfall (optional).** If the customer expects to miss their Azure Consumption Commitment, enter the dollars they'd still owe. PAYG and P3 spend burns that down at no extra cost; capacity packs don't count. A **Net cost after MACC** column appears and **Best** is picked from it.
-5. **Click Compute.** The cheapest option is tagged **Best**.
+1. **Set the months.** 12 for a full year, or fewer for part of the term (a 6-month pilot, say).
+1. **Add P3 special pricing (optional).** Click **+ Add P3 special pricing**, pick the type and enter the value. See [P3 special pricing](#p3-special-pricing).
+1. **Enter the MACC shortfall (optional).** If the customer expects to miss their Azure Consumption Commitment, enter the dollars they'd still owe. PAYG and P3 spend burns that down at no extra cost; capacity packs don't count. A **Net cost after MACC** column appears and **Best** is picked from it.
+1. **Click Compute.** The cheapest option is tagged **Best**.
 
 ### Reading the results
 
@@ -74,7 +93,7 @@ Checked December 2026. Verify before quoting a customer.
 
 ## Last compiled date
 
-The "Last compiled" line at the bottom of the page is filled in by a GitHub Action (`.github/workflows/stamp-build-date.yml`). On every push to `main`, it writes today's date (Pacific time) into `index.html` and commits it back. Run `git pull` before your next push to pick up that commit.
+The "Last compiled" line at the bottom of the page is filled in by a GitHub Action (`.github/workflows/stamp-build-date.yml`). On every push to `main`, it writes today's date (Pacific time) into `index.html`; the page then shows it in the visitor's language and commits it back. Run `git pull` before your next push to pick up that commit.
 
 ## License
 

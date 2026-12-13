@@ -6,8 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     body { font-family: Arial, sans-serif; background:#0f172a; color:#e5e7eb; margin:0; }
-    header { text-align:center; padding:20px; }
+    header { text-align:center; padding:20px 20px 8px; }
     header p { color:#9ca3af; margin:4px 0; }
+    .locale-bar { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:flex-end; margin-top:10px; }
+    .locale-bar label { margin:0; font-size:12px; color:#9ca3af; text-align:left; }
+    .locale-bar select { width:auto; min-width:180px; display:block; }
     main { display:grid; grid-template-columns:350px 1fr; gap:20px; max-width:1200px; margin:auto; padding:20px; }
     @media (max-width: 800px) { main { grid-template-columns:1fr; } }
     .card { background:#111827; padding:16px; border-radius:8px; }
@@ -21,10 +24,14 @@
     .promo-tag { white-space:nowrap; display:inline-block; background:#f59e0b; color:#111827; padding:1px 6px; border-radius:6px; font-size:11px; margin-left:4px; }
     .error { color:#f87171; font-size:13px; min-height:1em; }
     table { width:100%; border-collapse:collapse; margin-top:12px; }
-    th, td { border-bottom:1px solid #374151; padding:8px; text-align:right; }
+    th, td { border-bottom:1px solid #374151; padding:8px; text-align:right; vertical-align:top; }
     th:first-child, td:first-child, th:last-child, td:last-child { text-align:left; }
-    .best { background:#10b981; color:#fff; padding:2px 6px; border-radius:6px; font-size:12px; }
+    td .usd { color:#9ca3af; font-size:11px; white-space:nowrap; }
+    td.money { white-space:nowrap; }
+    .best { background:#10b981; color:#fff; padding:2px 6px; border-radius:6px; font-size:12px; white-space:nowrap; }
     .muted { color:#9ca3af; font-size:12px; }
+    .rate { color:#9ca3af; font-size:12px; margin:6px 0 0; }
+    .rate a { color:#93c5fd; }
     .note { background:#111827; border-left:3px solid #f59e0b; color:#e5e7eb; font-size:14px; padding:10px 14px; border-radius:4px; margin:0 0 12px; }
     .help-btn { width:auto; padding:6px 14px; margin-top:8px; }
     .help { max-width:1160px; margin:0 auto 4px; line-height:1.5; font-size:14px; }
@@ -34,98 +41,1950 @@
     .build { margin:8px 0 0; }
     footer { max-width:1200px; margin:auto; padding:0 20px 20px; color:#9ca3af; font-size:12px; }
   </style>
+  <script id="i18n">
+// Translations for the Copilot Credits Price Optimizer.
+// Keys missing from a language fall back to English. {placeholders} are filled in at run time.
+// Machine-drafted: have a native speaker review licensing terms before customer use.
+const I18N = {};
+
+I18N.en = {
+  title: "Copilot Credits Price Optimizer",
+  subtitle: "Compare pay-as-you-go, capacity packs, the Copilot Credit Pre-Purchase Plan (P3) and hybrids over a 12-month term.",
+  country: "Country", language: "Language",
+  helpShow: "? How to use this tool", helpHide: "× Hide instructions",
+  inputs: "Inputs",
+  monthly: "Average monthly usage (Copilot Credits)",
+  months: "Months of usage in the 12-month term",
+  monthsHint: "P3 is a one-year, pay-up-front plan, so it's priced against total usage for the term. Capacity packs and PAYG are priced per month.",
+  macc: "Expected Azure MACC shortfall ({cur}, optional)",
+  maccPh: "Leave blank if no MACC",
+  maccHint: "Money the customer will owe Microsoft anyway if they miss their Azure commitment. PAYG and P3 spend counts toward MACC; capacity packs (bought in the Microsoft 365 admin center) don't.",
+  promoAdd: "+ Add P3 special pricing", promoRemove: "− Remove P3 special pricing",
+  promoType: "Promotion type",
+  promoOptPercent: "Percent off P3 price", promoOptBonus: "Bonus credits (e.g. buy one, get one free)", promoOptAmount: "Amount off P3 price",
+  promoValPercent: "Percent off", promoValBonus: "Bonus credits (%)", promoValAmount: "Amount off ({cur})",
+  promoHintPercent: "Applied to every P3 tier's price. 10 = 10% off.",
+  promoHintBonus: "Extra credits at the same price. 100 = buy one, get one free; 50 = 50% more credits.",
+  promoHintAmount: "Subtracted from each P3 tier's price.",
+  compute: "Compute", results: "Results",
+  thOption: "Option", thUsed: "Credits used", thBought: "Credits bought", thCost: "Term cost", thNet: "Net cost after MACC", thPer: "Cost per credit used", thNotes: "Notes",
+  optPayg: "Pay-as-you-go", optPacks: "Capacity packs", optPackHybrid: "Capacity packs + PAYG", optP3: "P3 commit", optP3Hybrid: "P3 commit + PAYG",
+  best: "Best",
+  nNoCommit: "No commitment",
+  nPacks: "Capacity packs per month: {n}",
+  nExpireMonthly: "unused credits expire monthly",
+  nNoPacks: "No packs",
+  nPaygMonth: "+ {n} PAYG credits per month",
+  nTier: "Tier {t} ({d}% off list)",
+  nExpireTerm: "unused credits expire at term end",
+  nOverTier9: "{n} credits over tier 9 at PAYG",
+  nPaygExtra: "+ {n} PAYG credits",
+  nNoPayg: "no PAYG needed",
+  tagPercent: "{v}% off", tagBogo: "buy one, get one free", tagBonus: "+{v}% credits", tagAmount: "{v} off",
+  sUsage: "Term usage: {n} credits ({m} of 12 months).",
+  sMacc: "Ranked by net cost after a {v} MACC shortfall.",
+  sSaves: "Best option saves {v} ({p}%) vs PAYG.",
+  sPaygBest: "PAYG is the cheapest option.",
+  sPromo: "P3 rows include your promotion ({p}).",
+  eCredits: "Enter a whole number of credits above 0.",
+  eMonths: "Months must be a whole number from 1 to 12.",
+  eMacc: "MACC shortfall must be 0 or more, or blank.",
+  ePromo: "Enter a promotion value of 0 or more.",
+  ePromoPct: "Percent off must be below 100.",
+  note: "P3 only wins when usage swings a lot from month to month, or when the customer wants it to count toward their Azure spending commitment (MACC), or if Microsoft runs any special promotions on P3 licensing.",
+  footerPrices: "Prices (USD list): PAYG $0.01 per credit; capacity pack $200 per month for 25,000 credits; P3 tier discounts 5–20% off PAYG. Source: Microsoft Copilot Credits licensing guide and Copilot Studio docs.",
+  verify: "Verify current pricing before quoting.",
+  lastCompiled: "Last compiled:",
+  rateLine: "Exchange rate: 1 USD = {r} {cur}, as of {date}, 00:00 UTC.",
+  rateEstimate: "Amounts in {cur} are estimates at this rate; USD list amounts are shown underneath. Microsoft bills Azure (PAYG and P3) at a monthly exchange rate, and capacity packs at local Microsoft 365 prices.",
+  rateLoading: "Loading today's exchange rate…",
+  rateFailed: "Couldn't load exchange rates, so amounts are shown in USD.",
+  rateSource: "Rates by",
+  help: `<h2>How to use this tool</h2>
+<ol>
+<li><strong>Pick a country.</strong> The page switches to that country's language and currency. If the country has more than one language, choose one from the Language list.</li>
+<li><strong>Enter average monthly usage.</strong> The Copilot Credits the customer uses in a typical month. Find it in the Power Platform admin center (Licensing → Copilot Studio) or in the Azure cost report for the Copilot Studio meter.</li>
+<li><strong>Set the months.</strong> 12 for a full year, or fewer for part of the term, such as a 6-month pilot.</li>
+<li><strong>Enter the MACC shortfall (optional).</strong> If the customer expects to miss their Azure Consumption Commitment (MACC), enter the amount they'd still owe. PAYG and P3 spend burns that down at no extra cost; capacity packs don't count.</li>
+<li><strong>Add P3 special pricing (optional).</strong> If Microsoft is running a P3 promotion, click <em>+ Add P3 special pricing</em>, pick the type and enter the value.</li>
+<li><strong>Click Compute.</strong> The cheapest option is tagged <span class='best'>Best</span>.</li>
+</ol>
+<h3>Reading the results</h3>
+<ul>
+<li><strong>Credits used</strong> is what the customer consumes; <strong>Credits bought</strong> is what they pay for. A gap means credits expire unused.</li>
+<li><strong>Term cost</strong> is total spend for the months entered. <strong>Net cost after MACC</strong> appears only when you enter a shortfall.</li>
+<li><strong>Cost per credit used</strong> includes wasted credits. Compare it with PAYG.</li>
+<li><strong>Notes</strong> show packs per month, the P3 tier chosen and any PAYG overflow.</li>
+</ul>
+<h3>The five options</h3>
+<ul>
+<li><strong>Pay-as-you-go</strong>: US$0.01 per credit, billed through Azure, no commitment.</li>
+<li><strong>Capacity packs</strong>: US$200 a month for 25,000 credits, rounded up to whole packs. Unused credits expire each month.</li>
+<li><strong>Capacity packs + PAYG</strong>: the mix of packs and PAYG with the lowest cost (net of MACC, if entered).</li>
+<li><strong>P3 commit</strong>: the smallest Pre-Purchase Plan tier that covers the year's usage. Paid up front; unused credits expire at the end of the term.</li>
+<li><strong>P3 commit + PAYG</strong>: every P3 tier is tested with PAYG for anything above it, and the cheapest is kept.</li>
+</ul>
+<h3>Before you quote a customer</h3>
+<ul>
+<li>Confirm current prices, including the local-currency price, with Microsoft or your distributor.</li>
+<li>If usage swings a lot from month to month, P3 may be worth more than the table shows.</li>
+<li>Confirm with Microsoft that the customer's MACC covers Copilot Credit spend.</li>
+</ul>`
+};
+
+I18N.fr = {
+  title: "Optimiseur de prix des crédits Copilot",
+  subtitle: "Comparez le paiement à l'utilisation, les packs de capacité, le plan de prépaiement des crédits Copilot (P3) et les formules hybrides sur une période de 12 mois.",
+  country: "Pays", language: "Langue",
+  helpShow: "? Mode d'emploi", helpHide: "× Masquer les instructions",
+  inputs: "Paramètres",
+  monthly: "Consommation mensuelle moyenne (crédits Copilot)",
+  months: "Mois d'utilisation sur la période de 12 mois",
+  monthsHint: "Le P3 est un plan d'un an payé d'avance : il est donc calculé sur la consommation totale de la période. Les packs de capacité et le paiement à l'utilisation sont facturés au mois.",
+  macc: "Déficit MACC Azure prévu ({cur}, facultatif)",
+  maccPh: "Laisser vide en l'absence de MACC",
+  maccHint: "Montant que le client devra de toute façon à Microsoft s'il n'atteint pas son engagement Azure. Les dépenses en paiement à l'utilisation et en P3 comptent pour le MACC ; les packs de capacité (achetés dans le centre d'administration Microsoft 365) non.",
+  promoAdd: "+ Ajouter un tarif spécial P3", promoRemove: "− Retirer le tarif spécial P3",
+  promoType: "Type de promotion",
+  promoOptPercent: "Remise en pourcentage sur le prix P3", promoOptBonus: "Crédits bonus (ex. : un acheté, un offert)", promoOptAmount: "Montant déduit du prix P3",
+  promoValPercent: "Remise (%)", promoValBonus: "Crédits bonus (%)", promoValAmount: "Montant de la remise ({cur})",
+  promoHintPercent: "S'applique au prix de chaque palier P3. 10 = 10 % de remise.",
+  promoHintBonus: "Crédits supplémentaires au même prix. 100 = un acheté, un offert ; 50 = 50 % de crédits en plus.",
+  promoHintAmount: "Déduit du prix de chaque palier P3.",
+  compute: "Calculer", results: "Résultats",
+  thOption: "Option", thUsed: "Crédits consommés", thBought: "Crédits achetés", thCost: "Coût sur la période", thNet: "Coût net après MACC", thPer: "Coût par crédit consommé", thNotes: "Remarques",
+  optPayg: "Paiement à l'utilisation", optPacks: "Packs de capacité", optPackHybrid: "Packs de capacité + paiement à l'utilisation", optP3: "Engagement P3", optP3Hybrid: "Engagement P3 + paiement à l'utilisation",
+  best: "Meilleur choix",
+  nNoCommit: "Sans engagement",
+  nPacks: "Packs de capacité par mois : {n}",
+  nExpireMonthly: "les crédits non utilisés expirent chaque mois",
+  nNoPacks: "Aucun pack",
+  nPaygMonth: "+ {n} crédits en paiement à l'utilisation par mois",
+  nTier: "Palier {t} ({d} % de remise sur le prix catalogue)",
+  nExpireTerm: "les crédits non utilisés expirent en fin de période",
+  nOverTier9: "{n} crédits au-delà du palier 9 en paiement à l'utilisation",
+  nPaygExtra: "+ {n} crédits en paiement à l'utilisation",
+  nNoPayg: "aucun paiement à l'utilisation nécessaire",
+  tagPercent: "{v} % de remise", tagBogo: "un acheté, un offert", tagBonus: "+{v} % de crédits", tagAmount: "{v} de remise",
+  sUsage: "Consommation sur la période : {n} crédits ({m} mois sur 12).",
+  sMacc: "Classement selon le coût net après un déficit MACC de {v}.",
+  sSaves: "La meilleure option permet d'économiser {v} ({p} %) par rapport au paiement à l'utilisation.",
+  sPaygBest: "Le paiement à l'utilisation est l'option la moins chère.",
+  sPromo: "Les lignes P3 incluent votre promotion ({p}).",
+  eCredits: "Saisissez un nombre entier de crédits supérieur à 0.",
+  eMonths: "Le nombre de mois doit être un entier de 1 à 12.",
+  eMacc: "Le déficit MACC doit être supérieur ou égal à 0, ou laissé vide.",
+  ePromo: "Saisissez une valeur de promotion supérieure ou égale à 0.",
+  ePromoPct: "La remise doit être inférieure à 100 %.",
+  note: "Le P3 n'est avantageux que si la consommation varie fortement d'un mois à l'autre, si le client souhaite l'imputer à son engagement de dépenses Azure (MACC), ou si Microsoft propose une promotion spéciale sur les licences P3.",
+  footerPrices: "Prix (catalogue en USD) : paiement à l'utilisation 0,01 $ par crédit ; pack de capacité 200 $ par mois pour 25 000 crédits ; remises P3 de 5 à 20 % selon le palier. Source : guide de licences des crédits Copilot de Microsoft et documentation Copilot Studio.",
+  verify: "Vérifiez les prix en vigueur avant toute offre.",
+  lastCompiled: "Dernière compilation :",
+  rateLine: "Taux de change : 1 USD = {r} {cur}, au {date}, 00:00 UTC.",
+  rateEstimate: "Les montants en {cur} sont des estimations à ce taux ; les montants catalogue en USD figurent en dessous. Microsoft facture Azure (paiement à l'utilisation et P3) à un taux de change mensuel, et les packs de capacité aux prix locaux de Microsoft 365.",
+  rateLoading: "Chargement du taux de change du jour…",
+  rateFailed: "Impossible de charger les taux de change : les montants sont affichés en USD.",
+  rateSource: "Taux fournis par",
+  help: `<h2>Mode d'emploi</h2>
+<ol>
+<li><strong>Choisissez un pays.</strong> La page passe dans la langue et la devise de ce pays. Si le pays a plusieurs langues, choisissez-en une dans la liste Langue.</li>
+<li><strong>Saisissez la consommation mensuelle moyenne.</strong> Le nombre de crédits Copilot consommés par le client au cours d'un mois type. Vous la trouverez dans le centre d'administration Power Platform (Licences → Copilot Studio) ou dans le rapport de coûts Azure du compteur Copilot Studio.</li>
+<li><strong>Indiquez le nombre de mois.</strong> 12 pour une année complète, ou moins pour une partie de la période, par exemple un pilote de 6 mois.</li>
+<li><strong>Saisissez le déficit MACC (facultatif).</strong> Si le client prévoit de ne pas atteindre son engagement de consommation Azure (MACC), saisissez le montant qu'il devrait quand même payer. Les dépenses en paiement à l'utilisation et en P3 viennent le réduire sans coût supplémentaire ; les packs de capacité ne comptent pas.</li>
+<li><strong>Ajoutez un tarif spécial P3 (facultatif).</strong> Si Microsoft propose une promotion P3, cliquez sur <em>+ Ajouter un tarif spécial P3</em>, choisissez le type et saisissez la valeur.</li>
+<li><strong>Cliquez sur Calculer.</strong> L'option la moins chère porte la mention <span class='best'>Meilleur choix</span>.</li>
+</ol>
+<h3>Lire les résultats</h3>
+<ul>
+<li><strong>Crédits consommés</strong> correspond à l'utilisation réelle ; <strong>Crédits achetés</strong> à ce qui est payé. Un écart signifie que des crédits expirent sans être utilisés.</li>
+<li><strong>Coût sur la période</strong> est la dépense totale pour les mois saisis. <strong>Coût net après MACC</strong> n'apparaît que si vous saisissez un déficit.</li>
+<li><strong>Coût par crédit consommé</strong> tient compte des crédits perdus. Comparez-le au paiement à l'utilisation.</li>
+<li><strong>Remarques</strong> indique le nombre de packs par mois, le palier P3 retenu et tout dépassement en paiement à l'utilisation.</li>
+</ul>
+<h3>Les cinq options</h3>
+<ul>
+<li><strong>Paiement à l'utilisation</strong> : 0,01 $ US par crédit, facturé via Azure, sans engagement.</li>
+<li><strong>Packs de capacité</strong> : 200 $ US par mois pour 25 000 crédits, arrondi au pack entier supérieur. Les crédits non utilisés expirent chaque mois.</li>
+<li><strong>Packs de capacité + paiement à l'utilisation</strong> : la combinaison de packs et de paiement à l'utilisation la moins chère (nette du MACC, le cas échéant).</li>
+<li><strong>Engagement P3</strong> : le plus petit palier du plan de prépaiement couvrant la consommation annuelle. Payé d'avance ; les crédits non utilisés expirent en fin de période.</li>
+<li><strong>Engagement P3 + paiement à l'utilisation</strong> : chaque palier P3 est testé avec le paiement à l'utilisation pour le surplus, et le moins cher est retenu.</li>
+</ul>
+<h3>Avant de faire une offre</h3>
+<ul>
+<li>Confirmez les prix en vigueur, y compris le prix en devise locale, auprès de Microsoft ou de votre distributeur.</li>
+<li>Si la consommation varie fortement d'un mois à l'autre, le P3 peut valoir davantage que ce qu'indique le tableau.</li>
+<li>Confirmez avec Microsoft que le MACC du client couvre les dépenses en crédits Copilot.</li>
+</ul>`
+};
+
+I18N.de = {
+  title: "Copilot Credits Preisoptimierer",
+  subtitle: "Vergleichen Sie nutzungsbasierte Abrechnung, Kapazitätspakete, den Copilot Credit Pre-Purchase Plan (P3) und Kombinationen über eine Laufzeit von 12 Monaten.",
+  country: "Land", language: "Sprache",
+  helpShow: "? Anleitung", helpHide: "× Anleitung ausblenden",
+  inputs: "Eingaben",
+  monthly: "Durchschnittliche monatliche Nutzung (Copilot Credits)",
+  months: "Nutzungsmonate innerhalb der 12-monatigen Laufzeit",
+  monthsHint: "P3 ist ein Jahresplan mit Vorauszahlung und wird daher anhand der Gesamtnutzung der Laufzeit berechnet. Kapazitätspakete und nutzungsbasierte Abrechnung werden monatlich berechnet.",
+  macc: "Erwartete Azure-MACC-Unterdeckung ({cur}, optional)",
+  maccPh: "Leer lassen, falls kein MACC",
+  maccHint: "Betrag, den der Kunde Microsoft ohnehin schuldet, wenn er seine Azure-Verpflichtung nicht erreicht. Ausgaben für nutzungsbasierte Abrechnung und P3 werden auf den MACC angerechnet, Kapazitätspakete (im Microsoft 365 Admin Center gekauft) nicht.",
+  promoAdd: "+ P3-Sonderpreis hinzufügen", promoRemove: "− P3-Sonderpreis entfernen",
+  promoType: "Art der Aktion",
+  promoOptPercent: "Prozentrabatt auf den P3-Preis", promoOptBonus: "Bonus-Credits (z. B. zwei zum Preis von einem)", promoOptAmount: "Festbetrag vom P3-Preis",
+  promoValPercent: "Rabatt (%)", promoValBonus: "Bonus-Credits (%)", promoValAmount: "Rabattbetrag ({cur})",
+  promoHintPercent: "Gilt für den Preis jeder P3-Stufe. 10 = 10 % Rabatt.",
+  promoHintBonus: "Zusätzliche Credits zum gleichen Preis. 100 = zwei zum Preis von einem; 50 = 50 % mehr Credits.",
+  promoHintAmount: "Wird vom Preis jeder P3-Stufe abgezogen.",
+  compute: "Berechnen", results: "Ergebnisse",
+  thOption: "Option", thUsed: "Genutzte Credits", thBought: "Gekaufte Credits", thCost: "Kosten der Laufzeit", thNet: "Nettokosten nach MACC", thPer: "Kosten pro genutztem Credit", thNotes: "Hinweise",
+  optPayg: "Nutzungsbasiert (PAYG)", optPacks: "Kapazitätspakete", optPackHybrid: "Kapazitätspakete + PAYG", optP3: "P3-Verpflichtung", optP3Hybrid: "P3-Verpflichtung + PAYG",
+  best: "Beste Wahl",
+  nNoCommit: "Keine Verpflichtung",
+  nPacks: "Kapazitätspakete pro Monat: {n}",
+  nExpireMonthly: "ungenutzte Credits verfallen monatlich",
+  nNoPacks: "Keine Pakete",
+  nPaygMonth: "+ {n} PAYG-Credits pro Monat",
+  nTier: "Stufe {t} ({d} % unter Listenpreis)",
+  nExpireTerm: "ungenutzte Credits verfallen am Laufzeitende",
+  nOverTier9: "{n} Credits über Stufe 9 per PAYG",
+  nPaygExtra: "+ {n} PAYG-Credits",
+  nNoPayg: "kein PAYG nötig",
+  tagPercent: "{v} % Rabatt", tagBogo: "zwei zum Preis von einem", tagBonus: "+{v} % Credits", tagAmount: "{v} Rabatt",
+  sUsage: "Nutzung in der Laufzeit: {n} Credits ({m} von 12 Monaten).",
+  sMacc: "Sortiert nach Nettokosten bei einer MACC-Unterdeckung von {v}.",
+  sSaves: "Die beste Option spart {v} ({p} %) gegenüber PAYG.",
+  sPaygBest: "PAYG ist die günstigste Option.",
+  sPromo: "Die P3-Zeilen enthalten Ihre Aktion ({p}).",
+  eCredits: "Geben Sie eine ganze Zahl von Credits größer als 0 ein.",
+  eMonths: "Die Monate müssen eine ganze Zahl von 1 bis 12 sein.",
+  eMacc: "Die MACC-Unterdeckung muss 0 oder größer sein oder leer bleiben.",
+  ePromo: "Geben Sie einen Aktionswert von 0 oder mehr ein.",
+  ePromoPct: "Der Rabatt muss unter 100 % liegen.",
+  note: "P3 lohnt sich nur, wenn die Nutzung von Monat zu Monat stark schwankt, wenn der Kunde die Ausgaben auf seine Azure-Verbrauchsverpflichtung (MACC) anrechnen möchte oder wenn Microsoft Sonderaktionen für P3-Lizenzen anbietet.",
+  footerPrices: "Preise (Liste in USD): PAYG 0,01 $ pro Credit; Kapazitätspaket 200 $ pro Monat für 25.000 Credits; P3-Stufenrabatte 5–20 % unter PAYG. Quelle: Microsoft-Lizenzierungsleitfaden für Copilot Credits und Copilot Studio-Dokumentation.",
+  verify: "Prüfen Sie die aktuellen Preise vor jedem Angebot.",
+  lastCompiled: "Zuletzt erstellt:",
+  rateLine: "Wechselkurs: 1 USD = {r} {cur}, Stand {date}, 00:00 UTC.",
+  rateEstimate: "Beträge in {cur} sind Schätzungen zu diesem Kurs; die USD-Listenbeträge stehen darunter. Microsoft rechnet Azure (PAYG und P3) zu einem monatlichen Wechselkurs ab und Kapazitätspakete zu lokalen Microsoft 365-Preisen.",
+  rateLoading: "Tageskurs wird geladen…",
+  rateFailed: "Wechselkurse konnten nicht geladen werden; Beträge werden in USD angezeigt.",
+  rateSource: "Kurse von",
+  help: `<h2>Anleitung</h2>
+<ol>
+<li><strong>Land auswählen.</strong> Die Seite wechselt in Sprache und Währung dieses Landes. Hat das Land mehrere Sprachen, wählen Sie eine aus der Liste „Sprache“.</li>
+<li><strong>Durchschnittliche monatliche Nutzung eingeben.</strong> Die Copilot Credits, die der Kunde in einem typischen Monat verbraucht. Sie finden den Wert im Power Platform Admin Center (Lizenzierung → Copilot Studio) oder im Azure-Kostenbericht für die Copilot Studio-Verbrauchseinheit.</li>
+<li><strong>Monate festlegen.</strong> 12 für ein ganzes Jahr oder weniger für einen Teil der Laufzeit, etwa ein 6-monatiges Pilotprojekt.</li>
+<li><strong>MACC-Unterdeckung eingeben (optional).</strong> Wenn der Kunde seine Azure-Verbrauchsverpflichtung (MACC) voraussichtlich nicht erreicht, geben Sie den Betrag ein, den er trotzdem zahlen müsste. PAYG- und P3-Ausgaben verringern ihn ohne Mehrkosten; Kapazitätspakete zählen nicht.</li>
+<li><strong>P3-Sonderpreis hinzufügen (optional).</strong> Bietet Microsoft eine P3-Aktion an, klicken Sie auf <em>+ P3-Sonderpreis hinzufügen</em>, wählen die Art und geben den Wert ein.</li>
+<li><strong>Auf „Berechnen“ klicken.</strong> Die günstigste Option ist mit <span class='best'>Beste Wahl</span> markiert.</li>
+</ol>
+<h3>Ergebnisse lesen</h3>
+<ul>
+<li><strong>Genutzte Credits</strong> ist der tatsächliche Verbrauch, <strong>Gekaufte Credits</strong> das, was bezahlt wird. Eine Differenz bedeutet, dass Credits ungenutzt verfallen.</li>
+<li><strong>Kosten der Laufzeit</strong> sind die Gesamtausgaben für die eingegebenen Monate. <strong>Nettokosten nach MACC</strong> erscheinen nur, wenn Sie eine Unterdeckung eingeben.</li>
+<li><strong>Kosten pro genutztem Credit</strong> berücksichtigt verfallene Credits. Vergleichen Sie den Wert mit PAYG.</li>
+<li><strong>Hinweise</strong> zeigen Pakete pro Monat, die gewählte P3-Stufe und etwaigen PAYG-Mehrverbrauch.</li>
+</ul>
+<h3>Die fünf Optionen</h3>
+<ul>
+<li><strong>Nutzungsbasiert (PAYG)</strong>: 0,01 US-$ pro Credit, Abrechnung über Azure, keine Verpflichtung.</li>
+<li><strong>Kapazitätspakete</strong>: 200 US-$ pro Monat für 25.000 Credits, auf ganze Pakete aufgerundet. Ungenutzte Credits verfallen monatlich.</li>
+<li><strong>Kapazitätspakete + PAYG</strong>: die günstigste Kombination aus Paketen und PAYG (netto nach MACC, falls eingegeben).</li>
+<li><strong>P3-Verpflichtung</strong>: die kleinste Stufe des Pre-Purchase Plans, die die Jahresnutzung abdeckt. Vorauszahlung; ungenutzte Credits verfallen am Laufzeitende.</li>
+<li><strong>P3-Verpflichtung + PAYG</strong>: Jede P3-Stufe wird mit PAYG für den Mehrverbrauch geprüft, die günstigste wird übernommen.</li>
+</ul>
+<h3>Vor einem Angebot</h3>
+<ul>
+<li>Bestätigen Sie die aktuellen Preise, einschließlich des Preises in Landeswährung, bei Microsoft oder Ihrem Distributor.</li>
+<li>Schwankt die Nutzung stark von Monat zu Monat, kann P3 mehr wert sein, als die Tabelle zeigt.</li>
+<li>Klären Sie mit Microsoft, ob der MACC des Kunden Ausgaben für Copilot Credits abdeckt.</li>
+</ul>`
+};
+
+I18N.es = {
+  title: "Optimizador de precios de créditos de Copilot",
+  subtitle: "Compare el pago por uso, los paquetes de capacidad, el plan de compra anticipada de créditos de Copilot (P3) y combinaciones durante un plazo de 12 meses.",
+  country: "País", language: "Idioma",
+  helpShow: "? Cómo usar esta herramienta", helpHide: "× Ocultar instrucciones",
+  inputs: "Datos",
+  monthly: "Uso mensual promedio (créditos de Copilot)",
+  months: "Meses de uso dentro del plazo de 12 meses",
+  monthsHint: "P3 es un plan anual de pago por adelantado, por lo que se calcula sobre el uso total del plazo. Los paquetes de capacidad y el pago por uso se cobran por mes.",
+  macc: "Déficit previsto del MACC de Azure ({cur}, opcional)",
+  maccPh: "Dejar en blanco si no hay MACC",
+  maccHint: "Importe que el cliente deberá pagar a Microsoft de todos modos si no cumple su compromiso de Azure. El gasto en pago por uso y en P3 cuenta para el MACC; los paquetes de capacidad (comprados en el Centro de administración de Microsoft 365) no.",
+  promoAdd: "+ Agregar precio especial de P3", promoRemove: "− Quitar precio especial de P3",
+  promoType: "Tipo de promoción",
+  promoOptPercent: "Porcentaje de descuento sobre el precio de P3", promoOptBonus: "Créditos de bonificación (p. ej., 2x1)", promoOptAmount: "Importe descontado del precio de P3",
+  promoValPercent: "Descuento (%)", promoValBonus: "Créditos de bonificación (%)", promoValAmount: "Importe del descuento ({cur})",
+  promoHintPercent: "Se aplica al precio de cada nivel de P3. 10 = 10 % de descuento.",
+  promoHintBonus: "Créditos adicionales al mismo precio. 100 = 2x1; 50 = 50 % más créditos.",
+  promoHintAmount: "Se resta del precio de cada nivel de P3.",
+  compute: "Calcular", results: "Resultados",
+  thOption: "Opción", thUsed: "Créditos usados", thBought: "Créditos comprados", thCost: "Costo del plazo", thNet: "Costo neto tras el MACC", thPer: "Costo por crédito usado", thNotes: "Notas",
+  optPayg: "Pago por uso", optPacks: "Paquetes de capacidad", optPackHybrid: "Paquetes de capacidad + pago por uso", optP3: "Compromiso P3", optP3Hybrid: "Compromiso P3 + pago por uso",
+  best: "Mejor opción",
+  nNoCommit: "Sin compromiso",
+  nPacks: "Paquetes de capacidad al mes: {n}",
+  nExpireMonthly: "los créditos no usados vencen cada mes",
+  nNoPacks: "Sin paquetes",
+  nPaygMonth: "+ {n} créditos de pago por uso al mes",
+  nTier: "Nivel {t} ({d} % de descuento sobre lista)",
+  nExpireTerm: "los créditos no usados vencen al final del plazo",
+  nOverTier9: "{n} créditos por encima del nivel 9 con pago por uso",
+  nPaygExtra: "+ {n} créditos de pago por uso",
+  nNoPayg: "no se necesita pago por uso",
+  tagPercent: "{v} % de descuento", tagBogo: "2x1", tagBonus: "+{v} % de créditos", tagAmount: "{v} de descuento",
+  sUsage: "Uso en el plazo: {n} créditos ({m} de 12 meses).",
+  sMacc: "Ordenado por costo neto con un déficit del MACC de {v}.",
+  sSaves: "La mejor opción ahorra {v} ({p} %) frente al pago por uso.",
+  sPaygBest: "El pago por uso es la opción más barata.",
+  sPromo: "Las filas de P3 incluyen su promoción ({p}).",
+  eCredits: "Introduzca un número entero de créditos mayor que 0.",
+  eMonths: "Los meses deben ser un número entero del 1 al 12.",
+  eMacc: "El déficit del MACC debe ser 0 o mayor, o quedar en blanco.",
+  ePromo: "Introduzca un valor de promoción de 0 o más.",
+  ePromoPct: "El descuento debe ser inferior al 100 %.",
+  note: "P3 solo conviene cuando el uso varía mucho de un mes a otro, cuando el cliente quiere que cuente para su compromiso de gasto en Azure (MACC) o si Microsoft ofrece promociones especiales en las licencias P3.",
+  footerPrices: "Precios (lista en USD): pago por uso 0,01 USD por crédito; paquete de capacidad 200 USD al mes por 25 000 créditos; descuentos de P3 del 5 al 20 % según el nivel. Fuente: guía de licencias de créditos de Copilot de Microsoft y documentación de Copilot Studio.",
+  verify: "Verifique los precios vigentes antes de cotizar.",
+  lastCompiled: "Última compilación:",
+  rateLine: "Tipo de cambio: 1 USD = {r} {cur}, al {date}, 00:00 UTC.",
+  rateEstimate: "Los importes en {cur} son estimaciones a este tipo de cambio; debajo se muestran los importes de lista en USD. Microsoft factura Azure (pago por uso y P3) a un tipo de cambio mensual, y los paquetes de capacidad a precios locales de Microsoft 365.",
+  rateLoading: "Cargando el tipo de cambio del día…",
+  rateFailed: "No se pudieron cargar los tipos de cambio; los importes se muestran en USD.",
+  rateSource: "Tipos de cambio de",
+  help: `<h2>Cómo usar esta herramienta</h2>
+<ol>
+<li><strong>Elija un país.</strong> La página cambia al idioma y la moneda de ese país. Si el país tiene varios idiomas, elija uno en la lista Idioma.</li>
+<li><strong>Introduzca el uso mensual promedio.</strong> Los créditos de Copilot que el cliente consume en un mes típico. Lo encontrará en el Centro de administración de Power Platform (Licencias → Copilot Studio) o en el informe de costos de Azure del medidor de Copilot Studio.</li>
+<li><strong>Indique los meses.</strong> 12 para un año completo, o menos para parte del plazo, como un piloto de 6 meses.</li>
+<li><strong>Introduzca el déficit del MACC (opcional).</strong> Si el cliente prevé no cumplir su compromiso de consumo de Azure (MACC), introduzca el importe que aún debería pagar. El gasto en pago por uso y en P3 lo reduce sin costo adicional; los paquetes de capacidad no cuentan.</li>
+<li><strong>Agregue un precio especial de P3 (opcional).</strong> Si Microsoft ofrece una promoción de P3, haga clic en <em>+ Agregar precio especial de P3</em>, elija el tipo e introduzca el valor.</li>
+<li><strong>Haga clic en Calcular.</strong> La opción más barata aparece marcada como <span class='best'>Mejor opción</span>.</li>
+</ol>
+<h3>Cómo leer los resultados</h3>
+<ul>
+<li><strong>Créditos usados</strong> es lo que consume el cliente; <strong>Créditos comprados</strong>, lo que paga. Una diferencia significa que hay créditos que vencen sin usarse.</li>
+<li><strong>Costo del plazo</strong> es el gasto total de los meses indicados. <strong>Costo neto tras el MACC</strong> solo aparece si introduce un déficit.</li>
+<li><strong>Costo por crédito usado</strong> incluye los créditos desperdiciados. Compárelo con el pago por uso.</li>
+<li><strong>Notas</strong> muestra los paquetes por mes, el nivel de P3 elegido y cualquier excedente con pago por uso.</li>
+</ul>
+<h3>Las cinco opciones</h3>
+<ul>
+<li><strong>Pago por uso</strong>: 0,01 USD por crédito, facturado a través de Azure, sin compromiso.</li>
+<li><strong>Paquetes de capacidad</strong>: 200 USD al mes por 25 000 créditos, redondeado a paquetes completos. Los créditos no usados vencen cada mes.</li>
+<li><strong>Paquetes de capacidad + pago por uso</strong>: la combinación de paquetes y pago por uso de menor costo (neto del MACC, si se introduce).</li>
+<li><strong>Compromiso P3</strong>: el nivel más pequeño del plan de compra anticipada que cubre el uso del año. Se paga por adelantado; los créditos no usados vencen al final del plazo.</li>
+<li><strong>Compromiso P3 + pago por uso</strong>: se prueba cada nivel de P3 con pago por uso para el excedente y se conserva el más barato.</li>
+</ul>
+<h3>Antes de cotizar a un cliente</h3>
+<ul>
+<li>Confirme los precios vigentes, incluido el precio en moneda local, con Microsoft o su mayorista.</li>
+<li>Si el uso varía mucho de un mes a otro, P3 puede valer más de lo que muestra la tabla.</li>
+<li>Confirme con Microsoft que el MACC del cliente cubre el gasto en créditos de Copilot.</li>
+</ul>`
+};
+
+
+I18N.nl = {
+  title: "Prijsoptimalisatie voor Copilot Credits",
+  subtitle: "Vergelijk betalen naar gebruik, capaciteitspakketten, het Copilot Credit Pre-Purchase Plan (P3) en combinaties over een looptijd van 12 maanden.",
+  country: "Land", language: "Taal",
+  helpShow: "? Gebruiksaanwijzing", helpHide: "× Instructies verbergen",
+  inputs: "Invoer",
+  monthly: "Gemiddeld maandelijks gebruik (Copilot Credits)",
+  months: "Maanden gebruik binnen de looptijd van 12 maanden",
+  monthsHint: "P3 is een jaarplan met vooruitbetaling en wordt dus berekend op het totale gebruik in de looptijd. Capaciteitspakketten en betalen naar gebruik worden per maand berekend.",
+  macc: "Verwacht Azure MACC-tekort ({cur}, optioneel)",
+  maccPh: "Leeg laten als er geen MACC is",
+  maccHint: "Bedrag dat de klant Microsoft toch verschuldigd is als de Azure-toezegging niet wordt gehaald. Uitgaven aan betalen naar gebruik en P3 tellen mee voor de MACC; capaciteitspakketten (gekocht in het Microsoft 365-beheercentrum) niet.",
+  promoAdd: "+ Speciale P3-prijs toevoegen", promoRemove: "− Speciale P3-prijs verwijderen",
+  promoType: "Soort actie",
+  promoOptPercent: "Percentage korting op de P3-prijs", promoOptBonus: "Bonuscredits (bijv. 1 + 1 gratis)", promoOptAmount: "Bedrag korting op de P3-prijs",
+  promoValPercent: "Korting (%)", promoValBonus: "Bonuscredits (%)", promoValAmount: "Kortingsbedrag ({cur})",
+  promoHintPercent: "Geldt voor de prijs van elk P3-niveau. 10 = 10% korting.",
+  promoHintBonus: "Extra credits voor dezelfde prijs. 100 = 1 + 1 gratis; 50 = 50% meer credits.",
+  promoHintAmount: "Wordt afgetrokken van de prijs van elk P3-niveau.",
+  compute: "Berekenen", results: "Resultaten",
+  thOption: "Optie", thUsed: "Gebruikte credits", thBought: "Gekochte credits", thCost: "Kosten looptijd", thNet: "Nettokosten na MACC", thPer: "Kosten per gebruikte credit", thNotes: "Opmerkingen",
+  optPayg: "Betalen naar gebruik", optPacks: "Capaciteitspakketten", optPackHybrid: "Capaciteitspakketten + betalen naar gebruik", optP3: "P3-toezegging", optP3Hybrid: "P3-toezegging + betalen naar gebruik",
+  best: "Beste keuze",
+  nNoCommit: "Geen verplichting",
+  nPacks: "Capaciteitspakketten per maand: {n}",
+  nExpireMonthly: "ongebruikte credits vervallen maandelijks",
+  nNoPacks: "Geen pakketten",
+  nPaygMonth: "+ {n} credits naar gebruik per maand",
+  nTier: "Niveau {t} ({d}% onder catalogusprijs)",
+  nExpireTerm: "ongebruikte credits vervallen aan het einde van de looptijd",
+  nOverTier9: "{n} credits boven niveau 9 naar gebruik",
+  nPaygExtra: "+ {n} credits naar gebruik",
+  nNoPayg: "geen betalen naar gebruik nodig",
+  tagPercent: "{v}% korting", tagBogo: "1 + 1 gratis", tagBonus: "+{v}% credits", tagAmount: "{v} korting",
+  sUsage: "Gebruik in de looptijd: {n} credits ({m} van 12 maanden).",
+  sMacc: "Gerangschikt op nettokosten bij een MACC-tekort van {v}.",
+  sSaves: "De beste optie bespaart {v} ({p}%) ten opzichte van betalen naar gebruik.",
+  sPaygBest: "Betalen naar gebruik is de goedkoopste optie.",
+  sPromo: "De P3-rijen bevatten uw actie ({p}).",
+  eCredits: "Voer een geheel aantal credits groter dan 0 in.",
+  eMonths: "Het aantal maanden moet een geheel getal van 1 tot 12 zijn.",
+  eMacc: "Het MACC-tekort moet 0 of meer zijn, of leeg blijven.",
+  ePromo: "Voer een actiewaarde van 0 of meer in.",
+  ePromoPct: "De korting moet lager zijn dan 100%.",
+  note: "P3 is alleen voordeliger als het gebruik sterk per maand schommelt, als de klant het wil laten meetellen voor de Azure-bestedingstoezegging (MACC), of als Microsoft speciale acties op P3-licenties aanbiedt.",
+  footerPrices: "Prijzen (catalogus in USD): betalen naar gebruik $ 0,01 per credit; capaciteitspakket $ 200 per maand voor 25.000 credits; P3-kortingen van 5–20% per niveau. Bron: Microsoft-licentiegids voor Copilot Credits en Copilot Studio-documentatie.",
+  verify: "Controleer de actuele prijzen voordat u een offerte maakt.",
+  lastCompiled: "Laatst gecompileerd:",
+  rateLine: "Wisselkoers: 1 USD = {r} {cur}, per {date}, 00:00 UTC.",
+  rateEstimate: "Bedragen in {cur} zijn schattingen tegen deze koers; de catalogusbedragen in USD staan eronder. Microsoft factureert Azure (betalen naar gebruik en P3) tegen een maandelijkse wisselkoers en capaciteitspakketten tegen lokale Microsoft 365-prijzen.",
+  rateLoading: "Wisselkoers van vandaag laden…",
+  rateFailed: "Wisselkoersen konden niet worden geladen; bedragen worden in USD weergegeven.",
+  rateSource: "Koersen van",
+  help: `<h2>Gebruiksaanwijzing</h2>
+<ol>
+<li><strong>Kies een land.</strong> De pagina schakelt over naar de taal en valuta van dat land. Heeft het land meerdere talen, kies er dan een in de lijst Taal.</li>
+<li><strong>Voer het gemiddelde maandelijkse gebruik in.</strong> Het aantal Copilot Credits dat de klant in een gewone maand verbruikt. U vindt dit in het Power Platform-beheercentrum (Licenties → Copilot Studio) of in het Azure-kostenrapport voor de Copilot Studio-meter.</li>
+<li><strong>Stel het aantal maanden in.</strong> 12 voor een volledig jaar, of minder voor een deel van de looptijd, zoals een pilot van 6 maanden.</li>
+<li><strong>Voer het MACC-tekort in (optioneel).</strong> Verwacht de klant de Azure-verbruikstoezegging (MACC) niet te halen, voer dan het bedrag in dat de klant toch zou moeten betalen. Uitgaven aan betalen naar gebruik en P3 verlagen dit zonder extra kosten; capaciteitspakketten tellen niet mee.</li>
+<li><strong>Voeg een speciale P3-prijs toe (optioneel).</strong> Heeft Microsoft een P3-actie, klik dan op <em>+ Speciale P3-prijs toevoegen</em>, kies het soort en voer de waarde in.</li>
+<li><strong>Klik op Berekenen.</strong> De goedkoopste optie krijgt het label <span class='best'>Beste keuze</span>.</li>
+</ol>
+<h3>De resultaten lezen</h3>
+<ul>
+<li><strong>Gebruikte credits</strong> is wat de klant verbruikt; <strong>Gekochte credits</strong> is waarvoor wordt betaald. Een verschil betekent dat credits ongebruikt vervallen.</li>
+<li><strong>Kosten looptijd</strong> zijn de totale uitgaven voor de ingevoerde maanden. <strong>Nettokosten na MACC</strong> verschijnt alleen als u een tekort invoert.</li>
+<li><strong>Kosten per gebruikte credit</strong> houdt rekening met verspilde credits. Vergelijk dit met betalen naar gebruik.</li>
+<li><strong>Opmerkingen</strong> tonen pakketten per maand, het gekozen P3-niveau en eventueel extra gebruik naar verbruik.</li>
+</ul>
+<h3>De vijf opties</h3>
+<ul>
+<li><strong>Betalen naar gebruik</strong>: US$ 0,01 per credit, gefactureerd via Azure, zonder verplichting.</li>
+<li><strong>Capaciteitspakketten</strong>: US$ 200 per maand voor 25.000 credits, afgerond op hele pakketten. Ongebruikte credits vervallen elke maand.</li>
+<li><strong>Capaciteitspakketten + betalen naar gebruik</strong>: de combinatie van pakketten en betalen naar gebruik met de laagste kosten (netto na MACC, indien ingevoerd).</li>
+<li><strong>P3-toezegging</strong>: het kleinste niveau van het Pre-Purchase Plan dat het jaargebruik dekt. Vooraf betaald; ongebruikte credits vervallen aan het einde van de looptijd.</li>
+<li><strong>P3-toezegging + betalen naar gebruik</strong>: elk P3-niveau wordt getest met betalen naar gebruik voor het meerverbruik, en het goedkoopste wordt gekozen.</li>
+</ul>
+<h3>Voordat u een offerte maakt</h3>
+<ul>
+<li>Bevestig de actuele prijzen, inclusief de prijs in lokale valuta, bij Microsoft of uw distributeur.</li>
+<li>Schommelt het gebruik sterk per maand, dan kan P3 meer waard zijn dan de tabel laat zien.</li>
+<li>Controleer bij Microsoft of de MACC van de klant uitgaven aan Copilot Credits dekt.</li>
+</ul>`
+};
+
+I18N.it = {
+  title: "Ottimizzatore dei prezzi dei crediti Copilot",
+  subtitle: "Confronta pagamento a consumo, pacchetti di capacità, il piano di acquisto anticipato dei crediti Copilot (P3) e combinazioni su un periodo di 12 mesi.",
+  country: "Paese", language: "Lingua",
+  helpShow: "? Come usare lo strumento", helpHide: "× Nascondi istruzioni",
+  inputs: "Dati di input",
+  monthly: "Consumo mensile medio (crediti Copilot)",
+  months: "Mesi di utilizzo nel periodo di 12 mesi",
+  monthsHint: "P3 è un piano annuale con pagamento anticipato, quindi viene calcolato sul consumo totale del periodo. I pacchetti di capacità e il pagamento a consumo sono calcolati mensilmente.",
+  macc: "Ammanco MACC Azure previsto ({cur}, facoltativo)",
+  maccPh: "Lasciare vuoto se non c'è MACC",
+  maccHint: "Importo che il cliente dovrà comunque a Microsoft se non raggiunge il proprio impegno Azure. La spesa a consumo e in P3 conta ai fini del MACC; i pacchetti di capacità (acquistati nell'interfaccia di amministrazione di Microsoft 365) no.",
+  promoAdd: "+ Aggiungi prezzo speciale P3", promoRemove: "− Rimuovi prezzo speciale P3",
+  promoType: "Tipo di promozione",
+  promoOptPercent: "Sconto percentuale sul prezzo P3", promoOptBonus: "Crediti bonus (es. prendi 2, paghi 1)", promoOptAmount: "Importo scontato dal prezzo P3",
+  promoValPercent: "Sconto (%)", promoValBonus: "Crediti bonus (%)", promoValAmount: "Importo dello sconto ({cur})",
+  promoHintPercent: "Si applica al prezzo di ogni livello P3. 10 = 10% di sconto.",
+  promoHintBonus: "Crediti aggiuntivi allo stesso prezzo. 100 = prendi 2, paghi 1; 50 = 50% di crediti in più.",
+  promoHintAmount: "Viene sottratto dal prezzo di ogni livello P3.",
+  compute: "Calcola", results: "Risultati",
+  thOption: "Opzione", thUsed: "Crediti consumati", thBought: "Crediti acquistati", thCost: "Costo del periodo", thNet: "Costo netto dopo il MACC", thPer: "Costo per credito consumato", thNotes: "Note",
+  optPayg: "Pagamento a consumo", optPacks: "Pacchetti di capacità", optPackHybrid: "Pacchetti di capacità + consumo", optP3: "Impegno P3", optP3Hybrid: "Impegno P3 + consumo",
+  best: "Scelta migliore",
+  nNoCommit: "Nessun impegno",
+  nPacks: "Pacchetti di capacità al mese: {n}",
+  nExpireMonthly: "i crediti non usati scadono ogni mese",
+  nNoPacks: "Nessun pacchetto",
+  nPaygMonth: "+ {n} crediti a consumo al mese",
+  nTier: "Livello {t} ({d}% di sconto sul listino)",
+  nExpireTerm: "i crediti non usati scadono a fine periodo",
+  nOverTier9: "{n} crediti oltre il livello 9 a consumo",
+  nPaygExtra: "+ {n} crediti a consumo",
+  nNoPayg: "nessun consumo aggiuntivo necessario",
+  tagPercent: "{v}% di sconto", tagBogo: "prendi 2, paghi 1", tagBonus: "+{v}% di crediti", tagAmount: "{v} di sconto",
+  sUsage: "Consumo nel periodo: {n} crediti ({m} mesi su 12).",
+  sMacc: "Ordinato per costo netto con un ammanco MACC di {v}.",
+  sSaves: "L'opzione migliore fa risparmiare {v} ({p}%) rispetto al pagamento a consumo.",
+  sPaygBest: "Il pagamento a consumo è l'opzione più economica.",
+  sPromo: "Le righe P3 includono la tua promozione ({p}).",
+  eCredits: "Inserisci un numero intero di crediti maggiore di 0.",
+  eMonths: "I mesi devono essere un numero intero da 1 a 12.",
+  eMacc: "L'ammanco MACC deve essere 0 o superiore, oppure vuoto.",
+  ePromo: "Inserisci un valore di promozione pari o superiore a 0.",
+  ePromoPct: "Lo sconto deve essere inferiore al 100%.",
+  note: "P3 conviene solo se il consumo varia molto da un mese all'altro, se il cliente vuole che venga conteggiato nel proprio impegno di spesa Azure (MACC) o se Microsoft offre promozioni speciali sulle licenze P3.",
+  footerPrices: "Prezzi (listino in USD): pagamento a consumo $ 0,01 per credito; pacchetto di capacità $ 200 al mese per 25.000 crediti; sconti P3 dal 5 al 20% in base al livello. Fonte: guida alle licenze dei crediti Copilot di Microsoft e documentazione di Copilot Studio.",
+  verify: "Verifica i prezzi in vigore prima di fare un'offerta.",
+  lastCompiled: "Ultima compilazione:",
+  rateLine: "Tasso di cambio: 1 USD = {r} {cur}, al {date}, 00:00 UTC.",
+  rateEstimate: "Gli importi in {cur} sono stime a questo tasso; gli importi di listino in USD sono riportati sotto. Microsoft fattura Azure (consumo e P3) a un tasso di cambio mensile e i pacchetti di capacità ai prezzi locali di Microsoft 365.",
+  rateLoading: "Caricamento del tasso di cambio del giorno…",
+  rateFailed: "Impossibile caricare i tassi di cambio; gli importi sono mostrati in USD.",
+  rateSource: "Tassi forniti da",
+  help: `<h2>Come usare lo strumento</h2>
+<ol>
+<li><strong>Scegli un paese.</strong> La pagina passa alla lingua e alla valuta di quel paese. Se il paese ha più lingue, sceglierne una dall'elenco Lingua.</li>
+<li><strong>Inserisci il consumo mensile medio.</strong> I crediti Copilot che il cliente consuma in un mese tipico. Lo trovi nell'interfaccia di amministrazione di Power Platform (Licenze → Copilot Studio) o nel report dei costi Azure per il contatore di Copilot Studio.</li>
+<li><strong>Imposta i mesi.</strong> 12 per un anno intero, o meno per una parte del periodo, ad esempio un progetto pilota di 6 mesi.</li>
+<li><strong>Inserisci l'ammanco MACC (facoltativo).</strong> Se il cliente prevede di non raggiungere il proprio impegno di consumo Azure (MACC), inserisci l'importo che dovrebbe comunque pagare. La spesa a consumo e in P3 lo riduce senza costi aggiuntivi; i pacchetti di capacità non contano.</li>
+<li><strong>Aggiungi un prezzo speciale P3 (facoltativo).</strong> Se Microsoft offre una promozione P3, fai clic su <em>+ Aggiungi prezzo speciale P3</em>, scegli il tipo e inserisci il valore.</li>
+<li><strong>Fai clic su Calcola.</strong> L'opzione più economica è contrassegnata con <span class='best'>Scelta migliore</span>.</li>
+</ol>
+<h3>Come leggere i risultati</h3>
+<ul>
+<li><strong>Crediti consumati</strong> è ciò che il cliente usa; <strong>Crediti acquistati</strong> è ciò che paga. Una differenza indica crediti che scadono inutilizzati.</li>
+<li><strong>Costo del periodo</strong> è la spesa totale per i mesi inseriti. <strong>Costo netto dopo il MACC</strong> compare solo se inserisci un ammanco.</li>
+<li><strong>Costo per credito consumato</strong> tiene conto dei crediti sprecati. Confrontalo con il pagamento a consumo.</li>
+<li><strong>Note</strong> indica i pacchetti al mese, il livello P3 scelto ed eventuali eccedenze a consumo.</li>
+</ul>
+<h3>Le cinque opzioni</h3>
+<ul>
+<li><strong>Pagamento a consumo</strong>: 0,01 USD per credito, fatturato tramite Azure, senza impegno.</li>
+<li><strong>Pacchetti di capacità</strong>: 200 USD al mese per 25.000 crediti, arrotondati a pacchetti interi. I crediti non usati scadono ogni mese.</li>
+<li><strong>Pacchetti di capacità + consumo</strong>: la combinazione di pacchetti e consumo dal costo più basso (al netto del MACC, se inserito).</li>
+<li><strong>Impegno P3</strong>: il livello più piccolo del piano di acquisto anticipato che copre il consumo annuo. Pagato in anticipo; i crediti non usati scadono a fine periodo.</li>
+<li><strong>Impegno P3 + consumo</strong>: ogni livello P3 viene provato con il consumo per l'eccedenza e si mantiene il più economico.</li>
+</ul>
+<h3>Prima di fare un'offerta</h3>
+<ul>
+<li>Conferma i prezzi in vigore, compreso il prezzo in valuta locale, con Microsoft o il tuo distributore.</li>
+<li>Se il consumo varia molto da un mese all'altro, P3 potrebbe valere più di quanto indica la tabella.</li>
+<li>Verifica con Microsoft che il MACC del cliente copra la spesa in crediti Copilot.</li>
+</ul>`
+};
+
+I18N.pt = {
+  title: "Otimizador de preços dos créditos Copilot",
+  subtitle: "Compare pagamento conforme o uso, pacotes de capacidade, o plano de pré-compra de créditos Copilot (P3) e combinações num período de 12 meses.",
+  country: "País", language: "Idioma",
+  helpShow: "? Como utilizar esta ferramenta", helpHide: "× Ocultar instruções",
+  inputs: "Dados",
+  monthly: "Consumo mensal médio (créditos Copilot)",
+  months: "Meses de utilização no período de 12 meses",
+  monthsHint: "O P3 é um plano anual pago antecipadamente, pelo que é calculado sobre o consumo total do período. Os pacotes de capacidade e o pagamento conforme o uso são cobrados mensalmente.",
+  macc: "Défice previsto do MACC do Azure ({cur}, opcional)",
+  maccPh: "Deixe em branco se não houver MACC",
+  maccHint: "Montante que o cliente terá de pagar à Microsoft de qualquer forma se não cumprir o compromisso Azure. Os gastos com pagamento conforme o uso e P3 contam para o MACC; os pacotes de capacidade (comprados no centro de administração do Microsoft 365) não.",
+  promoAdd: "+ Adicionar preço especial P3", promoRemove: "− Remover preço especial P3",
+  promoType: "Tipo de promoção",
+  promoOptPercent: "Desconto percentual no preço P3", promoOptBonus: "Créditos de bónus (ex.: leve 2, pague 1)", promoOptAmount: "Valor de desconto no preço P3",
+  promoValPercent: "Desconto (%)", promoValBonus: "Créditos de bónus (%)", promoValAmount: "Valor do desconto ({cur})",
+  promoHintPercent: "Aplica-se ao preço de cada escalão P3. 10 = 10% de desconto.",
+  promoHintBonus: "Créditos extra pelo mesmo preço. 100 = leve 2, pague 1; 50 = mais 50% de créditos.",
+  promoHintAmount: "É subtraído ao preço de cada escalão P3.",
+  compute: "Calcular", results: "Resultados",
+  thOption: "Opção", thUsed: "Créditos utilizados", thBought: "Créditos comprados", thCost: "Custo do período", thNet: "Custo líquido após o MACC", thPer: "Custo por crédito utilizado", thNotes: "Notas",
+  optPayg: "Pagamento conforme o uso", optPacks: "Pacotes de capacidade", optPackHybrid: "Pacotes de capacidade + uso", optP3: "Compromisso P3", optP3Hybrid: "Compromisso P3 + uso",
+  best: "Melhor opção",
+  nNoCommit: "Sem compromisso",
+  nPacks: "Pacotes de capacidade por mês: {n}",
+  nExpireMonthly: "os créditos não utilizados expiram todos os meses",
+  nNoPacks: "Sem pacotes",
+  nPaygMonth: "+ {n} créditos conforme o uso por mês",
+  nTier: "Escalão {t} ({d}% abaixo do preço de tabela)",
+  nExpireTerm: "os créditos não utilizados expiram no fim do período",
+  nOverTier9: "{n} créditos acima do escalão 9 conforme o uso",
+  nPaygExtra: "+ {n} créditos conforme o uso",
+  nNoPayg: "não é necessário pagamento conforme o uso",
+  tagPercent: "{v}% de desconto", tagBogo: "leve 2, pague 1", tagBonus: "+{v}% de créditos", tagAmount: "{v} de desconto",
+  sUsage: "Consumo no período: {n} créditos ({m} de 12 meses).",
+  sMacc: "Ordenado pelo custo líquido com um défice do MACC de {v}.",
+  sSaves: "A melhor opção poupa {v} ({p}%) face ao pagamento conforme o uso.",
+  sPaygBest: "O pagamento conforme o uso é a opção mais barata.",
+  sPromo: "As linhas P3 incluem a sua promoção ({p}).",
+  eCredits: "Introduza um número inteiro de créditos superior a 0.",
+  eMonths: "Os meses têm de ser um número inteiro de 1 a 12.",
+  eMacc: "O défice do MACC tem de ser 0 ou mais, ou ficar em branco.",
+  ePromo: "Introduza um valor de promoção igual ou superior a 0.",
+  ePromoPct: "O desconto tem de ser inferior a 100%.",
+  note: "O P3 só compensa quando o consumo varia muito de mês para mês, quando o cliente quer que conte para o compromisso de gastos no Azure (MACC) ou se a Microsoft fizer promoções especiais nas licenças P3.",
+  footerPrices: "Preços (tabela em USD): pagamento conforme o uso 0,01 US$ por crédito; pacote de capacidade 200 US$ por mês para 25 000 créditos; descontos P3 de 5% a 20% por escalão. Fonte: guia de licenciamento de créditos Copilot da Microsoft e documentação do Copilot Studio.",
+  verify: "Confirme os preços em vigor antes de apresentar uma proposta.",
+  lastCompiled: "Última compilação:",
+  rateLine: "Taxa de câmbio: 1 USD = {r} {cur}, a {date}, 00:00 UTC.",
+  rateEstimate: "Os valores em {cur} são estimativas a esta taxa; os valores de tabela em USD aparecem por baixo. A Microsoft fatura o Azure (uso e P3) a uma taxa de câmbio mensal e os pacotes de capacidade aos preços locais do Microsoft 365.",
+  rateLoading: "A carregar a taxa de câmbio do dia…",
+  rateFailed: "Não foi possível carregar as taxas de câmbio; os valores são apresentados em USD.",
+  rateSource: "Taxas fornecidas por",
+  help: `<h2>Como utilizar esta ferramenta</h2>
+<ol>
+<li><strong>Escolha um país.</strong> A página muda para o idioma e a moeda desse país. Se o país tiver vários idiomas, escolha um na lista Idioma.</li>
+<li><strong>Introduza o consumo mensal médio.</strong> Os créditos Copilot que o cliente consome num mês normal. Encontra-o no centro de administração do Power Platform (Licenciamento → Copilot Studio) ou no relatório de custos do Azure para o contador do Copilot Studio.</li>
+<li><strong>Defina os meses.</strong> 12 para um ano completo, ou menos para parte do período, como um piloto de 6 meses.</li>
+<li><strong>Introduza o défice do MACC (opcional).</strong> Se o cliente prevê não cumprir o compromisso de consumo do Azure (MACC), introduza o montante que ainda teria de pagar. Os gastos com pagamento conforme o uso e P3 reduzem-no sem custo adicional; os pacotes de capacidade não contam.</li>
+<li><strong>Adicione um preço especial P3 (opcional).</strong> Se a Microsoft tiver uma promoção P3, clique em <em>+ Adicionar preço especial P3</em>, escolha o tipo e introduza o valor.</li>
+<li><strong>Clique em Calcular.</strong> A opção mais barata fica assinalada com <span class='best'>Melhor opção</span>.</li>
+</ol>
+<h3>Como ler os resultados</h3>
+<ul>
+<li><strong>Créditos utilizados</strong> é o que o cliente consome; <strong>Créditos comprados</strong> é o que paga. Uma diferença significa que há créditos que expiram sem uso.</li>
+<li><strong>Custo do período</strong> é o gasto total nos meses indicados. <strong>Custo líquido após o MACC</strong> só aparece se introduzir um défice.</li>
+<li><strong>Custo por crédito utilizado</strong> inclui os créditos desperdiçados. Compare-o com o pagamento conforme o uso.</li>
+<li><strong>Notas</strong> mostra os pacotes por mês, o escalão P3 escolhido e qualquer excedente conforme o uso.</li>
+</ul>
+<h3>As cinco opções</h3>
+<ul>
+<li><strong>Pagamento conforme o uso</strong>: 0,01 US$ por crédito, faturado através do Azure, sem compromisso.</li>
+<li><strong>Pacotes de capacidade</strong>: 200 US$ por mês para 25 000 créditos, arredondado a pacotes inteiros. Os créditos não utilizados expiram todos os meses.</li>
+<li><strong>Pacotes de capacidade + uso</strong>: a combinação de pacotes e pagamento conforme o uso com o custo mais baixo (líquido do MACC, se introduzido).</li>
+<li><strong>Compromisso P3</strong>: o escalão mais pequeno do plano de pré-compra que cobre o consumo do ano. Pago antecipadamente; os créditos não utilizados expiram no fim do período.</li>
+<li><strong>Compromisso P3 + uso</strong>: cada escalão P3 é testado com pagamento conforme o uso para o excedente, e o mais barato é mantido.</li>
+</ul>
+<h3>Antes de apresentar uma proposta</h3>
+<ul>
+<li>Confirme os preços em vigor, incluindo o preço em moeda local, com a Microsoft ou o seu distribuidor.</li>
+<li>Se o consumo variar muito de mês para mês, o P3 pode valer mais do que a tabela mostra.</li>
+<li>Confirme com a Microsoft que o MACC do cliente abrange os gastos com créditos Copilot.</li>
+</ul>`
+};
+
+I18N.pl = {
+  title: "Optymalizator cen kredytów Copilot",
+  subtitle: "Porównaj płatność za użycie, pakiety pojemności, plan przedpłaty kredytów Copilot (P3) i rozwiązania mieszane w 12-miesięcznym okresie.",
+  country: "Kraj", language: "Język",
+  helpShow: "? Jak korzystać z narzędzia", helpHide: "× Ukryj instrukcję",
+  inputs: "Dane wejściowe",
+  monthly: "Średnie miesięczne zużycie (kredyty Copilot)",
+  months: "Liczba miesięcy użycia w 12-miesięcznym okresie",
+  monthsHint: "P3 to roczny plan płatny z góry, dlatego jest liczony od łącznego zużycia w okresie. Pakiety pojemności i płatność za użycie są rozliczane miesięcznie.",
+  macc: "Przewidywany niedobór MACC Azure ({cur}, opcjonalnie)",
+  maccPh: "Pozostaw puste, jeśli nie ma MACC",
+  maccHint: "Kwota, którą klient i tak zapłaci Microsoft, jeśli nie zrealizuje zobowiązania Azure. Wydatki na płatność za użycie i P3 wliczają się do MACC; pakiety pojemności (kupowane w centrum administracyjnym Microsoft 365) nie.",
+  promoAdd: "+ Dodaj specjalną cenę P3", promoRemove: "− Usuń specjalną cenę P3",
+  promoType: "Rodzaj promocji",
+  promoOptPercent: "Rabat procentowy od ceny P3", promoOptBonus: "Kredyty bonusowe (np. drugi gratis)", promoOptAmount: "Kwota rabatu od ceny P3",
+  promoValPercent: "Rabat (%)", promoValBonus: "Kredyty bonusowe (%)", promoValAmount: "Kwota rabatu ({cur})",
+  promoHintPercent: "Dotyczy ceny każdego progu P3. 10 = 10% rabatu.",
+  promoHintBonus: "Dodatkowe kredyty w tej samej cenie. 100 = drugi gratis; 50 = o 50% więcej kredytów.",
+  promoHintAmount: "Odejmowana od ceny każdego progu P3.",
+  compute: "Oblicz", results: "Wyniki",
+  thOption: "Opcja", thUsed: "Zużyte kredyty", thBought: "Kupione kredyty", thCost: "Koszt w okresie", thNet: "Koszt netto po MACC", thPer: "Koszt za zużyty kredyt", thNotes: "Uwagi",
+  optPayg: "Płatność za użycie", optPacks: "Pakiety pojemności", optPackHybrid: "Pakiety pojemności + płatność za użycie", optP3: "Zobowiązanie P3", optP3Hybrid: "Zobowiązanie P3 + płatność za użycie",
+  best: "Najlepsza opcja",
+  nNoCommit: "Bez zobowiązań",
+  nPacks: "Pakiety pojemności miesięcznie: {n}",
+  nExpireMonthly: "niewykorzystane kredyty wygasają co miesiąc",
+  nNoPacks: "Bez pakietów",
+  nPaygMonth: "+ {n} kredytów za użycie miesięcznie",
+  nTier: "Próg {t} ({d}% poniżej ceny katalogowej)",
+  nExpireTerm: "niewykorzystane kredyty wygasają na koniec okresu",
+  nOverTier9: "{n} kredytów ponad próg 9 w płatności za użycie",
+  nPaygExtra: "+ {n} kredytów za użycie",
+  nNoPayg: "płatność za użycie niepotrzebna",
+  tagPercent: "{v}% rabatu", tagBogo: "drugi gratis", tagBonus: "+{v}% kredytów", tagAmount: "{v} rabatu",
+  sUsage: "Zużycie w okresie: {n} kredytów ({m} z 12 miesięcy).",
+  sMacc: "Ranking według kosztu netto przy niedoborze MACC wynoszącym {v}.",
+  sSaves: "Najlepsza opcja oszczędza {v} ({p}%) w porównaniu z płatnością za użycie.",
+  sPaygBest: "Płatność za użycie jest najtańszą opcją.",
+  sPromo: "Wiersze P3 uwzględniają Twoją promocję ({p}).",
+  eCredits: "Wpisz liczbę całkowitą kredytów większą od 0.",
+  eMonths: "Liczba miesięcy musi być liczbą całkowitą od 1 do 12.",
+  eMacc: "Niedobór MACC musi wynosić 0 lub więcej albo pozostać pusty.",
+  ePromo: "Wpisz wartość promocji równą 0 lub większą.",
+  ePromoPct: "Rabat musi być mniejszy niż 100%.",
+  note: "P3 opłaca się tylko wtedy, gdy zużycie mocno się zmienia z miesiąca na miesiąc, gdy klient chce, by wliczało się do zobowiązania wydatków na Azure (MACC), lub gdy Microsoft prowadzi specjalne promocje na licencje P3.",
+  footerPrices: "Ceny (cennik w USD): płatność za użycie 0,01 USD za kredyt; pakiet pojemności 200 USD miesięcznie za 25 000 kredytów; rabaty P3 od 5 do 20% w zależności od progu. Źródło: przewodnik licencyjny Microsoft dotyczący kredytów Copilot i dokumentacja Copilot Studio.",
+  verify: "Przed złożeniem oferty sprawdź aktualne ceny.",
+  lastCompiled: "Ostatnia kompilacja:",
+  rateLine: "Kurs wymiany: 1 USD = {r} {cur}, stan na {date}, 00:00 UTC.",
+  rateEstimate: "Kwoty w {cur} są szacunkami według tego kursu; kwoty katalogowe w USD podano poniżej. Microsoft rozlicza Azure (płatność za użycie i P3) według miesięcznego kursu wymiany, a pakiety pojemności według lokalnych cen Microsoft 365.",
+  rateLoading: "Wczytywanie dzisiejszego kursu…",
+  rateFailed: "Nie udało się wczytać kursów wymiany; kwoty są pokazane w USD.",
+  rateSource: "Kursy dostarcza",
+  help: `<h2>Jak korzystać z narzędzia</h2>
+<ol>
+<li><strong>Wybierz kraj.</strong> Strona przełączy się na język i walutę tego kraju. Jeśli kraj ma kilka języków, wybierz jeden z listy Język.</li>
+<li><strong>Wpisz średnie miesięczne zużycie.</strong> Liczbę kredytów Copilot zużywanych przez klienta w typowym miesiącu. Znajdziesz ją w centrum administracyjnym Power Platform (Licencjonowanie → Copilot Studio) lub w raporcie kosztów Azure dla licznika Copilot Studio.</li>
+<li><strong>Ustaw liczbę miesięcy.</strong> 12 dla pełnego roku lub mniej dla części okresu, np. 6-miesięcznego pilotażu.</li>
+<li><strong>Wpisz niedobór MACC (opcjonalnie).</strong> Jeśli klient przewiduje, że nie zrealizuje zobowiązania zużycia Azure (MACC), wpisz kwotę, którą i tak musiałby zapłacić. Wydatki na płatność za użycie i P3 zmniejszają ją bez dodatkowych kosztów; pakiety pojemności się nie liczą.</li>
+<li><strong>Dodaj specjalną cenę P3 (opcjonalnie).</strong> Jeśli Microsoft prowadzi promocję P3, kliknij <em>+ Dodaj specjalną cenę P3</em>, wybierz rodzaj i wpisz wartość.</li>
+<li><strong>Kliknij Oblicz.</strong> Najtańsza opcja jest oznaczona jako <span class='best'>Najlepsza opcja</span>.</li>
+</ol>
+<h3>Jak czytać wyniki</h3>
+<ul>
+<li><strong>Zużyte kredyty</strong> to faktyczne zużycie klienta; <strong>Kupione kredyty</strong> to to, za co płaci. Różnica oznacza, że część kredytów wygasa niewykorzystana.</li>
+<li><strong>Koszt w okresie</strong> to łączne wydatki za wpisane miesiące. <strong>Koszt netto po MACC</strong> pojawia się tylko po wpisaniu niedoboru.</li>
+<li><strong>Koszt za zużyty kredyt</strong> uwzględnia zmarnowane kredyty. Porównaj go z płatnością za użycie.</li>
+<li><strong>Uwagi</strong> pokazują liczbę pakietów miesięcznie, wybrany próg P3 i ewentualną nadwyżkę w płatności za użycie.</li>
+</ul>
+<h3>Pięć opcji</h3>
+<ul>
+<li><strong>Płatność za użycie</strong>: 0,01 USD za kredyt, rozliczana przez Azure, bez zobowiązań.</li>
+<li><strong>Pakiety pojemności</strong>: 200 USD miesięcznie za 25 000 kredytów, zaokrąglone w górę do pełnych pakietów. Niewykorzystane kredyty wygasają co miesiąc.</li>
+<li><strong>Pakiety pojemności + płatność za użycie</strong>: najtańsze połączenie pakietów i płatności za użycie (netto po MACC, jeśli wpisano).</li>
+<li><strong>Zobowiązanie P3</strong>: najmniejszy próg planu przedpłaty, który pokrywa roczne zużycie. Płatne z góry; niewykorzystane kredyty wygasają na koniec okresu.</li>
+<li><strong>Zobowiązanie P3 + płatność za użycie</strong>: każdy próg P3 jest sprawdzany z płatnością za użycie dla nadwyżki i wybierany jest najtańszy.</li>
+</ul>
+<h3>Przed złożeniem oferty</h3>
+<ul>
+<li>Potwierdź aktualne ceny, w tym cenę w walucie lokalnej, u Microsoft lub swojego dystrybutora.</li>
+<li>Jeśli zużycie mocno się zmienia z miesiąca na miesiąc, P3 może być wart więcej, niż pokazuje tabela.</li>
+<li>Upewnij się w Microsoft, że MACC klienta obejmuje wydatki na kredyty Copilot.</li>
+</ul>`
+};
+
+I18N.sv = {
+  title: "Prisoptimering för Copilot-krediter",
+  subtitle: "Jämför betalning per användning, kapacitetspaket, förköpsplanen för Copilot-krediter (P3) och kombinationer under en 12-månadersperiod.",
+  country: "Land", language: "Språk",
+  helpShow: "? Så använder du verktyget", helpHide: "× Dölj instruktioner",
+  inputs: "Indata",
+  monthly: "Genomsnittlig månadsanvändning (Copilot-krediter)",
+  months: "Användningsmånader under 12-månadersperioden",
+  monthsHint: "P3 är en ettårsplan som betalas i förskott och beräknas därför på periodens totala användning. Kapacitetspaket och betalning per användning beräknas per månad.",
+  macc: "Förväntat underskott i Azure MACC ({cur}, valfritt)",
+  maccPh: "Lämna tomt om det inte finns någon MACC",
+  maccHint: "Belopp som kunden ändå är skyldig Microsoft om Azure-åtagandet inte uppfylls. Utgifter för betalning per användning och P3 räknas mot MACC; kapacitetspaket (köpta i Microsoft 365 administrationscenter) gör det inte.",
+  promoAdd: "+ Lägg till specialpris för P3", promoRemove: "− Ta bort specialpris för P3",
+  promoType: "Typ av kampanj",
+  promoOptPercent: "Procentrabatt på P3-priset", promoOptBonus: "Bonuskrediter (t.ex. köp en, få en gratis)", promoOptAmount: "Belopp avdraget från P3-priset",
+  promoValPercent: "Rabatt (%)", promoValBonus: "Bonuskrediter (%)", promoValAmount: "Rabattbelopp ({cur})",
+  promoHintPercent: "Gäller priset för varje P3-nivå. 10 = 10 % rabatt.",
+  promoHintBonus: "Extra krediter till samma pris. 100 = köp en, få en gratis; 50 = 50 % fler krediter.",
+  promoHintAmount: "Dras av från priset för varje P3-nivå.",
+  compute: "Beräkna", results: "Resultat",
+  thOption: "Alternativ", thUsed: "Använda krediter", thBought: "Köpta krediter", thCost: "Kostnad för perioden", thNet: "Nettokostnad efter MACC", thPer: "Kostnad per använd kredit", thNotes: "Kommentarer",
+  optPayg: "Betalning per användning", optPacks: "Kapacitetspaket", optPackHybrid: "Kapacitetspaket + per användning", optP3: "P3-åtagande", optP3Hybrid: "P3-åtagande + per användning",
+  best: "Bäst",
+  nNoCommit: "Inget åtagande",
+  nPacks: "Kapacitetspaket per månad: {n}",
+  nExpireMonthly: "oanvända krediter förfaller varje månad",
+  nNoPacks: "Inga paket",
+  nPaygMonth: "+ {n} krediter per användning och månad",
+  nTier: "Nivå {t} ({d} % under listpris)",
+  nExpireTerm: "oanvända krediter förfaller vid periodens slut",
+  nOverTier9: "{n} krediter över nivå 9 per användning",
+  nPaygExtra: "+ {n} krediter per användning",
+  nNoPayg: "ingen betalning per användning behövs",
+  tagPercent: "{v} % rabatt", tagBogo: "köp en, få en gratis", tagBonus: "+{v} % krediter", tagAmount: "{v} rabatt",
+  sUsage: "Användning under perioden: {n} krediter ({m} av 12 månader).",
+  sMacc: "Rangordnat efter nettokostnad vid ett MACC-underskott på {v}.",
+  sSaves: "Det bästa alternativet sparar {v} ({p} %) jämfört med betalning per användning.",
+  sPaygBest: "Betalning per användning är det billigaste alternativet.",
+  sPromo: "P3-raderna inkluderar din kampanj ({p}).",
+  eCredits: "Ange ett heltal krediter större än 0.",
+  eMonths: "Antalet månader måste vara ett heltal från 1 till 12.",
+  eMacc: "MACC-underskottet måste vara 0 eller mer, eller lämnas tomt.",
+  ePromo: "Ange ett kampanjvärde på 0 eller mer.",
+  ePromoPct: "Rabatten måste vara under 100 %.",
+  note: "P3 lönar sig bara när användningen varierar kraftigt från månad till månad, när kunden vill att det ska räknas mot sitt Azure-utgiftsåtagande (MACC), eller om Microsoft har särskilda kampanjer på P3-licenser.",
+  footerPrices: "Priser (lista i USD): betalning per användning 0,01 USD per kredit; kapacitetspaket 200 USD per månad för 25 000 krediter; P3-rabatter på 5–20 % beroende på nivå. Källa: Microsofts licensguide för Copilot-krediter och dokumentationen för Copilot Studio.",
+  verify: "Kontrollera aktuella priser innan du lämnar offert.",
+  lastCompiled: "Senast kompilerad:",
+  rateLine: "Växelkurs: 1 USD = {r} {cur}, per {date}, 00:00 UTC.",
+  rateEstimate: "Belopp i {cur} är uppskattningar till denna kurs; listbeloppen i USD visas under. Microsoft fakturerar Azure (per användning och P3) till en månatlig växelkurs och kapacitetspaket till lokala Microsoft 365-priser.",
+  rateLoading: "Läser in dagens växelkurs…",
+  rateFailed: "Det gick inte att läsa in växelkurser, så beloppen visas i USD.",
+  rateSource: "Kurser från",
+  help: `<h2>Så använder du verktyget</h2>
+<ol>
+<li><strong>Välj ett land.</strong> Sidan byter till landets språk och valuta. Om landet har flera språk väljer du ett i listan Språk.</li>
+<li><strong>Ange genomsnittlig månadsanvändning.</strong> Antalet Copilot-krediter som kunden använder en vanlig månad. Du hittar det i administrationscentret för Power Platform (Licensiering → Copilot Studio) eller i Azure-kostnadsrapporten för Copilot Studio-mätaren.</li>
+<li><strong>Ange antal månader.</strong> 12 för ett helt år, eller färre för en del av perioden, till exempel ett pilotprojekt på 6 månader.</li>
+<li><strong>Ange MACC-underskottet (valfritt).</strong> Om kunden räknar med att inte uppfylla sitt Azure-förbrukningsåtagande (MACC) anger du det belopp kunden ändå skulle behöva betala. Utgifter per användning och för P3 minskar det utan extra kostnad; kapacitetspaket räknas inte.</li>
+<li><strong>Lägg till specialpris för P3 (valfritt).</strong> Om Microsoft har en P3-kampanj klickar du på <em>+ Lägg till specialpris för P3</em>, väljer typ och anger värdet.</li>
+<li><strong>Klicka på Beräkna.</strong> Det billigaste alternativet märks med <span class='best'>Bäst</span>.</li>
+</ol>
+<h3>Så läser du resultatet</h3>
+<ul>
+<li><strong>Använda krediter</strong> är kundens faktiska förbrukning; <strong>Köpta krediter</strong> är det som betalas. En skillnad betyder att krediter förfaller oanvända.</li>
+<li><strong>Kostnad för perioden</strong> är den totala kostnaden för de angivna månaderna. <strong>Nettokostnad efter MACC</strong> visas bara om du anger ett underskott.</li>
+<li><strong>Kostnad per använd kredit</strong> inkluderar förlorade krediter. Jämför med betalning per användning.</li>
+<li><strong>Kommentarer</strong> visar paket per månad, vald P3-nivå och eventuell överförbrukning per användning.</li>
+</ul>
+<h3>De fem alternativen</h3>
+<ul>
+<li><strong>Betalning per användning</strong>: 0,01 USD per kredit, faktureras via Azure, inget åtagande.</li>
+<li><strong>Kapacitetspaket</strong>: 200 USD per månad för 25 000 krediter, avrundat uppåt till hela paket. Oanvända krediter förfaller varje månad.</li>
+<li><strong>Kapacitetspaket + per användning</strong>: den kombination av paket och betalning per användning som kostar minst (netto efter MACC, om angivet).</li>
+<li><strong>P3-åtagande</strong>: den minsta nivån i förköpsplanen som täcker årets användning. Betalas i förskott; oanvända krediter förfaller vid periodens slut.</li>
+<li><strong>P3-åtagande + per användning</strong>: varje P3-nivå testas med betalning per användning för överskottet, och den billigaste behålls.</li>
+</ul>
+<h3>Innan du lämnar offert</h3>
+<ul>
+<li>Bekräfta aktuella priser, inklusive priset i lokal valuta, med Microsoft eller din distributör.</li>
+<li>Om användningen varierar mycket mellan månaderna kan P3 vara värt mer än tabellen visar.</li>
+<li>Bekräfta med Microsoft att kundens MACC täcker utgifter för Copilot-krediter.</li>
+</ul>`
+};
+
+I18N.da = {
+  title: "Prisoptimering af Copilot-kreditter",
+  subtitle: "Sammenlign betaling efter forbrug, kapacitetspakker, forudbetalingsplanen for Copilot-kreditter (P3) og kombinationer over en periode på 12 måneder.",
+  country: "Land", language: "Sprog",
+  helpShow: "? Sådan bruger du værktøjet", helpHide: "× Skjul vejledning",
+  inputs: "Input",
+  monthly: "Gennemsnitligt månedligt forbrug (Copilot-kreditter)",
+  months: "Måneder med forbrug i perioden på 12 måneder",
+  monthsHint: "P3 er en etårig plan med forudbetaling og beregnes derfor ud fra periodens samlede forbrug. Kapacitetspakker og betaling efter forbrug beregnes pr. måned.",
+  macc: "Forventet underskud i Azure MACC ({cur}, valgfrit)",
+  maccPh: "Lad stå tomt, hvis der ikke er en MACC",
+  maccHint: "Beløb, som kunden alligevel skylder Microsoft, hvis Azure-forpligtelsen ikke nås. Forbrug efter betaling og P3 tæller med i MACC; kapacitetspakker (købt i Microsoft 365 Administration) gør ikke.",
+  promoAdd: "+ Tilføj særpris for P3", promoRemove: "− Fjern særpris for P3",
+  promoType: "Type kampagne",
+  promoOptPercent: "Procentrabat på P3-prisen", promoOptBonus: "Bonuskreditter (f.eks. køb én, få én gratis)", promoOptAmount: "Beløb fratrukket P3-prisen",
+  promoValPercent: "Rabat (%)", promoValBonus: "Bonuskreditter (%)", promoValAmount: "Rabatbeløb ({cur})",
+  promoHintPercent: "Gælder prisen for hvert P3-niveau. 10 = 10 % rabat.",
+  promoHintBonus: "Ekstra kreditter til samme pris. 100 = køb én, få én gratis; 50 = 50 % flere kreditter.",
+  promoHintAmount: "Trækkes fra prisen for hvert P3-niveau.",
+  compute: "Beregn", results: "Resultater",
+  thOption: "Mulighed", thUsed: "Brugte kreditter", thBought: "Købte kreditter", thCost: "Omkostning for perioden", thNet: "Nettoomkostning efter MACC", thPer: "Pris pr. brugt kredit", thNotes: "Bemærkninger",
+  optPayg: "Betaling efter forbrug", optPacks: "Kapacitetspakker", optPackHybrid: "Kapacitetspakker + forbrug", optP3: "P3-forpligtelse", optP3Hybrid: "P3-forpligtelse + forbrug",
+  best: "Bedst",
+  nNoCommit: "Ingen forpligtelse",
+  nPacks: "Kapacitetspakker pr. måned: {n}",
+  nExpireMonthly: "ubrugte kreditter udløber hver måned",
+  nNoPacks: "Ingen pakker",
+  nPaygMonth: "+ {n} kreditter efter forbrug pr. måned",
+  nTier: "Niveau {t} ({d} % under listepris)",
+  nExpireTerm: "ubrugte kreditter udløber ved periodens slutning",
+  nOverTier9: "{n} kreditter over niveau 9 efter forbrug",
+  nPaygExtra: "+ {n} kreditter efter forbrug",
+  nNoPayg: "ingen betaling efter forbrug nødvendig",
+  tagPercent: "{v} % rabat", tagBogo: "køb én, få én gratis", tagBonus: "+{v} % kreditter", tagAmount: "{v} rabat",
+  sUsage: "Forbrug i perioden: {n} kreditter ({m} af 12 måneder).",
+  sMacc: "Rangeret efter nettoomkostning ved et MACC-underskud på {v}.",
+  sSaves: "Den bedste mulighed sparer {v} ({p} %) i forhold til betaling efter forbrug.",
+  sPaygBest: "Betaling efter forbrug er den billigste mulighed.",
+  sPromo: "P3-rækkerne indeholder din kampagne ({p}).",
+  eCredits: "Angiv et helt antal kreditter større end 0.",
+  eMonths: "Antal måneder skal være et heltal fra 1 til 12.",
+  eMacc: "MACC-underskuddet skal være 0 eller mere eller stå tomt.",
+  ePromo: "Angiv en kampagneværdi på 0 eller mere.",
+  ePromoPct: "Rabatten skal være under 100 %.",
+  note: "P3 kan kun betale sig, når forbruget svinger meget fra måned til måned, når kunden vil have det til at tælle med i sin Azure-forbrugsforpligtelse (MACC), eller hvis Microsoft har særlige kampagner på P3-licenser.",
+  footerPrices: "Priser (liste i USD): betaling efter forbrug 0,01 USD pr. kredit; kapacitetspakke 200 USD pr. måned for 25.000 kreditter; P3-rabatter på 5–20 % afhængigt af niveau. Kilde: Microsofts licensvejledning for Copilot-kreditter og dokumentationen til Copilot Studio.",
+  verify: "Kontrollér de aktuelle priser, før du giver et tilbud.",
+  lastCompiled: "Senest kompileret:",
+  rateLine: "Valutakurs: 1 USD = {r} {cur}, pr. {date}, 00:00 UTC.",
+  rateEstimate: "Beløb i {cur} er skøn til denne kurs; listebeløbene i USD vises nedenunder. Microsoft fakturerer Azure (forbrug og P3) til en månedlig valutakurs og kapacitetspakker til lokale Microsoft 365-priser.",
+  rateLoading: "Indlæser dagens valutakurs…",
+  rateFailed: "Valutakurserne kunne ikke indlæses, så beløbene vises i USD.",
+  rateSource: "Kurser fra",
+  help: `<h2>Sådan bruger du værktøjet</h2>
+<ol>
+<li><strong>Vælg et land.</strong> Siden skifter til landets sprog og valuta. Hvis landet har flere sprog, vælger du ét på listen Sprog.</li>
+<li><strong>Angiv det gennemsnitlige månedlige forbrug.</strong> De Copilot-kreditter, kunden bruger i en typisk måned. Du finder det i Power Platform Administration (Licenser → Copilot Studio) eller i Azure-omkostningsrapporten for Copilot Studio-måleren.</li>
+<li><strong>Angiv antal måneder.</strong> 12 for et helt år eller færre for en del af perioden, f.eks. et pilotprojekt på 6 måneder.</li>
+<li><strong>Angiv MACC-underskuddet (valgfrit).</strong> Hvis kunden forventer ikke at nå sin Azure-forbrugsforpligtelse (MACC), angiver du det beløb, kunden alligevel skal betale. Forbrug efter betaling og P3 nedbringer det uden ekstra omkostning; kapacitetspakker tæller ikke.</li>
+<li><strong>Tilføj særpris for P3 (valgfrit).</strong> Hvis Microsoft har en P3-kampagne, klikker du på <em>+ Tilføj særpris for P3</em>, vælger type og angiver værdien.</li>
+<li><strong>Klik på Beregn.</strong> Den billigste mulighed er markeret med <span class='best'>Bedst</span>.</li>
+</ol>
+<h3>Sådan læser du resultaterne</h3>
+<ul>
+<li><strong>Brugte kreditter</strong> er kundens faktiske forbrug; <strong>Købte kreditter</strong> er det, der betales for. En forskel betyder, at kreditter udløber ubrugte.</li>
+<li><strong>Omkostning for perioden</strong> er det samlede forbrug for de angivne måneder. <strong>Nettoomkostning efter MACC</strong> vises kun, hvis du angiver et underskud.</li>
+<li><strong>Pris pr. brugt kredit</strong> medregner spildte kreditter. Sammenlign med betaling efter forbrug.</li>
+<li><strong>Bemærkninger</strong> viser pakker pr. måned, det valgte P3-niveau og eventuelt merforbrug efter forbrug.</li>
+</ul>
+<h3>De fem muligheder</h3>
+<ul>
+<li><strong>Betaling efter forbrug</strong>: 0,01 USD pr. kredit, faktureres via Azure, ingen forpligtelse.</li>
+<li><strong>Kapacitetspakker</strong>: 200 USD pr. måned for 25.000 kreditter, rundet op til hele pakker. Ubrugte kreditter udløber hver måned.</li>
+<li><strong>Kapacitetspakker + forbrug</strong>: den kombination af pakker og betaling efter forbrug, der koster mindst (netto efter MACC, hvis angivet).</li>
+<li><strong>P3-forpligtelse</strong>: det mindste niveau i forudbetalingsplanen, der dækker årets forbrug. Forudbetalt; ubrugte kreditter udløber ved periodens slutning.</li>
+<li><strong>P3-forpligtelse + forbrug</strong>: hvert P3-niveau testes med betaling efter forbrug for overskuddet, og det billigste beholdes.</li>
+</ul>
+<h3>Før du giver et tilbud</h3>
+<ul>
+<li>Bekræft de aktuelle priser, herunder prisen i lokal valuta, hos Microsoft eller din distributør.</li>
+<li>Hvis forbruget svinger meget fra måned til måned, kan P3 være mere værd, end tabellen viser.</li>
+<li>Bekræft med Microsoft, at kundens MACC dækker forbrug af Copilot-kreditter.</li>
+</ul>`
+};
+
+
+I18N.fi = {
+  title: "Copilot-krediittien hintaoptimoija",
+  subtitle: "Vertaa käytön mukaista maksua, kapasiteettipaketteja, Copilot-krediittien ennakko-ostosuunnitelmaa (P3) ja yhdistelmiä 12 kuukauden jaksolla.",
+  country: "Maa", language: "Kieli",
+  helpShow: "? Työkalun käyttöohje", helpHide: "× Piilota ohjeet",
+  inputs: "Syötteet",
+  monthly: "Keskimääräinen kuukausikäyttö (Copilot-krediitit)",
+  months: "Käyttökuukaudet 12 kuukauden jaksolla",
+  monthsHint: "P3 on vuoden mittainen ennakkoon maksettava suunnitelma, joten se lasketaan jakson kokonaiskäytön mukaan. Kapasiteettipaketit ja käytön mukainen maksu lasketaan kuukausittain.",
+  macc: "Odotettu Azure MACC -vaje ({cur}, valinnainen)",
+  maccPh: "Jätä tyhjäksi, jos MACC:tä ei ole",
+  maccHint: "Summa, jonka asiakas on joka tapauksessa velkaa Microsoftille, jos Azure-sitoumus jää täyttymättä. Käytön mukainen maksu ja P3 lasketaan MACC:hen; kapasiteettipaketit (ostettu Microsoft 365 -hallintakeskuksessa) eivät.",
+  promoAdd: "+ Lisää P3-erikoishinta", promoRemove: "− Poista P3-erikoishinta",
+  promoType: "Kampanjan tyyppi",
+  promoOptPercent: "Prosenttialennus P3-hinnasta", promoOptBonus: "Bonuskrediitit (esim. osta yksi, saat toisen kaupan päälle)", promoOptAmount: "Euromääräinen alennus P3-hinnasta",
+  promoValPercent: "Alennus (%)", promoValBonus: "Bonuskrediitit (%)", promoValAmount: "Alennuksen määrä ({cur})",
+  promoHintPercent: "Koskee jokaisen P3-tason hintaa. 10 = 10 %:n alennus.",
+  promoHintBonus: "Lisäkrediittejä samaan hintaan. 100 = osta yksi, saat toisen kaupan päälle; 50 = 50 % enemmän krediittejä.",
+  promoHintAmount: "Vähennetään jokaisen P3-tason hinnasta.",
+  compute: "Laske", results: "Tulokset",
+  thOption: "Vaihtoehto", thUsed: "Käytetyt krediitit", thBought: "Ostetut krediitit", thCost: "Jakson kustannus", thNet: "Nettokustannus MACC:n jälkeen", thPer: "Hinta käytettyä krediittiä kohti", thNotes: "Huomautukset",
+  optPayg: "Käytön mukainen maksu", optPacks: "Kapasiteettipaketit", optPackHybrid: "Kapasiteettipaketit + käytön mukainen", optP3: "P3-sitoumus", optP3Hybrid: "P3-sitoumus + käytön mukainen",
+  best: "Paras",
+  nNoCommit: "Ei sitoumusta",
+  nPacks: "Kapasiteettipaketteja kuukaudessa: {n}",
+  nExpireMonthly: "käyttämättömät krediitit vanhenevat kuukausittain",
+  nNoPacks: "Ei paketteja",
+  nPaygMonth: "+ {n} käytön mukaista krediittiä kuukaudessa",
+  nTier: "Taso {t} ({d} % alle listahinnan)",
+  nExpireTerm: "käyttämättömät krediitit vanhenevat jakson lopussa",
+  nOverTier9: "{n} krediittiä tason 9 yli käytön mukaan",
+  nPaygExtra: "+ {n} käytön mukaista krediittiä",
+  nNoPayg: "käytön mukaista maksua ei tarvita",
+  tagPercent: "{v} % alennus", tagBogo: "osta yksi, saat toisen", tagBonus: "+{v} % krediittejä", tagAmount: "{v} alennus",
+  sUsage: "Käyttö jaksolla: {n} krediittiä ({m}/12 kuukautta).",
+  sMacc: "Järjestetty nettokustannuksen mukaan, kun MACC-vaje on {v}.",
+  sSaves: "Paras vaihtoehto säästää {v} ({p} %) käytön mukaiseen maksuun verrattuna.",
+  sPaygBest: "Käytön mukainen maksu on edullisin vaihtoehto.",
+  sPromo: "P3-rivit sisältävät kampanjasi ({p}).",
+  eCredits: "Anna kokonaisluku, joka on suurempi kuin 0.",
+  eMonths: "Kuukausien on oltava kokonaisluku väliltä 1–12.",
+  eMacc: "MACC-vajeen on oltava vähintään 0 tai tyhjä.",
+  ePromo: "Anna kampanjan arvo, joka on vähintään 0.",
+  ePromoPct: "Alennuksen on oltava alle 100 %.",
+  note: "P3 kannattaa vain, jos käyttö vaihtelee paljon kuukaudesta toiseen, jos asiakas haluaa sen lasketuksi Azure-kulutussitoumukseensa (MACC) tai jos Microsoft tarjoaa erikoiskampanjoita P3-lisensseihin.",
+  footerPrices: "Hinnat (hinnasto USD:nä): käytön mukainen 0,01 USD/krediitti; kapasiteettipaketti 200 USD kuukaudessa 25 000 krediitille; P3-alennukset 5–20 % tason mukaan. Lähde: Microsoftin Copilot-krediittien lisensointiopas ja Copilot Studion dokumentaatio.",
+  verify: "Tarkista voimassa olevat hinnat ennen tarjousta.",
+  lastCompiled: "Viimeksi koottu:",
+  rateLine: "Valuuttakurssi: 1 USD = {r} {cur}, {date} klo 00.00 UTC.",
+  rateEstimate: "{cur}-määräiset summat ovat arvioita tällä kurssilla; USD-listahinnat näkyvät alla. Microsoft laskuttaa Azuren (käytön mukainen ja P3) kuukausittaisella valuuttakurssilla ja kapasiteettipaketit paikallisilla Microsoft 365 -hinnoilla.",
+  rateLoading: "Ladataan päivän valuuttakurssia…",
+  rateFailed: "Valuuttakursseja ei voitu ladata, joten summat näytetään USD:nä.",
+  rateSource: "Kurssit:",
+  help: `<h2>Työkalun käyttöohje</h2>
+<ol>
+<li><strong>Valitse maa.</strong> Sivu vaihtuu maan kielelle ja valuutalle. Jos maassa on useita kieliä, valitse yksi Kieli-luettelosta.</li>
+<li><strong>Anna keskimääräinen kuukausikäyttö.</strong> Copilot-krediitit, jotka asiakas käyttää tavallisena kuukautena. Löydät tiedon Power Platform -hallintakeskuksesta (Käyttöoikeudet → Copilot Studio) tai Azuren kustannusraportista Copilot Studio -mittarin kohdalta.</li>
+<li><strong>Aseta kuukaudet.</strong> 12 koko vuodelle tai vähemmän osalle jaksoa, esimerkiksi 6 kuukauden pilotille.</li>
+<li><strong>Anna MACC-vaje (valinnainen).</strong> Jos asiakas arvioi jäävänsä Azure-kulutussitoumuksestaan (MACC), anna summa, jonka hän joutuisi silti maksamaan. Käytön mukainen maksu ja P3 pienentävät sitä ilman lisäkustannuksia; kapasiteettipaketit eivät lasketa.</li>
+<li><strong>Lisää P3-erikoishinta (valinnainen).</strong> Jos Microsoftilla on P3-kampanja, valitse <em>+ Lisää P3-erikoishinta</em>, valitse tyyppi ja anna arvo.</li>
+<li><strong>Valitse Laske.</strong> Edullisin vaihtoehto on merkitty tekstillä <span class='best'>Paras</span>.</li>
+</ol>
+<h3>Tulosten lukeminen</h3>
+<ul>
+<li><strong>Käytetyt krediitit</strong> on asiakkaan todellinen kulutus; <strong>Ostetut krediitit</strong> on se, mistä maksetaan. Ero tarkoittaa, että krediittejä vanhenee käyttämättä.</li>
+<li><strong>Jakson kustannus</strong> on annettujen kuukausien kokonaiskulu. <strong>Nettokustannus MACC:n jälkeen</strong> näkyy vain, jos annat vajeen.</li>
+<li><strong>Hinta käytettyä krediittiä kohti</strong> sisältää hukkaan menneet krediitit. Vertaa sitä käytön mukaiseen maksuun.</li>
+<li><strong>Huomautukset</strong> näyttävät paketit kuukaudessa, valitun P3-tason ja mahdollisen käytön mukaisen ylityksen.</li>
+</ul>
+<h3>Viisi vaihtoehtoa</h3>
+<ul>
+<li><strong>Käytön mukainen maksu</strong>: 0,01 USD/krediitti, laskutetaan Azuren kautta, ei sitoumusta.</li>
+<li><strong>Kapasiteettipaketit</strong>: 200 USD kuukaudessa 25 000 krediitille, pyöristetään ylöspäin kokonaisiin paketteihin. Käyttämättömät krediitit vanhenevat kuukausittain.</li>
+<li><strong>Kapasiteettipaketit + käytön mukainen</strong>: edullisin pakettien ja käytön mukaisen maksun yhdistelmä (netto MACC:n jälkeen, jos annettu).</li>
+<li><strong>P3-sitoumus</strong>: ennakko-ostosuunnitelman pienin taso, joka kattaa vuoden käytön. Maksetaan etukäteen; käyttämättömät krediitit vanhenevat jakson lopussa.</li>
+<li><strong>P3-sitoumus + käytön mukainen</strong>: jokainen P3-taso testataan käytön mukaisella maksulla ylimenevälle osalle, ja edullisin valitaan.</li>
+</ul>
+<h3>Ennen tarjousta</h3>
+<ul>
+<li>Vahvista voimassa olevat hinnat, myös paikallisen valuutan hinta, Microsoftilta tai jakelijaltasi.</li>
+<li>Jos käyttö vaihtelee paljon kuukaudesta toiseen, P3 voi olla arvokkaampi kuin taulukko näyttää.</li>
+<li>Varmista Microsoftilta, että asiakkaan MACC kattaa Copilot-krediittien kulut.</li>
+</ul>`
+};
+
+I18N.et = {
+  title: "Copiloti krediitide hinnaoptimeerija",
+  subtitle: "Võrrelge kasutuspõhist tasu, mahupakette, Copiloti krediitide ettemaksuplaani (P3) ja kombinatsioone 12-kuulise perioodi jooksul.",
+  country: "Riik", language: "Keel",
+  helpShow: "? Kuidas tööriista kasutada", helpHide: "× Peida juhised",
+  inputs: "Sisend",
+  monthly: "Keskmine kuukasutus (Copiloti krediidid)",
+  months: "Kasutuskuud 12-kuulisel perioodil",
+  monthsHint: "P3 on aastane ettemakstav plaan, seega arvestatakse seda kogu perioodi kasutuse alusel. Mahupakette ja kasutuspõhist tasu arvestatakse kuu kaupa.",
+  macc: "Eeldatav Azure MACC-i puudujääk ({cur}, valikuline)",
+  maccPh: "Jätke tühjaks, kui MACC-i pole",
+  maccHint: "Summa, mille klient võlgneb Microsoftile niikuinii, kui Azure'i kohustus jääb täitmata. Kasutuspõhine tasu ja P3 arvestatakse MACC-i hulka; mahupaketid (ostetud Microsoft 365 halduskeskusest) mitte.",
+  promoAdd: "+ Lisa P3 erihind", promoRemove: "− Eemalda P3 erihind",
+  promoType: "Kampaania tüüp",
+  promoOptPercent: "Protsentuaalne allahindlus P3 hinnast", promoOptBonus: "Boonuskrediidid (nt osta üks, saad teise tasuta)", promoOptAmount: "Summa P3 hinnast maha",
+  promoValPercent: "Allahindlus (%)", promoValBonus: "Boonuskrediidid (%)", promoValAmount: "Allahindluse summa ({cur})",
+  promoHintPercent: "Kehtib iga P3 taseme hinnale. 10 = 10% allahindlus.",
+  promoHintBonus: "Lisakrediidid sama hinnaga. 100 = osta üks, saad teise tasuta; 50 = 50% rohkem krediite.",
+  promoHintAmount: "Lahutatakse iga P3 taseme hinnast.",
+  compute: "Arvuta", results: "Tulemused",
+  thOption: "Valik", thUsed: "Kasutatud krediidid", thBought: "Ostetud krediidid", thCost: "Perioodi kulu", thNet: "Netokulu pärast MACC-i", thPer: "Hind kasutatud krediidi kohta", thNotes: "Märkused",
+  optPayg: "Kasutuspõhine tasu", optPacks: "Mahupaketid", optPackHybrid: "Mahupaketid + kasutuspõhine", optP3: "P3 kohustus", optP3Hybrid: "P3 kohustus + kasutuspõhine",
+  best: "Parim",
+  nNoCommit: "Kohustuseta",
+  nPacks: "Mahupakette kuus: {n}",
+  nExpireMonthly: "kasutamata krediidid aeguvad iga kuu",
+  nNoPacks: "Pakette pole",
+  nPaygMonth: "+ {n} kasutuspõhist krediiti kuus",
+  nTier: "Tase {t} ({d}% alla hinnakirja)",
+  nExpireTerm: "kasutamata krediidid aeguvad perioodi lõpus",
+  nOverTier9: "{n} krediiti üle 9. taseme kasutuspõhiselt",
+  nPaygExtra: "+ {n} kasutuspõhist krediiti",
+  nNoPayg: "kasutuspõhist tasu pole vaja",
+  tagPercent: "{v}% allahindlust", tagBogo: "osta üks, saad teise tasuta", tagBonus: "+{v}% krediite", tagAmount: "{v} allahindlust",
+  sUsage: "Kasutus perioodil: {n} krediiti ({m} kuud 12-st).",
+  sMacc: "Järjestatud netokulu järgi, kui MACC-i puudujääk on {v}.",
+  sSaves: "Parim valik säästab kasutuspõhise tasuga võrreldes {v} ({p}%).",
+  sPaygBest: "Kasutuspõhine tasu on soodsaim valik.",
+  sPromo: "P3 read sisaldavad teie kampaaniat ({p}).",
+  eCredits: "Sisestage krediitide arvuks täisarv, mis on suurem kui 0.",
+  eMonths: "Kuude arv peab olema täisarv vahemikus 1–12.",
+  eMacc: "MACC-i puudujääk peab olema 0 või rohkem või tühi.",
+  ePromo: "Sisestage kampaania väärtus 0 või rohkem.",
+  ePromoPct: "Allahindlus peab olema alla 100%.",
+  note: "P3 tasub end ära ainult siis, kui kasutus kõigub kuust kuusse palju, kui klient soovib, et see arvestataks tema Azure'i kulukohustuse (MACC) hulka, või kui Microsoft pakub P3 litsentsidele erikampaaniaid.",
+  footerPrices: "Hinnad (hinnakiri USD-s): kasutuspõhine 0,01 USD krediidi kohta; mahupakett 200 USD kuus 25 000 krediidi eest; P3 allahindlused 5–20% olenevalt tasemest. Allikas: Microsofti Copiloti krediitide litsentsimisjuhend ja Copilot Studio dokumentatsioon.",
+  verify: "Kontrollige kehtivaid hindu enne pakkumise tegemist.",
+  lastCompiled: "Viimati koostatud:",
+  rateLine: "Vahetuskurss: 1 USD = {r} {cur}, seisuga {date}, 00:00 UTC.",
+  rateEstimate: "Summad valuutas {cur} on hinnangud selle kursiga; USD hinnakirja summad on näidatud all. Microsoft arveldab Azure'i (kasutuspõhine ja P3) kuise vahetuskursiga ning mahupakette kohalike Microsoft 365 hindadega.",
+  rateLoading: "Tänase vahetuskursi laadimine…",
+  rateFailed: "Vahetuskursse ei õnnestunud laadida, seega on summad näidatud USD-s.",
+  rateSource: "Kursid:",
+  help: `<h2>Kuidas tööriista kasutada</h2>
+<ol>
+<li><strong>Valige riik.</strong> Leht lülitub selle riigi keelele ja valuutale. Kui riigil on mitu keelt, valige üks loendist Keel.</li>
+<li><strong>Sisestage keskmine kuukasutus.</strong> Copiloti krediidid, mida klient tavalisel kuul kasutab. Leiate selle Power Platformi halduskeskusest (Litsentsimine → Copilot Studio) või Azure'i kuluaruandest Copilot Studio arvesti alt.</li>
+<li><strong>Määrake kuud.</strong> 12 terve aasta jaoks või vähem osa perioodi jaoks, näiteks 6-kuulise piloodi jaoks.</li>
+<li><strong>Sisestage MACC-i puudujääk (valikuline).</strong> Kui klient eeldab, et tema Azure'i tarbimiskohustus (MACC) jääb täitmata, sisestage summa, mille ta peaks ikkagi maksma. Kasutuspõhine tasu ja P3 vähendavad seda lisakuluta; mahupaketid ei loe.</li>
+<li><strong>Lisage P3 erihind (valikuline).</strong> Kui Microsoftil on P3 kampaania, klõpsake <em>+ Lisa P3 erihind</em>, valige tüüp ja sisestage väärtus.</li>
+<li><strong>Klõpsake Arvuta.</strong> Soodsaim valik on märgitud sildiga <span class='best'>Parim</span>.</li>
+</ol>
+<h3>Tulemuste lugemine</h3>
+<ul>
+<li><strong>Kasutatud krediidid</strong> on kliendi tegelik tarbimine; <strong>Ostetud krediidid</strong> on see, mille eest makstakse. Erinevus tähendab, et krediite aegub kasutamata.</li>
+<li><strong>Perioodi kulu</strong> on sisestatud kuude kogukulu. <strong>Netokulu pärast MACC-i</strong> kuvatakse ainult siis, kui sisestate puudujäägi.</li>
+<li><strong>Hind kasutatud krediidi kohta</strong> arvestab raisatud krediite. Võrrelge seda kasutuspõhise tasuga.</li>
+<li><strong>Märkused</strong> näitavad pakette kuus, valitud P3 taset ja võimalikku kasutuspõhist ületarbimist.</li>
+</ul>
+<h3>Viis valikut</h3>
+<ul>
+<li><strong>Kasutuspõhine tasu</strong>: 0,01 USD krediidi kohta, arveldatakse Azure'i kaudu, kohustuseta.</li>
+<li><strong>Mahupaketid</strong>: 200 USD kuus 25 000 krediidi eest, ümardatud üles täispakettideni. Kasutamata krediidid aeguvad iga kuu.</li>
+<li><strong>Mahupaketid + kasutuspõhine</strong>: pakettide ja kasutuspõhise tasu soodsaim kombinatsioon (MACC-i järel neto, kui sisestatud).</li>
+<li><strong>P3 kohustus</strong>: ettemaksuplaani väikseim tase, mis katab aasta kasutuse. Makstakse ette; kasutamata krediidid aeguvad perioodi lõpus.</li>
+<li><strong>P3 kohustus + kasutuspõhine</strong>: iga P3 taset testitakse ülejäägi jaoks kasutuspõhise tasuga ja valitakse soodsaim.</li>
+</ul>
+<h3>Enne pakkumise tegemist</h3>
+<ul>
+<li>Kinnitage kehtivad hinnad, sealhulgas hind kohalikus valuutas, Microsofti või oma edasimüüja juures.</li>
+<li>Kui kasutus kõigub kuust kuusse palju, võib P3 olla väärtuslikum, kui tabel näitab.</li>
+<li>Kinnitage Microsoftiga, et kliendi MACC katab Copiloti krediitide kulud.</li>
+</ul>`
+};
+
+I18N.lv = {
+  title: "Copilot kredītu cenu optimizētājs",
+  subtitle: "Salīdziniet maksu par lietojumu, jaudas pakotnes, Copilot kredītu priekšapmaksas plānu (P3) un kombinācijas 12 mēnešu periodā.",
+  country: "Valsts", language: "Valoda",
+  helpShow: "? Kā lietot rīku", helpHide: "× Paslēpt norādījumus",
+  inputs: "Ievaddati",
+  monthly: "Vidējais mēneša patēriņš (Copilot kredīti)",
+  months: "Lietošanas mēneši 12 mēnešu periodā",
+  monthsHint: "P3 ir gada plāns ar priekšapmaksu, tāpēc to aprēķina pēc kopējā perioda patēriņa. Jaudas pakotnes un maksu par lietojumu aprēķina katru mēnesi.",
+  macc: "Paredzamais Azure MACC iztrūkums ({cur}, nav obligāts)",
+  maccPh: "Atstājiet tukšu, ja MACC nav",
+  maccHint: "Summa, ko klients jebkurā gadījumā būs parādā Microsoft, ja neizpildīs savu Azure saistību. Maksa par lietojumu un P3 tiek ieskaitīta MACC; jaudas pakotnes (iegādātas Microsoft 365 administrēšanas centrā) netiek.",
+  promoAdd: "+ Pievienot P3 īpašo cenu", promoRemove: "− Noņemt P3 īpašo cenu",
+  promoType: "Akcijas veids",
+  promoOptPercent: "Procentuāla atlaide no P3 cenas", promoOptBonus: "Bonusa kredīti (piem., pērc vienu, otru saņem bez maksas)", promoOptAmount: "Summa, kas atskaitīta no P3 cenas",
+  promoValPercent: "Atlaide (%)", promoValBonus: "Bonusa kredīti (%)", promoValAmount: "Atlaides summa ({cur})",
+  promoHintPercent: "Attiecas uz katra P3 līmeņa cenu. 10 = 10% atlaide.",
+  promoHintBonus: "Papildu kredīti par to pašu cenu. 100 = pērc vienu, otru saņem bez maksas; 50 = par 50% vairāk kredītu.",
+  promoHintAmount: "Atskaita no katra P3 līmeņa cenas.",
+  compute: "Aprēķināt", results: "Rezultāti",
+  thOption: "Iespēja", thUsed: "Izlietotie kredīti", thBought: "Iegādātie kredīti", thCost: "Perioda izmaksas", thNet: "Neto izmaksas pēc MACC", thPer: "Cena par izlietoto kredītu", thNotes: "Piezīmes",
+  optPayg: "Maksa par lietojumu", optPacks: "Jaudas pakotnes", optPackHybrid: "Jaudas pakotnes + lietojums", optP3: "P3 saistības", optP3Hybrid: "P3 saistības + lietojums",
+  best: "Labākais",
+  nNoCommit: "Bez saistībām",
+  nPacks: "Jaudas pakotnes mēnesī: {n}",
+  nExpireMonthly: "neizmantotie kredīti beidzas katru mēnesi",
+  nNoPacks: "Bez pakotnēm",
+  nPaygMonth: "+ {n} kredīti par lietojumu mēnesī",
+  nTier: "{t}. līmenis ({d}% zem cenrāža)",
+  nExpireTerm: "neizmantotie kredīti beidzas perioda beigās",
+  nOverTier9: "{n} kredīti virs 9. līmeņa par lietojumu",
+  nPaygExtra: "+ {n} kredīti par lietojumu",
+  nNoPayg: "maksa par lietojumu nav vajadzīga",
+  tagPercent: "{v}% atlaide", tagBogo: "pērc vienu, otru saņem bez maksas", tagBonus: "+{v}% kredītu", tagAmount: "{v} atlaide",
+  sUsage: "Patēriņš periodā: {n} kredīti ({m} no 12 mēnešiem).",
+  sMacc: "Sakārtots pēc neto izmaksām, ja MACC iztrūkums ir {v}.",
+  sSaves: "Labākā iespēja ietaupa {v} ({p}%) salīdzinājumā ar maksu par lietojumu.",
+  sPaygBest: "Maksa par lietojumu ir lētākā iespēja.",
+  sPromo: "P3 rindās iekļauta jūsu akcija ({p}).",
+  eCredits: "Ievadiet veselu kredītu skaitu, kas lielāks par 0.",
+  eMonths: "Mēnešu skaitam jābūt veselam skaitlim no 1 līdz 12.",
+  eMacc: "MACC iztrūkumam jābūt 0 vai lielākam, vai tukšam.",
+  ePromo: "Ievadiet akcijas vērtību 0 vai lielāku.",
+  ePromoPct: "Atlaidei jābūt mazākai par 100%.",
+  note: "P3 atmaksājas tikai tad, ja patēriņš ievērojami svārstās no mēneša uz mēnesi, ja klients vēlas, lai tas tiktu ieskaitīts viņa Azure tēriņu saistībās (MACC), vai ja Microsoft piedāvā īpašas akcijas P3 licencēm.",
+  footerPrices: "Cenas (cenrādis USD): maksa par lietojumu 0,01 USD par kredītu; jaudas pakotne 200 USD mēnesī par 25 000 kredītiem; P3 atlaides 5–20% atkarībā no līmeņa. Avots: Microsoft Copilot kredītu licencēšanas ceļvedis un Copilot Studio dokumentācija.",
+  verify: "Pirms piedāvājuma pārbaudiet aktuālās cenas.",
+  lastCompiled: "Pēdējoreiz kompilēts:",
+  rateLine: "Valūtas kurss: 1 USD = {r} {cur}, uz {date}, 00:00 UTC.",
+  rateEstimate: "Summas valūtā {cur} ir aplēses pēc šī kursa; USD cenrāža summas ir norādītas zemāk. Microsoft izraksta rēķinus par Azure (lietojums un P3) pēc mēneša valūtas kursa, bet par jaudas pakotnēm — pēc vietējām Microsoft 365 cenām.",
+  rateLoading: "Ielādē šodienas valūtas kursu…",
+  rateFailed: "Neizdevās ielādēt valūtas kursus, tāpēc summas ir norādītas USD.",
+  rateSource: "Kursus nodrošina",
+  help: `<h2>Kā lietot rīku</h2>
+<ol>
+<li><strong>Izvēlieties valsti.</strong> Lapa pārslēdzas uz šīs valsts valodu un valūtu. Ja valstij ir vairākas valodas, izvēlieties vienu sarakstā Valoda.</li>
+<li><strong>Ievadiet vidējo mēneša patēriņu.</strong> Copilot kredīti, ko klients izlieto tipiskā mēnesī. To var atrast Power Platform administrēšanas centrā (Licencēšana → Copilot Studio) vai Azure izmaksu pārskatā pie Copilot Studio skaitītāja.</li>
+<li><strong>Iestatiet mēnešus.</strong> 12 pilnam gadam vai mazāk perioda daļai, piemēram, 6 mēnešu pilotprojektam.</li>
+<li><strong>Ievadiet MACC iztrūkumu (nav obligāti).</strong> Ja klients paredz, ka neizpildīs savas Azure patēriņa saistības (MACC), ievadiet summu, kas viņam tik un tā būtu jāmaksā. Maksa par lietojumu un P3 to samazina bez papildu izmaksām; jaudas pakotnes netiek ieskaitītas.</li>
+<li><strong>Pievienojiet P3 īpašo cenu (nav obligāti).</strong> Ja Microsoft piedāvā P3 akciju, noklikšķiniet uz <em>+ Pievienot P3 īpašo cenu</em>, izvēlieties veidu un ievadiet vērtību.</li>
+<li><strong>Noklikšķiniet uz Aprēķināt.</strong> Lētākā iespēja ir atzīmēta ar <span class='best'>Labākais</span>.</li>
+</ol>
+<h3>Kā lasīt rezultātus</h3>
+<ul>
+<li><strong>Izlietotie kredīti</strong> ir klienta faktiskais patēriņš; <strong>Iegādātie kredīti</strong> ir tas, par ko tiek maksāts. Atšķirība nozīmē, ka kredīti beidzas neizmantoti.</li>
+<li><strong>Perioda izmaksas</strong> ir kopējie tēriņi par ievadītajiem mēnešiem. <strong>Neto izmaksas pēc MACC</strong> parādās tikai tad, ja ievadāt iztrūkumu.</li>
+<li><strong>Cena par izlietoto kredītu</strong> ietver izšķiestos kredītus. Salīdziniet to ar maksu par lietojumu.</li>
+<li><strong>Piezīmes</strong> parāda pakotnes mēnesī, izvēlēto P3 līmeni un iespējamo pārsniegumu par lietojumu.</li>
+</ul>
+<h3>Piecas iespējas</h3>
+<ul>
+<li><strong>Maksa par lietojumu</strong>: 0,01 USD par kredītu, rēķins caur Azure, bez saistībām.</li>
+<li><strong>Jaudas pakotnes</strong>: 200 USD mēnesī par 25 000 kredītiem, noapaļojot uz augšu līdz veselām pakotnēm. Neizmantotie kredīti beidzas katru mēnesi.</li>
+<li><strong>Jaudas pakotnes + lietojums</strong>: lētākā pakotņu un maksas par lietojumu kombinācija (neto pēc MACC, ja ievadīts).</li>
+<li><strong>P3 saistības</strong>: mazākais priekšapmaksas plāna līmenis, kas sedz gada patēriņu. Apmaksā avansā; neizmantotie kredīti beidzas perioda beigās.</li>
+<li><strong>P3 saistības + lietojums</strong>: katrs P3 līmenis tiek pārbaudīts ar maksu par lietojumu pārsniegumam, un tiek izvēlēts lētākais.</li>
+</ul>
+<h3>Pirms piedāvājuma</h3>
+<ul>
+<li>Apstipriniet aktuālās cenas, tostarp cenu vietējā valūtā, pie Microsoft vai sava izplatītāja.</li>
+<li>Ja patēriņš ievērojami svārstās no mēneša uz mēnesi, P3 var būt vērtīgāks, nekā rāda tabula.</li>
+<li>Pārliecinieties pie Microsoft, ka klienta MACC sedz Copilot kredītu tēriņus.</li>
+</ul>`
+};
+
+I18N.lt = {
+  title: "Copilot kreditų kainų optimizatorius",
+  subtitle: "Palyginkite mokėjimą pagal naudojimą, pajėgumų paketus, Copilot kreditų išankstinio pirkimo planą (P3) ir derinius per 12 mėnesių laikotarpį.",
+  country: "Šalis", language: "Kalba",
+  helpShow: "? Kaip naudotis įrankiu", helpHide: "× Slėpti instrukcijas",
+  inputs: "Įvesties duomenys",
+  monthly: "Vidutinis mėnesio naudojimas (Copilot kreditai)",
+  months: "Naudojimo mėnesiai per 12 mėnesių laikotarpį",
+  monthsHint: "P3 yra metinis planas su išankstiniu mokėjimu, todėl jis skaičiuojamas pagal viso laikotarpio naudojimą. Pajėgumų paketai ir mokėjimas pagal naudojimą skaičiuojami kas mėnesį.",
+  macc: "Numatomas Azure MACC trūkumas ({cur}, neprivaloma)",
+  maccPh: "Palikite tuščią, jei MACC nėra",
+  maccHint: "Suma, kurią klientas vis tiek bus skolingas Microsoft, jei neįvykdys savo Azure įsipareigojimo. Mokėjimas pagal naudojimą ir P3 įskaičiuojami į MACC; pajėgumų paketai (įsigyti Microsoft 365 administravimo centre) – ne.",
+  promoAdd: "+ Pridėti specialią P3 kainą", promoRemove: "− Pašalinti specialią P3 kainą",
+  promoType: "Akcijos tipas",
+  promoOptPercent: "Procentinė nuolaida nuo P3 kainos", promoOptBonus: "Premijiniai kreditai (pvz., pirk vieną, antrą gauk nemokamai)", promoOptAmount: "Suma, atimama iš P3 kainos",
+  promoValPercent: "Nuolaida (%)", promoValBonus: "Premijiniai kreditai (%)", promoValAmount: "Nuolaidos suma ({cur})",
+  promoHintPercent: "Taikoma kiekvieno P3 lygio kainai. 10 = 10 % nuolaida.",
+  promoHintBonus: "Papildomi kreditai už tą pačią kainą. 100 = pirk vieną, antrą gauk nemokamai; 50 = 50 % daugiau kreditų.",
+  promoHintAmount: "Atimama iš kiekvieno P3 lygio kainos.",
+  compute: "Skaičiuoti", results: "Rezultatai",
+  thOption: "Parinktis", thUsed: "Panaudoti kreditai", thBought: "Įsigyti kreditai", thCost: "Laikotarpio kaina", thNet: "Grynoji kaina po MACC", thPer: "Kaina už panaudotą kreditą", thNotes: "Pastabos",
+  optPayg: "Mokėjimas pagal naudojimą", optPacks: "Pajėgumų paketai", optPackHybrid: "Pajėgumų paketai + naudojimas", optP3: "P3 įsipareigojimas", optP3Hybrid: "P3 įsipareigojimas + naudojimas",
+  best: "Geriausia",
+  nNoCommit: "Be įsipareigojimų",
+  nPacks: "Pajėgumų paketų per mėnesį: {n}",
+  nExpireMonthly: "nepanaudoti kreditai baigia galioti kas mėnesį",
+  nNoPacks: "Be paketų",
+  nPaygMonth: "+ {n} kreditų pagal naudojimą per mėnesį",
+  nTier: "{t} lygis ({d} % žemiau kainoraščio)",
+  nExpireTerm: "nepanaudoti kreditai baigia galioti laikotarpio pabaigoje",
+  nOverTier9: "{n} kreditų virš 9 lygio pagal naudojimą",
+  nPaygExtra: "+ {n} kreditų pagal naudojimą",
+  nNoPayg: "mokėjimo pagal naudojimą nereikia",
+  tagPercent: "{v} % nuolaida", tagBogo: "pirk vieną, antrą gauk nemokamai", tagBonus: "+{v} % kreditų", tagAmount: "{v} nuolaida",
+  sUsage: "Naudojimas per laikotarpį: {n} kreditų ({m} iš 12 mėnesių).",
+  sMacc: "Surikiuota pagal grynąją kainą, kai MACC trūkumas yra {v}.",
+  sSaves: "Geriausia parinktis sutaupo {v} ({p} %), palyginti su mokėjimu pagal naudojimą.",
+  sPaygBest: "Mokėjimas pagal naudojimą yra pigiausia parinktis.",
+  sPromo: "P3 eilutėse įskaičiuota jūsų akcija ({p}).",
+  eCredits: "Įveskite sveikąjį kreditų skaičių, didesnį už 0.",
+  eMonths: "Mėnesių skaičius turi būti sveikasis skaičius nuo 1 iki 12.",
+  eMacc: "MACC trūkumas turi būti 0 ar daugiau arba tuščias.",
+  ePromo: "Įveskite akcijos reikšmę, lygią 0 ar didesnę.",
+  ePromoPct: "Nuolaida turi būti mažesnė nei 100 %.",
+  note: "P3 apsimoka tik tada, kai naudojimas labai svyruoja kas mėnesį, kai klientas nori, kad tai būtų įskaičiuota į jo Azure išlaidų įsipareigojimą (MACC), arba jei Microsoft siūlo specialias P3 licencijų akcijas.",
+  footerPrices: "Kainos (kainoraštis USD): mokėjimas pagal naudojimą 0,01 USD už kreditą; pajėgumų paketas 200 USD per mėnesį už 25 000 kreditų; P3 nuolaidos 5–20 % priklausomai nuo lygio. Šaltinis: Microsoft Copilot kreditų licencijavimo vadovas ir Copilot Studio dokumentacija.",
+  verify: "Prieš teikdami pasiūlymą patikrinkite galiojančias kainas.",
+  lastCompiled: "Paskutinį kartą sukompiliuota:",
+  rateLine: "Valiutos kursas: 1 USD = {r} {cur}, {date}, 00:00 UTC.",
+  rateEstimate: "Sumos valiuta {cur} yra įverčiai pagal šį kursą; USD kainoraščio sumos pateiktos žemiau. Microsoft už Azure (naudojimą ir P3) išrašo sąskaitas pagal mėnesio valiutos kursą, o už pajėgumų paketus – pagal vietines Microsoft 365 kainas.",
+  rateLoading: "Įkeliamas šiandienos valiutos kursas…",
+  rateFailed: "Nepavyko įkelti valiutų kursų, todėl sumos rodomos USD.",
+  rateSource: "Kursus teikia",
+  help: `<h2>Kaip naudotis įrankiu</h2>
+<ol>
+<li><strong>Pasirinkite šalį.</strong> Puslapis persijungia į tos šalies kalbą ir valiutą. Jei šalyje yra kelios kalbos, pasirinkite vieną sąraše Kalba.</li>
+<li><strong>Įveskite vidutinį mėnesio naudojimą.</strong> Copilot kreditai, kuriuos klientas sunaudoja per įprastą mėnesį. Jį rasite Power Platform administravimo centre (Licencijavimas → Copilot Studio) arba Azure išlaidų ataskaitoje prie Copilot Studio skaitiklio.</li>
+<li><strong>Nustatykite mėnesius.</strong> 12 visiems metams arba mažiau daliai laikotarpio, pvz., 6 mėnesių bandomajam projektui.</li>
+<li><strong>Įveskite MACC trūkumą (neprivaloma).</strong> Jei klientas tikisi neįvykdyti savo Azure vartojimo įsipareigojimo (MACC), įveskite sumą, kurią jis vis tiek turėtų sumokėti. Mokėjimas pagal naudojimą ir P3 ją sumažina be papildomų išlaidų; pajėgumų paketai neįskaičiuojami.</li>
+<li><strong>Pridėkite specialią P3 kainą (neprivaloma).</strong> Jei Microsoft siūlo P3 akciją, spustelėkite <em>+ Pridėti specialią P3 kainą</em>, pasirinkite tipą ir įveskite reikšmę.</li>
+<li><strong>Spustelėkite Skaičiuoti.</strong> Pigiausia parinktis pažymėta žyma <span class='best'>Geriausia</span>.</li>
+</ol>
+<h3>Kaip skaityti rezultatus</h3>
+<ul>
+<li><strong>Panaudoti kreditai</strong> – faktinis kliento naudojimas; <strong>Įsigyti kreditai</strong> – už ką mokama. Skirtumas reiškia, kad kreditai baigia galioti nepanaudoti.</li>
+<li><strong>Laikotarpio kaina</strong> – bendros išlaidos už įvestus mėnesius. <strong>Grynoji kaina po MACC</strong> rodoma tik įvedus trūkumą.</li>
+<li><strong>Kaina už panaudotą kreditą</strong> apima iššvaistytus kreditus. Palyginkite ją su mokėjimu pagal naudojimą.</li>
+<li><strong>Pastabos</strong> rodo paketus per mėnesį, pasirinktą P3 lygį ir galimą viršijimą pagal naudojimą.</li>
+</ul>
+<h3>Penkios parinktys</h3>
+<ul>
+<li><strong>Mokėjimas pagal naudojimą</strong>: 0,01 USD už kreditą, sąskaita per Azure, be įsipareigojimų.</li>
+<li><strong>Pajėgumų paketai</strong>: 200 USD per mėnesį už 25 000 kreditų, apvalinant iki sveikų paketų. Nepanaudoti kreditai baigia galioti kas mėnesį.</li>
+<li><strong>Pajėgumų paketai + naudojimas</strong>: pigiausias paketų ir mokėjimo pagal naudojimą derinys (grynasis po MACC, jei įvestas).</li>
+<li><strong>P3 įsipareigojimas</strong>: mažiausias išankstinio pirkimo plano lygis, padengiantis metinį naudojimą. Mokama iš anksto; nepanaudoti kreditai baigia galioti laikotarpio pabaigoje.</li>
+<li><strong>P3 įsipareigojimas + naudojimas</strong>: kiekvienas P3 lygis tikrinamas su mokėjimu pagal naudojimą perviršiui, ir paliekamas pigiausias.</li>
+</ul>
+<h3>Prieš teikiant pasiūlymą</h3>
+<ul>
+<li>Patvirtinkite galiojančias kainas, įskaitant kainą vietine valiuta, su Microsoft arba savo platintoju.</li>
+<li>Jei naudojimas labai svyruoja kas mėnesį, P3 gali būti vertingesnis, nei rodo lentelė.</li>
+<li>Pasitikslinkite su Microsoft, ar kliento MACC apima Copilot kreditų išlaidas.</li>
+</ul>`
+};
+
+I18N.cs = {
+  title: "Optimalizátor cen kreditů Copilot",
+  subtitle: "Porovnejte platby podle využití, balíčky kapacity, plán předplacení kreditů Copilot (P3) a kombinace za období 12 měsíců.",
+  country: "Země", language: "Jazyk",
+  helpShow: "? Jak nástroj používat", helpHide: "× Skrýt pokyny",
+  inputs: "Vstupy",
+  monthly: "Průměrná měsíční spotřeba (kredity Copilot)",
+  months: "Počet měsíců využití v 12měsíčním období",
+  monthsHint: "P3 je roční plán placený předem, proto se počítá z celkové spotřeby za období. Balíčky kapacity a platby podle využití se účtují měsíčně.",
+  macc: "Očekávaný výpadek Azure MACC ({cur}, volitelné)",
+  maccPh: "Ponechte prázdné, pokud MACC není",
+  maccHint: "Částka, kterou zákazník Microsoftu stejně zaplatí, pokud nesplní svůj závazek Azure. Útrata za platby podle využití a P3 se do MACC započítává; balíčky kapacity (zakoupené v Centru pro správu Microsoft 365) ne.",
+  promoAdd: "+ Přidat zvláštní cenu P3", promoRemove: "− Odebrat zvláštní cenu P3",
+  promoType: "Typ akce",
+  promoOptPercent: "Procentní sleva z ceny P3", promoOptBonus: "Bonusové kredity (např. kup jeden, druhý zdarma)", promoOptAmount: "Částka odečtená z ceny P3",
+  promoValPercent: "Sleva (%)", promoValBonus: "Bonusové kredity (%)", promoValAmount: "Výše slevy ({cur})",
+  promoHintPercent: "Platí pro cenu každé úrovně P3. 10 = sleva 10 %.",
+  promoHintBonus: "Kredity navíc za stejnou cenu. 100 = kup jeden, druhý zdarma; 50 = o 50 % více kreditů.",
+  promoHintAmount: "Odečte se od ceny každé úrovně P3.",
+  compute: "Vypočítat", results: "Výsledky",
+  thOption: "Možnost", thUsed: "Využité kredity", thBought: "Zakoupené kredity", thCost: "Náklady za období", thNet: "Čisté náklady po MACC", thPer: "Cena za využitý kredit", thNotes: "Poznámky",
+  optPayg: "Platba podle využití", optPacks: "Balíčky kapacity", optPackHybrid: "Balíčky kapacity + využití", optP3: "Závazek P3", optP3Hybrid: "Závazek P3 + využití",
+  best: "Nejlepší",
+  nNoCommit: "Bez závazku",
+  nPacks: "Balíčky kapacity za měsíc: {n}",
+  nExpireMonthly: "nevyužité kredity propadají každý měsíc",
+  nNoPacks: "Bez balíčků",
+  nPaygMonth: "+ {n} kreditů podle využití za měsíc",
+  nTier: "Úroveň {t} ({d} % pod ceníkovou cenou)",
+  nExpireTerm: "nevyužité kredity propadají na konci období",
+  nOverTier9: "{n} kreditů nad úroveň 9 podle využití",
+  nPaygExtra: "+ {n} kreditů podle využití",
+  nNoPayg: "platba podle využití není potřeba",
+  tagPercent: "sleva {v} %", tagBogo: "kup jeden, druhý zdarma", tagBonus: "+{v} % kreditů", tagAmount: "sleva {v}",
+  sUsage: "Spotřeba za období: {n} kreditů ({m} z 12 měsíců).",
+  sMacc: "Seřazeno podle čistých nákladů při výpadku MACC ve výši {v}.",
+  sSaves: "Nejlepší možnost ušetří {v} ({p} %) oproti platbě podle využití.",
+  sPaygBest: "Platba podle využití je nejlevnější možnost.",
+  sPromo: "Řádky P3 zahrnují vaši akci ({p}).",
+  eCredits: "Zadejte celé číslo kreditů větší než 0.",
+  eMonths: "Počet měsíců musí být celé číslo od 1 do 12.",
+  eMacc: "Výpadek MACC musí být 0 nebo více, nebo prázdný.",
+  ePromo: "Zadejte hodnotu akce 0 nebo vyšší.",
+  ePromoPct: "Sleva musí být nižší než 100 %.",
+  note: "P3 se vyplatí jen tehdy, když spotřeba mezi měsíci výrazně kolísá, když chce zákazník, aby se započítala do jeho závazku útraty v Azure (MACC), nebo pokud Microsoft nabízí zvláštní akce na licence P3.",
+  footerPrices: "Ceny (ceník v USD): platba podle využití 0,01 USD za kredit; balíček kapacity 200 USD měsíčně za 25 000 kreditů; slevy P3 5–20 % podle úrovně. Zdroj: licenční příručka Microsoft pro kredity Copilot a dokumentace Copilot Studio.",
+  verify: "Před nabídkou ověřte aktuální ceny.",
+  lastCompiled: "Naposledy sestaveno:",
+  rateLine: "Směnný kurz: 1 USD = {r} {cur}, k {date}, 00:00 UTC.",
+  rateEstimate: "Částky v {cur} jsou odhady podle tohoto kurzu; ceníkové částky v USD jsou uvedeny pod nimi. Microsoft účtuje Azure (využití a P3) podle měsíčního směnného kurzu a balíčky kapacity podle místních cen Microsoft 365.",
+  rateLoading: "Načítání dnešního směnného kurzu…",
+  rateFailed: "Směnné kurzy se nepodařilo načíst, částky jsou proto uvedeny v USD.",
+  rateSource: "Kurzy poskytuje",
+  help: `<h2>Jak nástroj používat</h2>
+<ol>
+<li><strong>Vyberte zemi.</strong> Stránka se přepne do jazyka a měny dané země. Pokud má země více jazyků, vyberte jeden v seznamu Jazyk.</li>
+<li><strong>Zadejte průměrnou měsíční spotřebu.</strong> Kredity Copilot, které zákazník spotřebuje v běžném měsíci. Najdete ji v Centru pro správu Power Platform (Licencování → Copilot Studio) nebo v přehledu nákladů Azure u měřiče Copilot Studio.</li>
+<li><strong>Nastavte počet měsíců.</strong> 12 pro celý rok nebo méně pro část období, například 6měsíční pilotní projekt.</li>
+<li><strong>Zadejte výpadek MACC (volitelné).</strong> Pokud zákazník očekává, že nesplní svůj závazek spotřeby Azure (MACC), zadejte částku, kterou by stejně musel zaplatit. Platby podle využití a P3 ji snižují bez dalších nákladů; balíčky kapacity se nezapočítávají.</li>
+<li><strong>Přidejte zvláštní cenu P3 (volitelné).</strong> Pokud Microsoft nabízí akci P3, klikněte na <em>+ Přidat zvláštní cenu P3</em>, vyberte typ a zadejte hodnotu.</li>
+<li><strong>Klikněte na Vypočítat.</strong> Nejlevnější možnost je označena štítkem <span class='best'>Nejlepší</span>.</li>
+</ol>
+<h3>Jak číst výsledky</h3>
+<ul>
+<li><strong>Využité kredity</strong> jsou skutečná spotřeba zákazníka; <strong>Zakoupené kredity</strong> jsou to, za co platí. Rozdíl znamená, že kredity propadají nevyužité.</li>
+<li><strong>Náklady za období</strong> jsou celkové výdaje za zadané měsíce. <strong>Čisté náklady po MACC</strong> se zobrazí, jen pokud zadáte výpadek.</li>
+<li><strong>Cena za využitý kredit</strong> zahrnuje propadlé kredity. Porovnejte ji s platbou podle využití.</li>
+<li><strong>Poznámky</strong> uvádějí balíčky za měsíc, zvolenou úroveň P3 a případné překročení podle využití.</li>
+</ul>
+<h3>Pět možností</h3>
+<ul>
+<li><strong>Platba podle využití</strong>: 0,01 USD za kredit, účtováno přes Azure, bez závazku.</li>
+<li><strong>Balíčky kapacity</strong>: 200 USD měsíčně za 25 000 kreditů, zaokrouhleno nahoru na celé balíčky. Nevyužité kredity propadají každý měsíc.</li>
+<li><strong>Balíčky kapacity + využití</strong>: nejlevnější kombinace balíčků a plateb podle využití (čistě po MACC, pokud je zadán).</li>
+<li><strong>Závazek P3</strong>: nejmenší úroveň plánu předplacení, která pokryje roční spotřebu. Placeno předem; nevyužité kredity propadají na konci období.</li>
+<li><strong>Závazek P3 + využití</strong>: každá úroveň P3 se vyzkouší s platbou podle využití pro přebytek a ponechá se nejlevnější.</li>
+</ul>
+<h3>Než vytvoříte nabídku</h3>
+<ul>
+<li>Potvrďte aktuální ceny, včetně ceny v místní měně, u Microsoftu nebo svého distributora.</li>
+<li>Pokud spotřeba mezi měsíci výrazně kolísá, může mít P3 větší hodnotu, než ukazuje tabulka.</li>
+<li>Ověřte u Microsoftu, že MACC zákazníka pokrývá útratu za kredity Copilot.</li>
+</ul>`
+};
+
+I18N.sk = {
+  title: "Optimalizátor cien kreditov Copilot",
+  subtitle: "Porovnajte platby podľa využitia, balíky kapacity, plán predplatenia kreditov Copilot (P3) a kombinácie za obdobie 12 mesiacov.",
+  country: "Krajina", language: "Jazyk",
+  helpShow: "? Ako používať nástroj", helpHide: "× Skryť pokyny",
+  inputs: "Vstupy",
+  monthly: "Priemerná mesačná spotreba (kredity Copilot)",
+  months: "Počet mesiacov využitia v 12-mesačnom období",
+  monthsHint: "P3 je ročný plán platený vopred, preto sa počíta z celkovej spotreby za obdobie. Balíky kapacity a platby podľa využitia sa účtujú mesačne.",
+  macc: "Očakávaný výpadok Azure MACC ({cur}, voliteľné)",
+  maccPh: "Nechajte prázdne, ak MACC nie je",
+  maccHint: "Suma, ktorú zákazník Microsoftu aj tak zaplatí, ak nesplní svoj záväzok Azure. Výdavky na platby podľa využitia a P3 sa do MACC započítavajú; balíky kapacity (kúpené v Centre spravovania služby Microsoft 365) nie.",
+  promoAdd: "+ Pridať osobitnú cenu P3", promoRemove: "− Odstrániť osobitnú cenu P3",
+  promoType: "Typ akcie",
+  promoOptPercent: "Percentuálna zľava z ceny P3", promoOptBonus: "Bonusové kredity (napr. kúp jeden, druhý zadarmo)", promoOptAmount: "Suma odpočítaná z ceny P3",
+  promoValPercent: "Zľava (%)", promoValBonus: "Bonusové kredity (%)", promoValAmount: "Výška zľavy ({cur})",
+  promoHintPercent: "Platí pre cenu každej úrovne P3. 10 = zľava 10 %.",
+  promoHintBonus: "Kredity navyše za rovnakú cenu. 100 = kúp jeden, druhý zadarmo; 50 = o 50 % viac kreditov.",
+  promoHintAmount: "Odpočíta sa od ceny každej úrovne P3.",
+  compute: "Vypočítať", results: "Výsledky",
+  thOption: "Možnosť", thUsed: "Využité kredity", thBought: "Zakúpené kredity", thCost: "Náklady za obdobie", thNet: "Čisté náklady po MACC", thPer: "Cena za využitý kredit", thNotes: "Poznámky",
+  optPayg: "Platba podľa využitia", optPacks: "Balíky kapacity", optPackHybrid: "Balíky kapacity + využitie", optP3: "Záväzok P3", optP3Hybrid: "Záväzok P3 + využitie",
+  best: "Najlepšie",
+  nNoCommit: "Bez záväzku",
+  nPacks: "Balíky kapacity za mesiac: {n}",
+  nExpireMonthly: "nevyužité kredity prepadajú každý mesiac",
+  nNoPacks: "Bez balíkov",
+  nPaygMonth: "+ {n} kreditov podľa využitia za mesiac",
+  nTier: "Úroveň {t} ({d} % pod cenníkovou cenou)",
+  nExpireTerm: "nevyužité kredity prepadajú na konci obdobia",
+  nOverTier9: "{n} kreditov nad úroveň 9 podľa využitia",
+  nPaygExtra: "+ {n} kreditov podľa využitia",
+  nNoPayg: "platba podľa využitia nie je potrebná",
+  tagPercent: "zľava {v} %", tagBogo: "kúp jeden, druhý zadarmo", tagBonus: "+{v} % kreditov", tagAmount: "zľava {v}",
+  sUsage: "Spotreba za obdobie: {n} kreditov ({m} z 12 mesiacov).",
+  sMacc: "Zoradené podľa čistých nákladov pri výpadku MACC vo výške {v}.",
+  sSaves: "Najlepšia možnosť ušetrí {v} ({p} %) oproti platbe podľa využitia.",
+  sPaygBest: "Platba podľa využitia je najlacnejšia možnosť.",
+  sPromo: "Riadky P3 zahŕňajú vašu akciu ({p}).",
+  eCredits: "Zadajte celé číslo kreditov väčšie ako 0.",
+  eMonths: "Počet mesiacov musí byť celé číslo od 1 do 12.",
+  eMacc: "Výpadok MACC musí byť 0 alebo viac, alebo prázdny.",
+  ePromo: "Zadajte hodnotu akcie 0 alebo vyššiu.",
+  ePromoPct: "Zľava musí byť nižšia ako 100 %.",
+  note: "P3 sa oplatí len vtedy, keď spotreba medzi mesiacmi výrazne kolíše, keď chce zákazník, aby sa započítala do jeho záväzku výdavkov na Azure (MACC), alebo ak Microsoft ponúka osobitné akcie na licencie P3.",
+  footerPrices: "Ceny (cenník v USD): platba podľa využitia 0,01 USD za kredit; balík kapacity 200 USD mesačne za 25 000 kreditov; zľavy P3 5 – 20 % podľa úrovne. Zdroj: licenčná príručka Microsoft pre kredity Copilot a dokumentácia Copilot Studio.",
+  verify: "Pred ponukou overte aktuálne ceny.",
+  lastCompiled: "Naposledy zostavené:",
+  rateLine: "Výmenný kurz: 1 USD = {r} {cur}, k {date}, 00:00 UTC.",
+  rateEstimate: "Sumy v {cur} sú odhady podľa tohto kurzu; cenníkové sumy v USD sú uvedené pod nimi. Microsoft účtuje Azure (využitie a P3) podľa mesačného výmenného kurzu a balíky kapacity podľa miestnych cien Microsoft 365.",
+  rateLoading: "Načítava sa dnešný výmenný kurz…",
+  rateFailed: "Výmenné kurzy sa nepodarilo načítať, sumy sú preto uvedené v USD.",
+  rateSource: "Kurzy poskytuje",
+  help: `<h2>Ako používať nástroj</h2>
+<ol>
+<li><strong>Vyberte krajinu.</strong> Stránka sa prepne do jazyka a meny danej krajiny. Ak má krajina viac jazykov, vyberte jeden v zozname Jazyk.</li>
+<li><strong>Zadajte priemernú mesačnú spotrebu.</strong> Kredity Copilot, ktoré zákazník spotrebuje v bežnom mesiaci. Nájdete ju v Centre spravovania Power Platform (Licencovanie → Copilot Studio) alebo v prehľade nákladov Azure pri merači Copilot Studio.</li>
+<li><strong>Nastavte počet mesiacov.</strong> 12 pre celý rok alebo menej pre časť obdobia, napríklad 6-mesačný pilotný projekt.</li>
+<li><strong>Zadajte výpadok MACC (voliteľné).</strong> Ak zákazník očakáva, že nesplní svoj záväzok spotreby Azure (MACC), zadajte sumu, ktorú by aj tak musel zaplatiť. Platby podľa využitia a P3 ju znižujú bez ďalších nákladov; balíky kapacity sa nezapočítavajú.</li>
+<li><strong>Pridajte osobitnú cenu P3 (voliteľné).</strong> Ak Microsoft ponúka akciu P3, kliknite na <em>+ Pridať osobitnú cenu P3</em>, vyberte typ a zadajte hodnotu.</li>
+<li><strong>Kliknite na Vypočítať.</strong> Najlacnejšia možnosť je označená štítkom <span class='best'>Najlepšie</span>.</li>
+</ol>
+<h3>Ako čítať výsledky</h3>
+<ul>
+<li><strong>Využité kredity</strong> sú skutočná spotreba zákazníka; <strong>Zakúpené kredity</strong> sú to, za čo platí. Rozdiel znamená, že kredity prepadajú nevyužité.</li>
+<li><strong>Náklady za obdobie</strong> sú celkové výdavky za zadané mesiace. <strong>Čisté náklady po MACC</strong> sa zobrazia, len ak zadáte výpadok.</li>
+<li><strong>Cena za využitý kredit</strong> zahŕňa prepadnuté kredity. Porovnajte ju s platbou podľa využitia.</li>
+<li><strong>Poznámky</strong> uvádzajú balíky za mesiac, zvolenú úroveň P3 a prípadné prekročenie podľa využitia.</li>
+</ul>
+<h3>Päť možností</h3>
+<ul>
+<li><strong>Platba podľa využitia</strong>: 0,01 USD za kredit, účtované cez Azure, bez záväzku.</li>
+<li><strong>Balíky kapacity</strong>: 200 USD mesačne za 25 000 kreditov, zaokrúhlené nahor na celé balíky. Nevyužité kredity prepadajú každý mesiac.</li>
+<li><strong>Balíky kapacity + využitie</strong>: najlacnejšia kombinácia balíkov a platieb podľa využitia (čisto po MACC, ak je zadaný).</li>
+<li><strong>Záväzok P3</strong>: najmenšia úroveň plánu predplatenia, ktorá pokryje ročnú spotrebu. Platí sa vopred; nevyužité kredity prepadajú na konci obdobia.</li>
+<li><strong>Záväzok P3 + využitie</strong>: každá úroveň P3 sa vyskúša s platbou podľa využitia pre prebytok a ponechá sa najlacnejšia.</li>
+</ul>
+<h3>Pred vytvorením ponuky</h3>
+<ul>
+<li>Potvrďte aktuálne ceny vrátane ceny v miestnej mene u Microsoftu alebo svojho distribútora.</li>
+<li>Ak spotreba medzi mesiacmi výrazne kolíše, P3 môže mať väčšiu hodnotu, než ukazuje tabuľka.</li>
+<li>Overte si u Microsoftu, že MACC zákazníka pokrýva výdavky na kredity Copilot.</li>
+</ul>`
+};
+
+
+I18N.sl = {
+  title: "Optimizator cen kreditov Copilot",
+  subtitle: "Primerjajte plačilo po porabi, pakete zmogljivosti, načrt predplačila kreditov Copilot (P3) in kombinacije v 12-mesečnem obdobju.",
+  country: "Država", language: "Jezik",
+  helpShow: "? Kako uporabljati orodje", helpHide: "× Skrij navodila",
+  inputs: "Vnosi",
+  monthly: "Povprečna mesečna poraba (krediti Copilot)",
+  months: "Meseci uporabe v 12-mesečnem obdobju",
+  monthsHint: "P3 je letni načrt s plačilom vnaprej, zato se izračuna na podlagi skupne porabe v obdobju. Paketi zmogljivosti in plačilo po porabi se obračunavajo mesečno.",
+  macc: "Pričakovani primanjkljaj Azure MACC ({cur}, izbirno)",
+  maccPh: "Pustite prazno, če ni MACC",
+  maccHint: "Znesek, ki ga bo stranka Microsoftu dolgovala v vsakem primeru, če ne izpolni zaveze Azure. Plačilo po porabi in P3 se štejeta v MACC; paketi zmogljivosti (kupljeni v skrbniškem središču Microsoft 365) ne.",
+  promoAdd: "+ Dodaj posebno ceno P3", promoRemove: "− Odstrani posebno ceno P3",
+  promoType: "Vrsta akcije",
+  promoOptPercent: "Odstotni popust na ceno P3", promoOptBonus: "Dodatni krediti (npr. kupi enega, drugega dobiš brezplačno)", promoOptAmount: "Znesek, odštet od cene P3",
+  promoValPercent: "Popust (%)", promoValBonus: "Dodatni krediti (%)", promoValAmount: "Znesek popusta ({cur})",
+  promoHintPercent: "Velja za ceno vsake ravni P3. 10 = 10 % popusta.",
+  promoHintBonus: "Dodatni krediti po isti ceni. 100 = kupi enega, drugega dobiš brezplačno; 50 = 50 % več kreditov.",
+  promoHintAmount: "Odšteje se od cene vsake ravni P3.",
+  compute: "Izračunaj", results: "Rezultati",
+  thOption: "Možnost", thUsed: "Porabljeni krediti", thBought: "Kupljeni krediti", thCost: "Stroški obdobja", thNet: "Neto stroški po MACC", thPer: "Cena na porabljeni kredit", thNotes: "Opombe",
+  optPayg: "Plačilo po porabi", optPacks: "Paketi zmogljivosti", optPackHybrid: "Paketi zmogljivosti + poraba", optP3: "Zaveza P3", optP3Hybrid: "Zaveza P3 + poraba",
+  best: "Najboljše",
+  nNoCommit: "Brez zaveze",
+  nPacks: "Paketi zmogljivosti na mesec: {n}",
+  nExpireMonthly: "neporabljeni krediti potečejo vsak mesec",
+  nNoPacks: "Brez paketov",
+  nPaygMonth: "+ {n} kreditov po porabi na mesec",
+  nTier: "Raven {t} ({d} % pod cenikom)",
+  nExpireTerm: "neporabljeni krediti potečejo ob koncu obdobja",
+  nOverTier9: "{n} kreditov nad ravnjo 9 po porabi",
+  nPaygExtra: "+ {n} kreditov po porabi",
+  nNoPayg: "plačilo po porabi ni potrebno",
+  tagPercent: "{v} % popusta", tagBogo: "kupi enega, drugega dobiš brezplačno", tagBonus: "+{v} % kreditov", tagAmount: "{v} popusta",
+  sUsage: "Poraba v obdobju: {n} kreditov ({m} od 12 mesecev).",
+  sMacc: "Razvrščeno po neto stroških pri primanjkljaju MACC v višini {v}.",
+  sSaves: "Najboljša možnost prihrani {v} ({p} %) v primerjavi s plačilom po porabi.",
+  sPaygBest: "Plačilo po porabi je najcenejša možnost.",
+  sPromo: "Vrstice P3 vključujejo vašo akcijo ({p}).",
+  eCredits: "Vnesite celo število kreditov, večje od 0.",
+  eMonths: "Število mesecev mora biti celo število od 1 do 12.",
+  eMacc: "Primanjkljaj MACC mora biti 0 ali več ali prazen.",
+  ePromo: "Vnesite vrednost akcije 0 ali več.",
+  ePromoPct: "Popust mora biti manjši od 100 %.",
+  note: "P3 se izplača le, če poraba iz meseca v mesec močno niha, če želi stranka, da se šteje v njeno zavezo porabe Azure (MACC), ali če Microsoft ponuja posebne akcije za licence P3.",
+  footerPrices: "Cene (cenik v USD): plačilo po porabi 0,01 USD na kredit; paket zmogljivosti 200 USD na mesec za 25.000 kreditov; popusti P3 od 5 do 20 % glede na raven. Vir: Microsoftov licenčni vodnik za kredite Copilot in dokumentacija Copilot Studio.",
+  verify: "Pred ponudbo preverite veljavne cene.",
+  lastCompiled: "Nazadnje prevedeno:",
+  rateLine: "Menjalni tečaj: 1 USD = {r} {cur}, na dan {date}, 00:00 UTC.",
+  rateEstimate: "Zneski v {cur} so ocene po tem tečaju; zneski po ceniku v USD so prikazani spodaj. Microsoft zaračunava Azure (porabo in P3) po mesečnem menjalnem tečaju, pakete zmogljivosti pa po lokalnih cenah Microsoft 365.",
+  rateLoading: "Nalaganje današnjega menjalnega tečaja …",
+  rateFailed: "Menjalnih tečajev ni bilo mogoče naložiti, zato so zneski prikazani v USD.",
+  rateSource: "Tečaje zagotavlja",
+  help: `<h2>Kako uporabljati orodje</h2>
+<ol>
+<li><strong>Izberite državo.</strong> Stran preklopi na jezik in valuto te države. Če ima država več jezikov, izberite enega na seznamu Jezik.</li>
+<li><strong>Vnesite povprečno mesečno porabo.</strong> Krediti Copilot, ki jih stranka porabi v običajnem mesecu. Najdete jo v skrbniškem središču Power Platform (Licenciranje → Copilot Studio) ali v poročilu o stroških Azure za merilnik Copilot Studio.</li>
+<li><strong>Nastavite mesece.</strong> 12 za celo leto ali manj za del obdobja, na primer za 6-mesečni pilotni projekt.</li>
+<li><strong>Vnesite primanjkljaj MACC (izbirno).</strong> Če stranka pričakuje, da ne bo izpolnila zaveze porabe Azure (MACC), vnesite znesek, ki bi ga morala vseeno plačati. Plačilo po porabi in P3 ga zmanjšata brez dodatnih stroškov; paketi zmogljivosti se ne štejejo.</li>
+<li><strong>Dodajte posebno ceno P3 (izbirno).</strong> Če ima Microsoft akcijo P3, kliknite <em>+ Dodaj posebno ceno P3</em>, izberite vrsto in vnesite vrednost.</li>
+<li><strong>Kliknite Izračunaj.</strong> Najcenejša možnost je označena z <span class='best'>Najboljše</span>.</li>
+</ol>
+<h3>Kako brati rezultate</h3>
+<ul>
+<li><strong>Porabljeni krediti</strong> so dejanska poraba stranke; <strong>Kupljeni krediti</strong> so tisto, kar plača. Razlika pomeni, da krediti potečejo neporabljeni.</li>
+<li><strong>Stroški obdobja</strong> so skupni izdatki za vnesene mesece. <strong>Neto stroški po MACC</strong> se prikažejo samo, če vnesete primanjkljaj.</li>
+<li><strong>Cena na porabljeni kredit</strong> vključuje izgubljene kredite. Primerjajte jo s plačilom po porabi.</li>
+<li><strong>Opombe</strong> prikazujejo pakete na mesec, izbrano raven P3 in morebitni presežek po porabi.</li>
+</ul>
+<h3>Pet možnosti</h3>
+<ul>
+<li><strong>Plačilo po porabi</strong>: 0,01 USD na kredit, obračun prek Azure, brez zaveze.</li>
+<li><strong>Paketi zmogljivosti</strong>: 200 USD na mesec za 25.000 kreditov, zaokroženo navzgor na cele pakete. Neporabljeni krediti potečejo vsak mesec.</li>
+<li><strong>Paketi zmogljivosti + poraba</strong>: najcenejša kombinacija paketov in plačila po porabi (neto po MACC, če je vnesen).</li>
+<li><strong>Zaveza P3</strong>: najmanjša raven načrta predplačila, ki pokrije letno porabo. Plačano vnaprej; neporabljeni krediti potečejo ob koncu obdobja.</li>
+<li><strong>Zaveza P3 + poraba</strong>: vsaka raven P3 se preizkusi s plačilom po porabi za presežek, obdrži pa se najcenejša.</li>
+</ul>
+<h3>Preden pripravite ponudbo</h3>
+<ul>
+<li>Potrdite veljavne cene, vključno s ceno v lokalni valuti, pri Microsoftu ali svojem distributerju.</li>
+<li>Če poraba iz meseca v mesec močno niha, je P3 lahko vreden več, kot kaže tabela.</li>
+<li>Pri Microsoftu preverite, ali MACC stranke pokriva porabo kreditov Copilot.</li>
+</ul>`
+};
+
+I18N.hr = {
+  title: "Optimizator cijena Copilot kredita",
+  subtitle: "Usporedite plaćanje prema korištenju, pakete kapaciteta, plan pretplate Copilot kredita (P3) i kombinacije tijekom razdoblja od 12 mjeseci.",
+  country: "Država", language: "Jezik",
+  helpShow: "? Kako koristiti alat", helpHide: "× Sakrij upute",
+  inputs: "Ulazni podaci",
+  monthly: "Prosječna mjesečna potrošnja (Copilot krediti)",
+  months: "Mjeseci korištenja u razdoblju od 12 mjeseci",
+  monthsHint: "P3 je godišnji plan koji se plaća unaprijed, pa se izračunava prema ukupnoj potrošnji u razdoblju. Paketi kapaciteta i plaćanje prema korištenju obračunavaju se mjesečno.",
+  macc: "Očekivani manjak Azure MACC-a ({cur}, neobavezno)",
+  maccPh: "Ostavite prazno ako nema MACC-a",
+  maccHint: "Iznos koji će klijent ionako dugovati Microsoftu ako ne ispuni svoju Azure obvezu. Plaćanje prema korištenju i P3 računaju se u MACC; paketi kapaciteta (kupljeni u centru za administraciju sustava Microsoft 365) ne računaju se.",
+  promoAdd: "+ Dodaj posebnu cijenu P3", promoRemove: "− Ukloni posebnu cijenu P3",
+  promoType: "Vrsta promocije",
+  promoOptPercent: "Postotni popust na cijenu P3", promoOptBonus: "Dodatni krediti (npr. kupi jedan, drugi gratis)", promoOptAmount: "Iznos oduzet od cijene P3",
+  promoValPercent: "Popust (%)", promoValBonus: "Dodatni krediti (%)", promoValAmount: "Iznos popusta ({cur})",
+  promoHintPercent: "Primjenjuje se na cijenu svake razine P3. 10 = 10 % popusta.",
+  promoHintBonus: "Dodatni krediti po istoj cijeni. 100 = kupi jedan, drugi gratis; 50 = 50 % više kredita.",
+  promoHintAmount: "Oduzima se od cijene svake razine P3.",
+  compute: "Izračunaj", results: "Rezultati",
+  thOption: "Opcija", thUsed: "Iskorišteni krediti", thBought: "Kupljeni krediti", thCost: "Trošak razdoblja", thNet: "Neto trošak nakon MACC-a", thPer: "Cijena po iskorištenom kreditu", thNotes: "Napomene",
+  optPayg: "Plaćanje prema korištenju", optPacks: "Paketi kapaciteta", optPackHybrid: "Paketi kapaciteta + korištenje", optP3: "Obveza P3", optP3Hybrid: "Obveza P3 + korištenje",
+  best: "Najbolje",
+  nNoCommit: "Bez obveze",
+  nPacks: "Paketa kapaciteta mjesečno: {n}",
+  nExpireMonthly: "neiskorišteni krediti istječu svaki mjesec",
+  nNoPacks: "Bez paketa",
+  nPaygMonth: "+ {n} kredita prema korištenju mjesečno",
+  nTier: "Razina {t} ({d} % ispod cjenika)",
+  nExpireTerm: "neiskorišteni krediti istječu na kraju razdoblja",
+  nOverTier9: "{n} kredita iznad razine 9 prema korištenju",
+  nPaygExtra: "+ {n} kredita prema korištenju",
+  nNoPayg: "plaćanje prema korištenju nije potrebno",
+  tagPercent: "{v} % popusta", tagBogo: "kupi jedan, drugi gratis", tagBonus: "+{v} % kredita", tagAmount: "{v} popusta",
+  sUsage: "Potrošnja u razdoblju: {n} kredita ({m} od 12 mjeseci).",
+  sMacc: "Poredano prema neto trošku uz manjak MACC-a od {v}.",
+  sSaves: "Najbolja opcija štedi {v} ({p} %) u odnosu na plaćanje prema korištenju.",
+  sPaygBest: "Plaćanje prema korištenju najjeftinija je opcija.",
+  sPromo: "Retci P3 uključuju vašu promociju ({p}).",
+  eCredits: "Unesite cijeli broj kredita veći od 0.",
+  eMonths: "Broj mjeseci mora biti cijeli broj od 1 do 12.",
+  eMacc: "Manjak MACC-a mora biti 0 ili više, ili prazan.",
+  ePromo: "Unesite vrijednost promocije 0 ili veću.",
+  ePromoPct: "Popust mora biti manji od 100 %.",
+  note: "P3 se isplati samo kad potrošnja jako varira iz mjeseca u mjesec, kad klijent želi da se ubroji u njegovu obvezu potrošnje na Azureu (MACC) ili ako Microsoft nudi posebne promocije za P3 licence.",
+  footerPrices: "Cijene (cjenik u USD): plaćanje prema korištenju 0,01 USD po kreditu; paket kapaciteta 200 USD mjesečno za 25.000 kredita; P3 popusti od 5 do 20 % ovisno o razini. Izvor: Microsoftov vodič za licenciranje Copilot kredita i dokumentacija za Copilot Studio.",
+  verify: "Prije ponude provjerite važeće cijene.",
+  lastCompiled: "Posljednje kompilirano:",
+  rateLine: "Tečaj: 1 USD = {r} {cur}, na dan {date}, 00:00 UTC.",
+  rateEstimate: "Iznosi u {cur} procjene su prema ovom tečaju; iznosi iz cjenika u USD prikazani su ispod. Microsoft naplaćuje Azure (korištenje i P3) po mjesečnom tečaju, a pakete kapaciteta po lokalnim cijenama sustava Microsoft 365.",
+  rateLoading: "Učitavanje današnjeg tečaja…",
+  rateFailed: "Tečajevi se nisu mogli učitati pa su iznosi prikazani u USD.",
+  rateSource: "Tečajeve pruža",
+  help: `<h2>Kako koristiti alat</h2>
+<ol>
+<li><strong>Odaberite državu.</strong> Stranica se prebacuje na jezik i valutu te države. Ako država ima više jezika, odaberite jedan s popisa Jezik.</li>
+<li><strong>Unesite prosječnu mjesečnu potrošnju.</strong> Copilot krediti koje klijent potroši u uobičajenom mjesecu. Pronaći ćete je u centru za administraciju platforme Power Platform (Licenciranje → Copilot Studio) ili u izvješću o troškovima Azurea za mjerač Copilot Studio.</li>
+<li><strong>Postavite mjesece.</strong> 12 za cijelu godinu ili manje za dio razdoblja, primjerice pilot-projekt od 6 mjeseci.</li>
+<li><strong>Unesite manjak MACC-a (neobavezno).</strong> Ako klijent očekuje da neće ispuniti svoju obvezu potrošnje Azurea (MACC), unesite iznos koji bi i dalje morao platiti. Plaćanje prema korištenju i P3 smanjuju ga bez dodatnog troška; paketi kapaciteta se ne računaju.</li>
+<li><strong>Dodajte posebnu cijenu P3 (neobavezno).</strong> Ako Microsoft nudi P3 promociju, kliknite <em>+ Dodaj posebnu cijenu P3</em>, odaberite vrstu i unesite vrijednost.</li>
+<li><strong>Kliknite Izračunaj.</strong> Najjeftinija opcija označena je oznakom <span class='best'>Najbolje</span>.</li>
+</ol>
+<h3>Kako čitati rezultate</h3>
+<ul>
+<li><strong>Iskorišteni krediti</strong> stvarna su potrošnja klijenta; <strong>Kupljeni krediti</strong> ono su što plaća. Razlika znači da krediti istječu neiskorišteni.</li>
+<li><strong>Trošak razdoblja</strong> ukupna je potrošnja za unesene mjesece. <strong>Neto trošak nakon MACC-a</strong> prikazuje se samo ako unesete manjak.</li>
+<li><strong>Cijena po iskorištenom kreditu</strong> uključuje izgubljene kredite. Usporedite je s plaćanjem prema korištenju.</li>
+<li><strong>Napomene</strong> prikazuju pakete mjesečno, odabranu razinu P3 i eventualni višak prema korištenju.</li>
+</ul>
+<h3>Pet opcija</h3>
+<ul>
+<li><strong>Plaćanje prema korištenju</strong>: 0,01 USD po kreditu, naplata putem Azurea, bez obveze.</li>
+<li><strong>Paketi kapaciteta</strong>: 200 USD mjesečno za 25.000 kredita, zaokruženo na cijele pakete. Neiskorišteni krediti istječu svaki mjesec.</li>
+<li><strong>Paketi kapaciteta + korištenje</strong>: najjeftinija kombinacija paketa i plaćanja prema korištenju (neto nakon MACC-a, ako je unesen).</li>
+<li><strong>Obveza P3</strong>: najmanja razina plana pretplate koja pokriva godišnju potrošnju. Plaća se unaprijed; neiskorišteni krediti istječu na kraju razdoblja.</li>
+<li><strong>Obveza P3 + korištenje</strong>: svaka razina P3 testira se s plaćanjem prema korištenju za višak, a zadržava se najjeftinija.</li>
+</ul>
+<h3>Prije izrade ponude</h3>
+<ul>
+<li>Potvrdite važeće cijene, uključujući cijenu u lokalnoj valuti, kod Microsofta ili svojeg distributera.</li>
+<li>Ako potrošnja jako varira iz mjeseca u mjesec, P3 može vrijediti više nego što pokazuje tablica.</li>
+<li>Provjerite s Microsoftom pokriva li klijentov MACC potrošnju Copilot kredita.</li>
+</ul>`
+};
+
+I18N.hu = {
+  title: "Copilot-kreditek árkalkulátora",
+  subtitle: "Hasonlítsa össze a használatalapú fizetést, a kapacitáscsomagokat, a Copilot-kreditek előre fizetett csomagját (P3) és a vegyes megoldásokat egy 12 hónapos időszakra.",
+  country: "Ország", language: "Nyelv",
+  helpShow: "? Használati útmutató", helpHide: "× Útmutató elrejtése",
+  inputs: "Bemeneti adatok",
+  monthly: "Átlagos havi felhasználás (Copilot-kreditek)",
+  months: "Felhasználási hónapok a 12 hónapos időszakban",
+  monthsHint: "A P3 egyéves, előre fizetett csomag, ezért az időszak teljes felhasználása alapján számoljuk. A kapacitáscsomagok és a használatalapú fizetés díja havonta számítódik.",
+  macc: "Várható Azure MACC-hiány ({cur}, nem kötelező)",
+  maccPh: "Hagyja üresen, ha nincs MACC",
+  maccHint: "Az az összeg, amellyel az ügyfél mindenképp tartozik a Microsoftnak, ha nem teljesíti Azure-kötelezettségvállalását. A használatalapú és a P3-költés beszámít a MACC-be; a kapacitáscsomagok (a Microsoft 365 Felügyeleti központban vásárolva) nem.",
+  promoAdd: "+ Különleges P3-ár hozzáadása", promoRemove: "− Különleges P3-ár eltávolítása",
+  promoType: "Akció típusa",
+  promoOptPercent: "Százalékos kedvezmény a P3-árból", promoOptBonus: "Bónuszkreditek (pl. 1 + 1 ingyen)", promoOptAmount: "A P3-árból levont összeg",
+  promoValPercent: "Kedvezmény (%)", promoValBonus: "Bónuszkreditek (%)", promoValAmount: "Kedvezmény összege ({cur})",
+  promoHintPercent: "Minden P3-szint árára vonatkozik. 10 = 10% kedvezmény.",
+  promoHintBonus: "Extra kreditek ugyanazon az áron. 100 = 1 + 1 ingyen; 50 = 50%-kal több kredit.",
+  promoHintAmount: "Minden P3-szint árából levonódik.",
+  compute: "Számítás", results: "Eredmények",
+  thOption: "Lehetőség", thUsed: "Felhasznált kreditek", thBought: "Vásárolt kreditek", thCost: "Időszak költsége", thNet: "Nettó költség MACC után", thPer: "Ár felhasznált kreditenként", thNotes: "Megjegyzések",
+  optPayg: "Használatalapú fizetés", optPacks: "Kapacitáscsomagok", optPackHybrid: "Kapacitáscsomagok + használatalapú", optP3: "P3-kötelezettségvállalás", optP3Hybrid: "P3 + használatalapú",
+  best: "Legjobb",
+  nNoCommit: "Kötelezettség nélkül",
+  nPacks: "Kapacitáscsomagok havonta: {n}",
+  nExpireMonthly: "a fel nem használt kreditek havonta lejárnak",
+  nNoPacks: "Nincs csomag",
+  nPaygMonth: "+ {n} használatalapú kredit havonta",
+  nTier: "{t}. szint ({d}% a listaár alatt)",
+  nExpireTerm: "a fel nem használt kreditek az időszak végén lejárnak",
+  nOverTier9: "{n} kredit a 9. szint felett használatalapon",
+  nPaygExtra: "+ {n} használatalapú kredit",
+  nNoPayg: "nincs szükség használatalapú fizetésre",
+  tagPercent: "{v}% kedvezmény", tagBogo: "1 + 1 ingyen", tagBonus: "+{v}% kredit", tagAmount: "{v} kedvezmény",
+  sUsage: "Felhasználás az időszakban: {n} kredit (12-ből {m} hónap).",
+  sMacc: "Nettó költség szerint rendezve {v} MACC-hiány mellett.",
+  sSaves: "A legjobb lehetőség {v} ({p}%) megtakarítást jelent a használatalapú fizetéshez képest.",
+  sPaygBest: "A használatalapú fizetés a legolcsóbb lehetőség.",
+  sPromo: "A P3-sorok tartalmazzák az akciót ({p}).",
+  eCredits: "Adjon meg 0-nál nagyobb egész számú kreditet.",
+  eMonths: "A hónapok száma 1 és 12 közötti egész szám lehet.",
+  eMacc: "A MACC-hiány legalább 0 legyen, vagy maradjon üresen.",
+  ePromo: "Adjon meg legalább 0 értékű akciót.",
+  ePromoPct: "A kedvezmény 100%-nál kevesebb legyen.",
+  note: "A P3 csak akkor éri meg, ha a felhasználás hónapról hónapra erősen ingadozik, ha az ügyfél be szeretné számítani az Azure-költési kötelezettségvállalásába (MACC), vagy ha a Microsoft különleges akciót kínál a P3-licencekre.",
+  footerPrices: "Árak (USD-listaár): használatalapú 0,01 USD kreditenként; kapacitáscsomag havi 200 USD 25 000 kreditért; P3-kedvezmények szinttől függően 5–20%. Forrás: a Microsoft Copilot-kreditek licencelési útmutatója és a Copilot Studio dokumentációja.",
+  verify: "Ajánlattétel előtt ellenőrizze az aktuális árakat.",
+  lastCompiled: "Utolsó fordítás:",
+  rateLine: "Árfolyam: 1 USD = {r} {cur}, {date}, 00:00 UTC szerint.",
+  rateEstimate: "A(z) {cur} összegek becslések ezen az árfolyamon; az USD-listaárak alattuk láthatók. A Microsoft az Azure-t (használatalapú és P3) havi árfolyamon, a kapacitáscsomagokat helyi Microsoft 365-árakon számlázza.",
+  rateLoading: "A mai árfolyam betöltése…",
+  rateFailed: "Az árfolyamokat nem sikerült betölteni, ezért az összegek USD-ben jelennek meg.",
+  rateSource: "Árfolyamforrás:",
+  help: `<h2>Használati útmutató</h2>
+<ol>
+<li><strong>Válasszon országot.</strong> Az oldal átvált az ország nyelvére és pénznemére. Ha az országnak több nyelve van, válasszon egyet a Nyelv listából.</li>
+<li><strong>Adja meg az átlagos havi felhasználást.</strong> Az ügyfél által egy átlagos hónapban felhasznált Copilot-kreditek száma. Megtalálja a Power Platform Felügyeleti központban (Licencelés → Copilot Studio) vagy az Azure költségjelentésében a Copilot Studio mérőnél.</li>
+<li><strong>Állítsa be a hónapokat.</strong> 12 egy teljes évre, vagy kevesebb az időszak egy részére, például egy 6 hónapos próbaprojektre.</li>
+<li><strong>Adja meg a MACC-hiányt (nem kötelező).</strong> Ha az ügyfél várhatóan nem teljesíti Azure-felhasználási kötelezettségvállalását (MACC), adja meg azt az összeget, amelyet így is ki kellene fizetnie. A használatalapú és a P3-költés többletköltség nélkül csökkenti; a kapacitáscsomagok nem számítanak bele.</li>
+<li><strong>Adjon meg különleges P3-árat (nem kötelező).</strong> Ha a Microsoft P3-akciót kínál, kattintson a <em>+ Különleges P3-ár hozzáadása</em> gombra, válassza ki a típust, és adja meg az értéket.</li>
+<li><strong>Kattintson a Számítás gombra.</strong> A legolcsóbb lehetőség <span class='best'>Legjobb</span> jelölést kap.</li>
+</ol>
+<h3>Az eredmények értelmezése</h3>
+<ul>
+<li>A <strong>Felhasznált kreditek</strong> az ügyfél tényleges fogyasztása; a <strong>Vásárolt kreditek</strong> az, amiért fizet. A különbség azt jelenti, hogy kreditek járnak le kihasználatlanul.</li>
+<li>Az <strong>Időszak költsége</strong> a megadott hónapok teljes költése. A <strong>Nettó költség MACC után</strong> csak akkor jelenik meg, ha hiányt ad meg.</li>
+<li>Az <strong>Ár felhasznált kreditenként</strong> a kárba veszett krediteket is tartalmazza. Hasonlítsa össze a használatalapú fizetéssel.</li>
+<li>A <strong>Megjegyzések</strong> a havi csomagszámot, a választott P3-szintet és az esetleges használatalapú többletet mutatják.</li>
+</ul>
+<h3>Az öt lehetőség</h3>
+<ul>
+<li><strong>Használatalapú fizetés</strong>: kreditenként 0,01 USD, Azure-on keresztül számlázva, kötelezettség nélkül.</li>
+<li><strong>Kapacitáscsomagok</strong>: havi 200 USD 25 000 kreditért, egész csomagra felkerekítve. A fel nem használt kreditek havonta lejárnak.</li>
+<li><strong>Kapacitáscsomagok + használatalapú</strong>: a csomagok és a használatalapú fizetés legolcsóbb kombinációja (MACC utáni nettó, ha megadta).</li>
+<li><strong>P3-kötelezettségvállalás</strong>: az előre fizetett csomag legkisebb szintje, amely lefedi az éves felhasználást. Előre fizetendő; a fel nem használt kreditek az időszak végén lejárnak.</li>
+<li><strong>P3 + használatalapú</strong>: minden P3-szintet kipróbálunk használatalapú fizetéssel a többletre, és a legolcsóbbat tartjuk meg.</li>
+</ul>
+<h3>Ajánlattétel előtt</h3>
+<ul>
+<li>Erősítse meg az aktuális árakat, a helyi pénznemű árat is, a Microsoftnál vagy a disztribútoránál.</li>
+<li>Ha a felhasználás hónapról hónapra erősen ingadozik, a P3 többet érhet, mint amit a táblázat mutat.</li>
+<li>Egyeztessen a Microsofttal, hogy az ügyfél MACC-je fedezi-e a Copilot-kreditekre fordított költést.</li>
+</ul>`
+};
+
+I18N.ro = {
+  title: "Optimizator de prețuri pentru creditele Copilot",
+  subtitle: "Comparați plata în funcție de utilizare, pachetele de capacitate, planul de achiziție anticipată a creditelor Copilot (P3) și combinațiile pe o perioadă de 12 luni.",
+  country: "Țară", language: "Limbă",
+  helpShow: "? Cum se utilizează instrumentul", helpHide: "× Ascundeți instrucțiunile",
+  inputs: "Date de intrare",
+  monthly: "Utilizare lunară medie (credite Copilot)",
+  months: "Luni de utilizare în perioada de 12 luni",
+  monthsHint: "P3 este un plan anual plătit în avans, deci se calculează pe baza utilizării totale din perioadă. Pachetele de capacitate și plata în funcție de utilizare se calculează lunar.",
+  macc: "Deficit MACC Azure estimat ({cur}, opțional)",
+  maccPh: "Lăsați gol dacă nu există MACC",
+  maccHint: "Suma pe care clientul o va datora oricum Microsoft dacă nu își îndeplinește angajamentul Azure. Cheltuielile în funcție de utilizare și P3 se iau în calcul pentru MACC; pachetele de capacitate (cumpărate din Centrul de administrare Microsoft 365) nu.",
+  promoAdd: "+ Adăugați un preț special P3", promoRemove: "− Eliminați prețul special P3",
+  promoType: "Tipul promoției",
+  promoOptPercent: "Reducere procentuală la prețul P3", promoOptBonus: "Credite bonus (de ex., cumpărați unul, primiți unul gratuit)", promoOptAmount: "Sumă scăzută din prețul P3",
+  promoValPercent: "Reducere (%)", promoValBonus: "Credite bonus (%)", promoValAmount: "Valoarea reducerii ({cur})",
+  promoHintPercent: "Se aplică prețului fiecărui nivel P3. 10 = reducere de 10%.",
+  promoHintBonus: "Credite suplimentare la același preț. 100 = cumpărați unul, primiți unul gratuit; 50 = cu 50% mai multe credite.",
+  promoHintAmount: "Se scade din prețul fiecărui nivel P3.",
+  compute: "Calculați", results: "Rezultate",
+  thOption: "Opțiune", thUsed: "Credite utilizate", thBought: "Credite cumpărate", thCost: "Cost pe perioadă", thNet: "Cost net după MACC", thPer: "Cost per credit utilizat", thNotes: "Note",
+  optPayg: "Plată în funcție de utilizare", optPacks: "Pachete de capacitate", optPackHybrid: "Pachete de capacitate + utilizare", optP3: "Angajament P3", optP3Hybrid: "Angajament P3 + utilizare",
+  best: "Cea mai bună",
+  nNoCommit: "Fără angajament",
+  nPacks: "Pachete de capacitate pe lună: {n}",
+  nExpireMonthly: "creditele neutilizate expiră lunar",
+  nNoPacks: "Fără pachete",
+  nPaygMonth: "+ {n} credite în funcție de utilizare pe lună",
+  nTier: "Nivelul {t} ({d}% sub prețul de listă)",
+  nExpireTerm: "creditele neutilizate expiră la sfârșitul perioadei",
+  nOverTier9: "{n} credite peste nivelul 9, în funcție de utilizare",
+  nPaygExtra: "+ {n} credite în funcție de utilizare",
+  nNoPayg: "nu este necesară plata în funcție de utilizare",
+  tagPercent: "reducere {v}%", tagBogo: "cumpărați unul, primiți unul gratuit", tagBonus: "+{v}% credite", tagAmount: "reducere {v}",
+  sUsage: "Utilizare în perioadă: {n} credite ({m} din 12 luni).",
+  sMacc: "Ordonat după costul net, cu un deficit MACC de {v}.",
+  sSaves: "Cea mai bună opțiune economisește {v} ({p}%) față de plata în funcție de utilizare.",
+  sPaygBest: "Plata în funcție de utilizare este cea mai ieftină opțiune.",
+  sPromo: "Rândurile P3 includ promoția dvs. ({p}).",
+  eCredits: "Introduceți un număr întreg de credite mai mare decât 0.",
+  eMonths: "Numărul de luni trebuie să fie un număr întreg între 1 și 12.",
+  eMacc: "Deficitul MACC trebuie să fie 0 sau mai mare ori să rămână gol.",
+  ePromo: "Introduceți o valoare a promoției de 0 sau mai mare.",
+  ePromoPct: "Reducerea trebuie să fie sub 100%.",
+  note: "P3 este avantajos doar atunci când utilizarea variază mult de la o lună la alta, când clientul dorește ca aceasta să fie luată în calcul pentru angajamentul său de cheltuieli Azure (MACC) sau dacă Microsoft oferă promoții speciale pentru licențele P3.",
+  footerPrices: "Prețuri (listă în USD): plată în funcție de utilizare 0,01 USD pe credit; pachet de capacitate 200 USD pe lună pentru 25.000 de credite; reduceri P3 de 5–20% în funcție de nivel. Sursă: ghidul de licențiere Microsoft pentru creditele Copilot și documentația Copilot Studio.",
+  verify: "Verificați prețurile actuale înainte de a face o ofertă.",
+  lastCompiled: "Ultima compilare:",
+  rateLine: "Curs de schimb: 1 USD = {r} {cur}, la {date}, 00:00 UTC.",
+  rateEstimate: "Sumele în {cur} sunt estimări la acest curs; sumele de listă în USD apar dedesubt. Microsoft facturează Azure (utilizare și P3) la un curs de schimb lunar, iar pachetele de capacitate la prețurile locale Microsoft 365.",
+  rateLoading: "Se încarcă cursul de schimb de azi…",
+  rateFailed: "Cursurile de schimb nu au putut fi încărcate, așa că sumele sunt afișate în USD.",
+  rateSource: "Cursuri furnizate de",
+  help: `<h2>Cum se utilizează instrumentul</h2>
+<ol>
+<li><strong>Alegeți o țară.</strong> Pagina trece la limba și moneda țării respective. Dacă țara are mai multe limbi, alegeți una din lista Limbă.</li>
+<li><strong>Introduceți utilizarea lunară medie.</strong> Creditele Copilot pe care clientul le folosește într-o lună obișnuită. O găsiți în Centrul de administrare Power Platform (Licențiere → Copilot Studio) sau în raportul de costuri Azure pentru contorul Copilot Studio.</li>
+<li><strong>Setați lunile.</strong> 12 pentru un an întreg sau mai puțin pentru o parte a perioadei, cum ar fi un proiect pilot de 6 luni.</li>
+<li><strong>Introduceți deficitul MACC (opțional).</strong> Dacă clientul se așteaptă să nu își îndeplinească angajamentul de consum Azure (MACC), introduceți suma pe care ar trebui să o plătească oricum. Cheltuielile în funcție de utilizare și P3 o reduc fără cost suplimentar; pachetele de capacitate nu se iau în calcul.</li>
+<li><strong>Adăugați un preț special P3 (opțional).</strong> Dacă Microsoft are o promoție P3, faceți clic pe <em>+ Adăugați un preț special P3</em>, alegeți tipul și introduceți valoarea.</li>
+<li><strong>Faceți clic pe Calculați.</strong> Cea mai ieftină opțiune este marcată cu <span class='best'>Cea mai bună</span>.</li>
+</ol>
+<h3>Cum se citesc rezultatele</h3>
+<ul>
+<li><strong>Credite utilizate</strong> reprezintă consumul real al clientului; <strong>Credite cumpărate</strong>, ceea ce plătește. O diferență înseamnă că unele credite expiră neutilizate.</li>
+<li><strong>Cost pe perioadă</strong> este cheltuiala totală pentru lunile introduse. <strong>Cost net după MACC</strong> apare doar dacă introduceți un deficit.</li>
+<li><strong>Cost per credit utilizat</strong> include creditele pierdute. Comparați-l cu plata în funcție de utilizare.</li>
+<li><strong>Note</strong> arată pachetele pe lună, nivelul P3 ales și eventualul surplus plătit în funcție de utilizare.</li>
+</ul>
+<h3>Cele cinci opțiuni</h3>
+<ul>
+<li><strong>Plată în funcție de utilizare</strong>: 0,01 USD pe credit, facturată prin Azure, fără angajament.</li>
+<li><strong>Pachete de capacitate</strong>: 200 USD pe lună pentru 25.000 de credite, rotunjit în sus la pachete întregi. Creditele neutilizate expiră lunar.</li>
+<li><strong>Pachete de capacitate + utilizare</strong>: combinația de pachete și plată în funcție de utilizare cu cel mai mic cost (net după MACC, dacă este introdus).</li>
+<li><strong>Angajament P3</strong>: cel mai mic nivel al planului de achiziție anticipată care acoperă utilizarea anuală. Plătit în avans; creditele neutilizate expiră la sfârșitul perioadei.</li>
+<li><strong>Angajament P3 + utilizare</strong>: fiecare nivel P3 este testat cu plata în funcție de utilizare pentru surplus și se păstrează cel mai ieftin.</li>
+</ul>
+<h3>Înainte de a face o ofertă</h3>
+<ul>
+<li>Confirmați prețurile actuale, inclusiv prețul în moneda locală, cu Microsoft sau cu distribuitorul dvs.</li>
+<li>Dacă utilizarea variază mult de la o lună la alta, P3 poate valora mai mult decât arată tabelul.</li>
+<li>Confirmați cu Microsoft că MACC-ul clientului acoperă cheltuielile cu creditele Copilot.</li>
+</ul>`
+};
+
+I18N.bg = {
+  title: "Оптимизатор на цените на кредитите за Copilot",
+  subtitle: "Сравнете плащане според използването, пакети капацитет, плана за предварителна покупка на кредити за Copilot (P3) и комбинации за период от 12 месеца.",
+  country: "Държава", language: "Език",
+  helpShow: "? Как се използва инструментът", helpHide: "× Скриване на инструкциите",
+  inputs: "Входни данни",
+  monthly: "Средно месечно потребление (кредити за Copilot)",
+  months: "Месеци на използване в 12-месечния период",
+  monthsHint: "P3 е едногодишен план с предварително плащане, затова се изчислява спрямо общото потребление за периода. Пакетите капацитет и плащането според използването се изчисляват месечно.",
+  macc: "Очакван недостиг по Azure MACC ({cur}, по избор)",
+  maccPh: "Оставете празно, ако няма MACC",
+  maccHint: "Сума, която клиентът така или иначе ще дължи на Microsoft, ако не изпълни ангажимента си за Azure. Разходите за плащане според използването и P3 се отчитат към MACC; пакетите капацитет (закупени от Центъра за администриране на Microsoft 365) не се отчитат.",
+  promoAdd: "+ Добавяне на специална цена за P3", promoRemove: "− Премахване на специалната цена за P3",
+  promoType: "Вид промоция",
+  promoOptPercent: "Процентна отстъпка от цената на P3", promoOptBonus: "Бонус кредити (напр. купи един, вземи втори безплатно)", promoOptAmount: "Сума, приспадната от цената на P3",
+  promoValPercent: "Отстъпка (%)", promoValBonus: "Бонус кредити (%)", promoValAmount: "Размер на отстъпката ({cur})",
+  promoHintPercent: "Прилага се към цената на всяко ниво на P3. 10 = 10% отстъпка.",
+  promoHintBonus: "Допълнителни кредити на същата цена. 100 = купи един, вземи втори безплатно; 50 = с 50% повече кредити.",
+  promoHintAmount: "Приспада се от цената на всяко ниво на P3.",
+  compute: "Изчисляване", results: "Резултати",
+  thOption: "Вариант", thUsed: "Използвани кредити", thBought: "Закупени кредити", thCost: "Разход за периода", thNet: "Нетен разход след MACC", thPer: "Цена за използван кредит", thNotes: "Бележки",
+  optPayg: "Плащане според използването", optPacks: "Пакети капацитет", optPackHybrid: "Пакети капацитет + използване", optP3: "Ангажимент P3", optP3Hybrid: "Ангажимент P3 + използване",
+  best: "Най-добър",
+  nNoCommit: "Без ангажимент",
+  nPacks: "Пакети капацитет на месец: {n}",
+  nExpireMonthly: "неизползваните кредити изтичат всеки месец",
+  nNoPacks: "Без пакети",
+  nPaygMonth: "+ {n} кредита според използването на месец",
+  nTier: "Ниво {t} ({d}% под цената по ценоразпис)",
+  nExpireTerm: "неизползваните кредити изтичат в края на периода",
+  nOverTier9: "{n} кредита над ниво 9 според използването",
+  nPaygExtra: "+ {n} кредита според използването",
+  nNoPayg: "не е нужно плащане според използването",
+  tagPercent: "{v}% отстъпка", tagBogo: "купи един, вземи втори безплатно", tagBonus: "+{v}% кредити", tagAmount: "{v} отстъпка",
+  sUsage: "Потребление за периода: {n} кредита ({m} от 12 месеца).",
+  sMacc: "Подредено по нетен разход при недостиг по MACC от {v}.",
+  sSaves: "Най-добрият вариант спестява {v} ({p}%) спрямо плащането според използването.",
+  sPaygBest: "Плащането според използването е най-евтиният вариант.",
+  sPromo: "Редовете за P3 включват вашата промоция ({p}).",
+  eCredits: "Въведете цяло число кредити, по-голямо от 0.",
+  eMonths: "Месеците трябва да са цяло число от 1 до 12.",
+  eMacc: "Недостигът по MACC трябва да е 0 или повече или празен.",
+  ePromo: "Въведете стойност на промоцията 0 или повече.",
+  ePromoPct: "Отстъпката трябва да е под 100%.",
+  note: "P3 е изгоден само когато потреблението силно варира от месец на месец, когато клиентът иска то да се отчита към ангажимента му за разходи в Azure (MACC), или ако Microsoft предлага специални промоции за лицензи P3.",
+  footerPrices: "Цени (ценоразпис в USD): плащане според използването 0,01 USD за кредит; пакет капацитет 200 USD на месец за 25 000 кредита; отстъпки за P3 от 5 до 20% според нивото. Източник: ръководството на Microsoft за лицензиране на кредити за Copilot и документацията на Copilot Studio.",
+  verify: "Проверете актуалните цени, преди да дадете оферта.",
+  lastCompiled: "Последно компилиране:",
+  rateLine: "Обменен курс: 1 USD = {r} {cur}, към {date}, 00:00 UTC.",
+  rateEstimate: "Сумите в {cur} са приблизителни по този курс; сумите по ценоразпис в USD са показани отдолу. Microsoft таксува Azure (използване и P3) по месечен обменен курс, а пакетите капацитет – по местните цени на Microsoft 365.",
+  rateLoading: "Зареждане на днешния обменен курс…",
+  rateFailed: "Обменните курсове не можаха да се заредят, затова сумите са показани в USD.",
+  rateSource: "Курсове от",
+  help: `<h2>Как се използва инструментът</h2>
+<ol>
+<li><strong>Изберете държава.</strong> Страницата преминава на езика и валутата на тази държава. Ако държавата има няколко езика, изберете един от списъка „Език“.</li>
+<li><strong>Въведете средното месечно потребление.</strong> Кредитите за Copilot, които клиентът използва в обикновен месец. Ще го намерите в Центъра за администриране на Power Platform (Лицензиране → Copilot Studio) или в отчета за разходите в Azure за брояча на Copilot Studio.</li>
+<li><strong>Задайте месеците.</strong> 12 за цяла година или по-малко за част от периода, например 6-месечен пилотен проект.</li>
+<li><strong>Въведете недостига по MACC (по избор).</strong> Ако клиентът очаква да не изпълни ангажимента си за потребление в Azure (MACC), въведете сумата, която би дължал въпреки това. Разходите според използването и за P3 я намаляват без допълнителна цена; пакетите капацитет не се отчитат.</li>
+<li><strong>Добавете специална цена за P3 (по избор).</strong> Ако Microsoft има промоция за P3, щракнете върху <em>+ Добавяне на специална цена за P3</em>, изберете вида и въведете стойността.</li>
+<li><strong>Щракнете върху „Изчисляване“.</strong> Най-евтиният вариант е отбелязан с <span class='best'>Най-добър</span>.</li>
+</ol>
+<h3>Как да четете резултатите</h3>
+<ul>
+<li><strong>Използвани кредити</strong> е реалното потребление на клиента; <strong>Закупени кредити</strong> е това, за което плаща. Разлика означава, че кредити изтичат неизползвани.</li>
+<li><strong>Разход за периода</strong> е общият разход за въведените месеци. <strong>Нетен разход след MACC</strong> се показва само ако въведете недостиг.</li>
+<li><strong>Цена за използван кредит</strong> включва пропилените кредити. Сравнете я с плащането според използването.</li>
+<li><strong>Бележки</strong> показва пакетите на месец, избраното ниво на P3 и евентуалното превишение според използването.</li>
+</ul>
+<h3>Петте варианта</h3>
+<ul>
+<li><strong>Плащане според използването</strong>: 0,01 USD за кредит, таксуване чрез Azure, без ангажимент.</li>
+<li><strong>Пакети капацитет</strong>: 200 USD на месец за 25 000 кредита, закръглено нагоре до цели пакети. Неизползваните кредити изтичат всеки месец.</li>
+<li><strong>Пакети капацитет + използване</strong>: най-евтината комбинация от пакети и плащане според използването (нетно след MACC, ако е въведен).</li>
+<li><strong>Ангажимент P3</strong>: най-малкото ниво на плана за предварителна покупка, което покрива годишното потребление. Плаща се предварително; неизползваните кредити изтичат в края на периода.</li>
+<li><strong>Ангажимент P3 + използване</strong>: всяко ниво на P3 се проверява с плащане според използването за превишението и се запазва най-евтиното.</li>
+</ul>
+<h3>Преди да дадете оферта</h3>
+<ul>
+<li>Потвърдете актуалните цени, включително цената в местна валута, с Microsoft или вашия дистрибутор.</li>
+<li>Ако потреблението силно варира от месец на месец, P3 може да е по-изгоден, отколкото показва таблицата.</li>
+<li>Потвърдете с Microsoft, че MACC на клиента покрива разходите за кредити за Copilot.</li>
+</ul>`
+};
+
+I18N.el = {
+  title: "Βελτιστοποιητής τιμών πιστώσεων Copilot",
+  subtitle: "Συγκρίνετε τη χρέωση βάσει χρήσης, τα πακέτα χωρητικότητας, το πρόγραμμα προαγοράς πιστώσεων Copilot (P3) και συνδυασμούς για περίοδο 12 μηνών.",
+  country: "Χώρα", language: "Γλώσσα",
+  helpShow: "? Οδηγίες χρήσης", helpHide: "× Απόκρυψη οδηγιών",
+  inputs: "Δεδομένα εισόδου",
+  monthly: "Μέση μηνιαία χρήση (πιστώσεις Copilot)",
+  months: "Μήνες χρήσης στην περίοδο 12 μηνών",
+  monthsHint: "Το P3 είναι ετήσιο πρόγραμμα με προπληρωμή, επομένως υπολογίζεται με βάση τη συνολική χρήση της περιόδου. Τα πακέτα χωρητικότητας και η χρέωση βάσει χρήσης υπολογίζονται μηνιαία.",
+  macc: "Αναμενόμενο έλλειμμα Azure MACC ({cur}, προαιρετικό)",
+  maccPh: "Αφήστε κενό αν δεν υπάρχει MACC",
+  maccHint: "Ποσό που ο πελάτης θα οφείλει ούτως ή άλλως στη Microsoft αν δεν εκπληρώσει τη δέσμευσή του στο Azure. Οι δαπάνες βάσει χρήσης και P3 προσμετρώνται στο MACC· τα πακέτα χωρητικότητας (που αγοράζονται στο κέντρο διαχείρισης του Microsoft 365) όχι.",
+  promoAdd: "+ Προσθήκη ειδικής τιμής P3", promoRemove: "− Κατάργηση ειδικής τιμής P3",
+  promoType: "Τύπος προσφοράς",
+  promoOptPercent: "Ποσοστιαία έκπτωση στην τιμή P3", promoOptBonus: "Επιπλέον πιστώσεις (π.χ. αγοράστε ένα, πάρτε ένα δώρο)", promoOptAmount: "Ποσό έκπτωσης από την τιμή P3",
+  promoValPercent: "Έκπτωση (%)", promoValBonus: "Επιπλέον πιστώσεις (%)", promoValAmount: "Ποσό έκπτωσης ({cur})",
+  promoHintPercent: "Ισχύει για την τιμή κάθε βαθμίδας P3. 10 = έκπτωση 10%.",
+  promoHintBonus: "Επιπλέον πιστώσεις στην ίδια τιμή. 100 = αγοράστε ένα, πάρτε ένα δώρο· 50 = 50% περισσότερες πιστώσεις.",
+  promoHintAmount: "Αφαιρείται από την τιμή κάθε βαθμίδας P3.",
+  compute: "Υπολογισμός", results: "Αποτελέσματα",
+  thOption: "Επιλογή", thUsed: "Πιστώσεις που χρησιμοποιήθηκαν", thBought: "Πιστώσεις που αγοράστηκαν", thCost: "Κόστος περιόδου", thNet: "Καθαρό κόστος μετά το MACC", thPer: "Κόστος ανά χρησιμοποιημένη πίστωση", thNotes: "Σημειώσεις",
+  optPayg: "Χρέωση βάσει χρήσης", optPacks: "Πακέτα χωρητικότητας", optPackHybrid: "Πακέτα χωρητικότητας + χρήση", optP3: "Δέσμευση P3", optP3Hybrid: "Δέσμευση P3 + χρήση",
+  best: "Καλύτερη",
+  nNoCommit: "Χωρίς δέσμευση",
+  nPacks: "Πακέτα χωρητικότητας ανά μήνα: {n}",
+  nExpireMonthly: "οι αχρησιμοποίητες πιστώσεις λήγουν κάθε μήνα",
+  nNoPacks: "Χωρίς πακέτα",
+  nPaygMonth: "+ {n} πιστώσεις βάσει χρήσης ανά μήνα",
+  nTier: "Βαθμίδα {t} ({d}% κάτω από τον τιμοκατάλογο)",
+  nExpireTerm: "οι αχρησιμοποίητες πιστώσεις λήγουν στο τέλος της περιόδου",
+  nOverTier9: "{n} πιστώσεις πάνω από τη βαθμίδα 9 βάσει χρήσης",
+  nPaygExtra: "+ {n} πιστώσεις βάσει χρήσης",
+  nNoPayg: "δεν απαιτείται χρέωση βάσει χρήσης",
+  tagPercent: "έκπτωση {v}%", tagBogo: "αγοράστε ένα, πάρτε ένα δώρο", tagBonus: "+{v}% πιστώσεις", tagAmount: "έκπτωση {v}",
+  sUsage: "Χρήση περιόδου: {n} πιστώσεις ({m} από 12 μήνες).",
+  sMacc: "Ταξινόμηση κατά καθαρό κόστος με έλλειμμα MACC {v}.",
+  sSaves: "Η καλύτερη επιλογή εξοικονομεί {v} ({p}%) σε σχέση με τη χρέωση βάσει χρήσης.",
+  sPaygBest: "Η χρέωση βάσει χρήσης είναι η φθηνότερη επιλογή.",
+  sPromo: "Οι γραμμές P3 περιλαμβάνουν την προσφορά σας ({p}).",
+  eCredits: "Εισαγάγετε ακέραιο αριθμό πιστώσεων μεγαλύτερο από 0.",
+  eMonths: "Οι μήνες πρέπει να είναι ακέραιος αριθμός από 1 έως 12.",
+  eMacc: "Το έλλειμμα MACC πρέπει να είναι 0 ή μεγαλύτερο ή κενό.",
+  ePromo: "Εισαγάγετε τιμή προσφοράς 0 ή μεγαλύτερη.",
+  ePromoPct: "Η έκπτωση πρέπει να είναι κάτω από 100%.",
+  note: "Το P3 συμφέρει μόνο όταν η χρήση διακυμαίνεται πολύ από μήνα σε μήνα, όταν ο πελάτης θέλει να προσμετρηθεί στη δέσμευση δαπανών του στο Azure (MACC) ή αν η Microsoft προσφέρει ειδικές προωθητικές ενέργειες για άδειες P3.",
+  footerPrices: "Τιμές (τιμοκατάλογος σε USD): χρέωση βάσει χρήσης 0,01 USD ανά πίστωση· πακέτο χωρητικότητας 200 USD τον μήνα για 25.000 πιστώσεις· εκπτώσεις P3 5–20% ανάλογα με τη βαθμίδα. Πηγή: οδηγός αδειοδότησης πιστώσεων Copilot της Microsoft και τεκμηρίωση του Copilot Studio.",
+  verify: "Επαληθεύστε τις τρέχουσες τιμές πριν από κάθε προσφορά.",
+  lastCompiled: "Τελευταία μεταγλώττιση:",
+  rateLine: "Συναλλαγματική ισοτιμία: 1 USD = {r} {cur}, στις {date}, 00:00 UTC.",
+  rateEstimate: "Τα ποσά σε {cur} είναι εκτιμήσεις με αυτή την ισοτιμία· τα ποσά τιμοκαταλόγου σε USD εμφανίζονται από κάτω. Η Microsoft χρεώνει το Azure (χρήση και P3) με μηνιαία ισοτιμία και τα πακέτα χωρητικότητας με τοπικές τιμές Microsoft 365.",
+  rateLoading: "Φόρτωση της σημερινής ισοτιμίας…",
+  rateFailed: "Δεν ήταν δυνατή η φόρτωση των ισοτιμιών, οπότε τα ποσά εμφανίζονται σε USD.",
+  rateSource: "Ισοτιμίες από",
+  help: `<h2>Οδηγίες χρήσης</h2>
+<ol>
+<li><strong>Επιλέξτε χώρα.</strong> Η σελίδα αλλάζει στη γλώσσα και το νόμισμα της χώρας. Αν η χώρα έχει περισσότερες γλώσσες, επιλέξτε μία από τη λίστα Γλώσσα.</li>
+<li><strong>Εισαγάγετε τη μέση μηνιαία χρήση.</strong> Τις πιστώσεις Copilot που χρησιμοποιεί ο πελάτης σε έναν τυπικό μήνα. Θα τη βρείτε στο κέντρο διαχείρισης του Power Platform (Αδειοδότηση → Copilot Studio) ή στην αναφορά κόστους του Azure για τον μετρητή του Copilot Studio.</li>
+<li><strong>Ορίστε τους μήνες.</strong> 12 για ολόκληρο έτος ή λιγότερους για μέρος της περιόδου, π.χ. πιλοτικό έργο 6 μηνών.</li>
+<li><strong>Εισαγάγετε το έλλειμμα MACC (προαιρετικό).</strong> Αν ο πελάτης αναμένει ότι δεν θα εκπληρώσει τη δέσμευση κατανάλωσης Azure (MACC), εισαγάγετε το ποσό που θα όφειλε ούτως ή άλλως. Οι δαπάνες βάσει χρήσης και P3 το μειώνουν χωρίς επιπλέον κόστος· τα πακέτα χωρητικότητας δεν προσμετρώνται.</li>
+<li><strong>Προσθέστε ειδική τιμή P3 (προαιρετικό).</strong> Αν η Microsoft έχει προσφορά P3, κάντε κλικ στο <em>+ Προσθήκη ειδικής τιμής P3</em>, επιλέξτε τύπο και εισαγάγετε την τιμή.</li>
+<li><strong>Κάντε κλικ στο Υπολογισμός.</strong> Η φθηνότερη επιλογή επισημαίνεται ως <span class='best'>Καλύτερη</span>.</li>
+</ol>
+<h3>Ανάγνωση των αποτελεσμάτων</h3>
+<ul>
+<li>Οι <strong>Πιστώσεις που χρησιμοποιήθηκαν</strong> είναι η πραγματική κατανάλωση του πελάτη· οι <strong>Πιστώσεις που αγοράστηκαν</strong> είναι όσα πληρώνει. Η διαφορά σημαίνει ότι πιστώσεις λήγουν αχρησιμοποίητες.</li>
+<li>Το <strong>Κόστος περιόδου</strong> είναι η συνολική δαπάνη για τους μήνες που εισαγάγατε. Το <strong>Καθαρό κόστος μετά το MACC</strong> εμφανίζεται μόνο αν εισαγάγετε έλλειμμα.</li>
+<li>Το <strong>Κόστος ανά χρησιμοποιημένη πίστωση</strong> περιλαμβάνει τις χαμένες πιστώσεις. Συγκρίνετέ το με τη χρέωση βάσει χρήσης.</li>
+<li>Οι <strong>Σημειώσεις</strong> δείχνουν τα πακέτα ανά μήνα, τη βαθμίδα P3 που επιλέχθηκε και τυχόν υπέρβαση βάσει χρήσης.</li>
+</ul>
+<h3>Οι πέντε επιλογές</h3>
+<ul>
+<li><strong>Χρέωση βάσει χρήσης</strong>: 0,01 USD ανά πίστωση, χρέωση μέσω Azure, χωρίς δέσμευση.</li>
+<li><strong>Πακέτα χωρητικότητας</strong>: 200 USD τον μήνα για 25.000 πιστώσεις, με στρογγυλοποίηση προς τα πάνω σε ακέραια πακέτα. Οι αχρησιμοποίητες πιστώσεις λήγουν κάθε μήνα.</li>
+<li><strong>Πακέτα χωρητικότητας + χρήση</strong>: ο φθηνότερος συνδυασμός πακέτων και χρέωσης βάσει χρήσης (καθαρός μετά το MACC, αν έχει εισαχθεί).</li>
+<li><strong>Δέσμευση P3</strong>: η μικρότερη βαθμίδα του προγράμματος προαγοράς που καλύπτει την ετήσια χρήση. Προπληρώνεται· οι αχρησιμοποίητες πιστώσεις λήγουν στο τέλος της περιόδου.</li>
+<li><strong>Δέσμευση P3 + χρήση</strong>: κάθε βαθμίδα P3 δοκιμάζεται με χρέωση βάσει χρήσης για την υπέρβαση και διατηρείται η φθηνότερη.</li>
+</ul>
+<h3>Πριν από την προσφορά</h3>
+<ul>
+<li>Επιβεβαιώστε τις τρέχουσες τιμές, συμπεριλαμβανομένης της τιμής σε τοπικό νόμισμα, με τη Microsoft ή τον διανομέα σας.</li>
+<li>Αν η χρήση διακυμαίνεται πολύ από μήνα σε μήνα, το P3 μπορεί να αξίζει περισσότερο από όσο δείχνει ο πίνακας.</li>
+<li>Επιβεβαιώστε με τη Microsoft ότι το MACC του πελάτη καλύπτει τις δαπάνες για πιστώσεις Copilot.</li>
+</ul>`
+};
+
+</script>
 </head>
 <body>
 <header>
-  <h1>Copilot Credits Price Optimizer</h1>
-  <p>Compare pay-as-you-go, capacity packs, the Copilot Credit Pre-Purchase Plan (P3) and hybrids over a 12-month term.</p>
-  <button type="button" class="secondary help-btn" id="helpToggle" onclick="toggleHelp()">? How to use this tool</button>
+  <h1 data-i18n="title">Copilot Credits Price Optimizer</h1>
+  <p data-i18n="subtitle"></p>
+  <div class="locale-bar">
+    <label><span data-i18n="country">Country</span>
+      <select id="country" onchange="onCountryChange()"></select>
+    </label>
+    <label id="langWrap" hidden><span data-i18n="language">Language</span>
+      <select id="lang" onchange="onLangChange()"></select>
+    </label>
+  </div>
+  <button type="button" class="secondary help-btn" id="helpToggle" onclick="toggleHelp()"></button>
 </header>
-<section id="helpBox" class="card help" hidden>
-  <h2>How to use this tool</h2>
-  <ol>
-    <li><strong>Enter average monthly usage.</strong> Type the number of Copilot Credits the customer uses in a typical month. Find it in the Power Platform admin center (Licensing &rarr; Copilot Studio) or the Azure cost report for the Copilot Studio meter.</li>
-    <li><strong>Set the months.</strong> Leave it at 12 for a full year. Use fewer if the customer only needs credits for part of the term, for example a 6-month pilot.</li>
-    <li><strong>Add P3 special pricing (optional).</strong> If Microsoft is offering a P3 promotion, click <em>+ Add P3 special pricing</em>, pick the type and enter the value:
-      <ul>
-        <li><em>Percent off</em>: 10 = 10% off each P3 tier.</li>
-        <li><em>Bonus credits</em>: 100 = buy one, get one free.</li>
-        <li><em>Dollar amount off</em>: taken off each tier's price.</li>
-      </ul>
-    </li>
-    <li><strong>Enter the MACC shortfall (optional).</strong> If the customer has an Azure Consumption Commitment (MACC) they expect to miss, enter the dollars they'd still owe. PAYG and P3 spend burns that down, so it costs them nothing extra up to that amount. Capacity packs don't count. A <em>Net cost after MACC</em> column appears, and <span class="best">Best</span> is picked from it.</li>
-    <li><strong>Click Compute.</strong> The table updates, and the cheapest option is tagged <span class="best">Best</span>.</li>
-  </ol>
-  <h3>Reading the results</h3>
-  <ul>
-    <li><strong>Credits used</strong>: what the customer consumes. <strong>Credits bought</strong>: what they pay for. A gap means credits expire unused.</li>
-    <li><strong>Term cost</strong>: total spend for the months entered.</li>
-    <li><strong>Net cost after MACC</strong> (only with a shortfall entered): term cost minus the part that burns down MACC money the customer would owe anyway.</li>
-    <li><strong>$/credit used</strong>: the real price per credit consumed, including waste (after MACC, if entered). Compare with PAYG at $0.0100.</li>
-    <li><strong>Notes</strong>: how many packs, which P3 tier, and any PAYG overflow.</li>
-  </ul>
-  <h3>The five options</h3>
-  <ul>
-    <li><strong>Pay-as-you-go</strong>: $0.01 per credit, billed through Azure, no commitment.</li>
-    <li><strong>Capacity packs</strong>: $200/month for 25,000 credits, rounded up to whole packs. Unused credits expire each month.</li>
-    <li><strong>Capacity packs + PAYG</strong>: the mix of whole packs and PAYG with the lowest cost (net of MACC, if entered).</li>
-    <li><strong>P3 commit</strong>: the smallest Pre-Purchase Plan tier that covers the year's usage. Paid up front; unused credits expire at the end of the term.</li>
-    <li><strong>P3 commit + PAYG</strong>: tests every P3 tier with PAYG for anything over it and keeps the cheapest.</li>
-  </ul>
-  <h3>Before you quote a customer</h3>
-  <ul>
-    <li>Confirm current prices with Microsoft or your distributor; they change.</li>
-    <li>The tool uses one average month. If usage swings a lot month to month, P3 may be worth more than the table shows.</li>
-    <li>Confirm with Microsoft that the customer's MACC covers Copilot Credit spend, and get the shortfall figure from their Azure account team.</li>
-  </ul>
-</section>
+<section id="helpBox" class="card help" hidden data-i18n-html="help"></section>
 <main>
   <section class="card">
-    <h2>Inputs</h2>
-    <label for="monthly">Average monthly usage (Copilot Credits)</label>
+    <h2 data-i18n="inputs"></h2>
+    <label for="monthly" data-i18n="monthly"></label>
     <input type="number" id="monthly" value="100000" min="1" step="1" />
-    <label for="months">Months of usage in the 12-month term</label>
+    <label for="months" data-i18n="months"></label>
     <input type="number" id="months" value="12" min="1" max="12" step="1" />
-    <p class="hint">P3 is a one-year, pay-up-front plan, so it's priced against total usage for the term. Capacity packs and PAYG are priced per month.</p>
-    <label for="macc">Expected Azure MACC shortfall ($, optional)</label>
-    <input type="number" id="macc" value="" min="0" step="any" placeholder="Leave blank if no MACC" />
-    <p class="hint">Money the customer will owe Microsoft anyway if they miss their Azure commitment. PAYG and P3 spend counts toward MACC; capacity packs (bought in the Microsoft 365 admin center) don't.</p>
-    <button type="button" class="secondary" id="promoToggle" onclick="togglePromo()">+ Add P3 special pricing</button>
+    <p class="hint" data-i18n="monthsHint"></p>
+    <label for="macc" id="maccLabel"></label>
+    <input type="number" id="macc" value="" min="0" step="any" />
+    <p class="hint" data-i18n="maccHint"></p>
+    <button type="button" class="secondary" id="promoToggle" onclick="togglePromo()"></button>
     <div id="promoBox" class="promo" hidden>
-      <label for="promoType">Promotion type</label>
+      <label for="promoType" data-i18n="promoType"></label>
       <select id="promoType" onchange="updatePromoHint()">
-        <option value="percent">Percent off P3 price</option>
-        <option value="bonus">Bonus credits (e.g. buy one, get one free)</option>
-        <option value="dollars">Dollar amount off P3 price</option>
+        <option value="percent" data-i18n="promoOptPercent"></option>
+        <option value="bonus" data-i18n="promoOptBonus"></option>
+        <option value="amount" data-i18n="promoOptAmount"></option>
       </select>
-      <label for="promoValue" id="promoValueLabel">Percent off</label>
+      <label for="promoValue" id="promoValueLabel"></label>
       <input type="number" id="promoValue" value="10" min="0" step="any" />
       <p class="hint" id="promoHint"></p>
     </div>
-    <button onclick="computeAndRender()">Compute</button>
+    <button onclick="computeAndRender()" data-i18n="compute"></button>
     <p class="error" id="error"></p>
   </section>
   <section class="card">
-    <h2>Results</h2>
+    <h2 data-i18n="results"></h2>
     <p class="muted" id="summary"></p>
     <table>
       <thead>
         <tr>
-          <th>Option</th><th>Credits used</th><th>Credits bought</th><th>Term cost</th><th class="macc-col">Net cost after MACC</th><th>$/credit used</th><th>Notes</th>
+          <th data-i18n="thOption"></th><th data-i18n="thUsed"></th><th data-i18n="thBought"></th><th data-i18n="thCost"></th><th class="macc-col" data-i18n="thNet"></th><th data-i18n="thPer"></th><th data-i18n="thNotes"></th>
         </tr>
       </thead>
       <tbody id="resultsBody"></tbody>
     </table>
+    <p class="rate" id="rateLine"></p>
   </section>
 </main>
 <footer>
-  <p class="note">P3 only wins when usage swings a lot from month to month, or when the customer wants it to count toward their Azure spending commitment (MACC), or if Microsoft runs any special promotions on P3 licensing.</p>
-  Prices: PAYG $0.01/credit; capacity pack $200/month for 25,000 credits; P3 tier discounts 5–20% off PAYG.
-  Source: Microsoft Copilot Credits licensing guide and Copilot Studio docs. <span class="warn">Verify current pricing before quoting.</span>
-  <p class="build">Last compiled: <span id="build-date">December 13, 2026</span></p>
+  <p class="note" data-i18n="note"></p>
+  <span data-i18n="footerPrices"></span> <span class="warn" data-i18n="verify"></span>
+  <p class="build"><span data-i18n="lastCompiled">Last compiled:</span> <span id="build-date" data-date="2026-12-13">December 13, 2026</span></p>
 </footer>
 
-<script>
+<script id="pricing">
+// ---------- Pricing (all math in USD) ----------
 const PAYG_PRICE = 0.01;          // $ per credit
 const PACK_PRICE = 200;           // $ per pack per month
 const PACK_SIZE  = 25000;         // credits per pack
@@ -141,28 +2000,24 @@ const tiers = [
   { tier:7, credits:150000000, discount:0.14 },
   { tier:8, credits:225000000, discount:0.17 },
   { tier:9, credits:300000000, discount:0.20 }
-].map(t => ({ ...t, price: +(PAYG_PRICE * (1 - t.discount)).toFixed(6), cost: Math.round(t.credits * PAYG_PRICE * (1 - t.discount) * 100) / 100 }));
+].map(t => ({ ...t, cost: Math.round(t.credits * PAYG_PRICE * (1 - t.discount) * 100) / 100 }));
 
-// 1. PAYG only
+// Notes are structured ({key, ...values}) so they can be translated at render time.
 function paygCost(monthly, months) {
   const used = monthly * months;
-  return { used, bought: used, cost: used * PAYG_PRICE, azure: used * PAYG_PRICE, notes: "No commitment" };
+  return { used, bought: used, cost: used * PAYG_PRICE, azure: used * PAYG_PRICE, notes: [{ k: "nNoCommit" }] };
 }
 
-// 2. Capacity packs only: round up to whole packs each month; unused credits expire monthly
 function packOnlyCost(monthly, months) {
   const packs = Math.ceil(monthly / PACK_SIZE);
   return {
-    used: monthly * months,
-    bought: packs * PACK_SIZE * months,
-    cost: packs * PACK_PRICE * months,
-    azure: 0,
-    notes: `${packs} pack${packs === 1 ? "" : "s"}/month; unused credits expire monthly`
+    used: monthly * months, bought: packs * PACK_SIZE * months,
+    cost: packs * PACK_PRICE * months, azure: 0,
+    notes: [{ k: "nPacks", n: packs }, { k: "nExpireMonthly" }]
   };
 }
 
-// 3. Capacity packs + PAYG: try every pack count from 0 up to full coverage, cover the rest with PAYG,
-// and keep the lowest net cost (PAYG counts toward MACC; packs don't). Ties go to the lower gross cost.
+// Every pack count from 0 to full coverage, rest on PAYG; lowest net cost wins (PAYG counts toward MACC, packs don't).
 function packHybridCost(monthly, months, shortfall = 0) {
   let best = null;
   for (let packs = 0; packs <= Math.ceil(monthly / PACK_SIZE); packs++) {
@@ -171,53 +2026,36 @@ function packHybridCost(monthly, months, shortfall = 0) {
     const cost = packs * PACK_PRICE * months + azure;
     const net = cost - Math.min(azure, shortfall);
     if (!best || net < best.net - 1e-9 || (Math.abs(net - best.net) < 1e-9 && cost < best.cost)) {
-      best = {
-        used: monthly * months,
-        bought: (packs * PACK_SIZE + paygCredits) * months,
-        cost, azure, net,
-        notes: (packs > 0 ? `${packs} pack${packs === 1 ? "" : "s"}/month` : "No packs") +
-               (paygCredits > 0 ? ` + ${paygCredits.toLocaleString()} PAYG credits/month` : "")
-      };
+      const notes = [packs > 0 ? { k: "nPacks", n: packs } : { k: "nNoPacks" }];
+      if (paygCredits > 0) notes.push({ k: "nPaygMonth", n: paygCredits });
+      best = { used: monthly * months, bought: (packs * PACK_SIZE + paygCredits) * months, cost, azure, net, notes };
     }
   }
   return best;
 }
 
-// Apply a P3 promotion to every tier.
-// percent: % off the tier price; bonus: % extra credits at the same price (100 = buy one, get one free);
-// dollars: flat $ off the tier price (never below $0).
+// promo: { type: "percent" | "bonus" | "amount", value } — amount is in USD here.
 function applyPromo(baseTiers, promo) {
   if (!promo) return baseTiers;
   return baseTiers.map(t => {
     let credits = t.credits, cost = t.cost;
     if (promo.type === "percent") cost = t.cost * (1 - promo.value / 100);
     if (promo.type === "bonus")   credits = Math.round(t.credits * (1 + promo.value / 100));
-    if (promo.type === "dollars") cost = Math.max(0, t.cost - promo.value);
+    if (promo.type === "amount")  cost = Math.max(0, t.cost - promo.value);
     return { ...t, credits, cost };
   });
 }
 
-function promoLabel(promo) {
-  if (!promo) return "";
-  if (promo.type === "percent") return `${promo.value}% off`;
-  if (promo.type === "bonus")   return promo.value === 100 ? "buy one, get one free" : `${promo.value}% bonus credits`;
-  return `${fmtUsd(promo.value)} off`;
-}
-
-// 4. P3 only: smallest tier that covers term usage; above tier 9, overage goes to PAYG
 function commitOnlyCost(termUsage, p3) {
   const tier = p3.find(t => t.credits >= termUsage) || p3[p3.length - 1];
   const overage = Math.max(0, termUsage - tier.credits);
+  const cost = tier.cost + overage * PAYG_PRICE;
   return {
-    used: termUsage,
-    bought: tier.credits + overage,
-    cost: tier.cost + overage * PAYG_PRICE,
-    azure: tier.cost + overage * PAYG_PRICE,
-    notes: `Tier ${tier.tier} (${(tier.discount * 100).toFixed(0)}% off list)` + (overage > 0 ? `; ${overage.toLocaleString()} over tier 9 at PAYG` : "; unused credits expire at term end")
+    used: termUsage, bought: tier.credits + overage, cost, azure: cost,
+    notes: [{ k: "nTier", t: tier.tier, d: Math.round(tier.discount * 100) }, overage > 0 ? { k: "nOverTier9", n: overage } : { k: "nExpireTerm" }]
   };
 }
 
-// 5. P3 + PAYG: try every tier and pay PAYG for any overflow; keep the cheapest
 function commitHybridCost(termUsage, p3) {
   let best = null;
   for (const t of p3) {
@@ -227,76 +2065,219 @@ function commitHybridCost(termUsage, p3) {
   }
   const { tier, overflow, cost } = best;
   return {
-    used: termUsage,
-    bought: tier.credits + overflow,
-    cost,
-    azure: cost,
-    notes: `Tier ${tier.tier}` + (overflow > 0 ? ` + ${overflow.toLocaleString()} PAYG credits` : " (no PAYG needed)")
+    used: termUsage, bought: tier.credits + overflow, cost, azure: cost,
+    notes: [{ k: "nTier", t: tier.tier, d: Math.round(tier.discount * 100) }, overflow > 0 ? { k: "nPaygExtra", n: overflow } : { k: "nNoPayg" }]
   };
-}
-
-function readInputs() {
-  const monthly = Number(document.getElementById("monthly").value);
-  const months = Number(document.getElementById("months").value);
-  if (!Number.isFinite(monthly) || monthly <= 0 || !Number.isInteger(monthly)) return { error: "Enter a whole number of credits above 0." };
-  if (!Number.isInteger(months) || months < 1 || months > 12) return { error: "Months must be a whole number from 1 to 12." };
-  const maccRaw = document.getElementById("macc").value.trim();
-  const shortfall = maccRaw === "" ? 0 : Number(maccRaw);
-  if (!Number.isFinite(shortfall) || shortfall < 0) return { error: "MACC shortfall must be 0 or more, or blank." };
-  let promo = null;
-  if (!document.getElementById("promoBox").hidden) {
-    const type = document.getElementById("promoType").value;
-    const value = Number(document.getElementById("promoValue").value);
-    if (!Number.isFinite(value) || value < 0) return { error: "Enter a promotion value of 0 or more." };
-    if (type === "percent" && value >= 100) return { error: "Percent off must be below 100." };
-    if (value > 0) promo = { type, value };
-  }
-  return { monthly, months, promo, shortfall };
 }
 
 function computeAll(monthly, months, promo = null, shortfall = 0) {
   const termUsage = monthly * months;
   const p3 = applyPromo(tiers, promo);
-  const tag = promo ? ` <span class='promo-tag'>${promoLabel(promo)}</span>` : "";
   return [
-    { label: "Pay-as-you-go",        ...paygCost(monthly, months) },
-    { label: "Capacity packs",       ...packOnlyCost(monthly, months) },
-    { label: "Capacity packs + PAYG",...packHybridCost(monthly, months, shortfall) },
-    { label: "P3 commit",      tag,  ...commitOnlyCost(termUsage, p3) },
-    { label: "P3 commit + PAYG", tag,...commitHybridCost(termUsage, p3) }
+    { label: "optPayg",       ...paygCost(monthly, months) },
+    { label: "optPacks",      ...packOnlyCost(monthly, months) },
+    { label: "optPackHybrid", ...packHybridCost(monthly, months, shortfall) },
+    { label: "optP3",       promo: !!promo, ...commitOnlyCost(termUsage, p3) },
+    { label: "optP3Hybrid", promo: !!promo, ...commitHybridCost(termUsage, p3) }
   ].map(r => ({ ...r, net: r.cost - Math.min(r.azure, shortfall) }));
 }
 
-const fmtUsd = n => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+if (typeof module !== "undefined") module.exports = { tiers, computeAll };
+</script>
 
-const PROMO_TEXT = {
-  percent: ["Percent off", "Applied to every P3 tier's price. 10 = 10% off."],
-  bonus:   ["Bonus credits (%)", "Extra credits at the same price. 100 = buy one, get one free; 50 = 50% more credits."],
-  dollars: ["Dollar amount off ($)", "Subtracted from the P3 tier price."]
+<script>
+// ---------- Countries, languages and currencies ----------
+const COUNTRIES = {
+  US:{langs:["en"],cur:"USD"}, CA:{langs:["en","fr"],cur:"CAD"}, MX:{langs:["es"],cur:"MXN"}, GB:{langs:["en"],cur:"GBP"},
+  AT:{langs:["de"],cur:"EUR"}, BE:{langs:["nl","fr","de"],cur:"EUR"}, BG:{langs:["bg"],cur:"EUR"}, HR:{langs:["hr"],cur:"EUR"},
+  CY:{langs:["el","en"],cur:"EUR"}, CZ:{langs:["cs"],cur:"CZK"}, DK:{langs:["da"],cur:"DKK"}, EE:{langs:["et"],cur:"EUR"},
+  FI:{langs:["fi","sv"],cur:"EUR"}, FR:{langs:["fr"],cur:"EUR"}, DE:{langs:["de"],cur:"EUR"}, GR:{langs:["el"],cur:"EUR"},
+  HU:{langs:["hu"],cur:"HUF"}, IE:{langs:["en"],cur:"EUR"}, IT:{langs:["it"],cur:"EUR"}, LV:{langs:["lv"],cur:"EUR"},
+  LT:{langs:["lt"],cur:"EUR"}, LU:{langs:["fr","de"],cur:"EUR"}, MT:{langs:["en"],cur:"EUR"}, NL:{langs:["nl"],cur:"EUR"},
+  PL:{langs:["pl"],cur:"PLN"}, PT:{langs:["pt"],cur:"EUR"}, RO:{langs:["ro"],cur:"RON"}, SK:{langs:["sk"],cur:"EUR"},
+  SI:{langs:["sl"],cur:"EUR"}, ES:{langs:["es"],cur:"EUR"}, SE:{langs:["sv"],cur:"SEK"}
 };
-function updatePromoHint() {
-  const [label, hint] = PROMO_TEXT[document.getElementById("promoType").value];
-  document.getElementById("promoValueLabel").textContent = label;
-  document.getElementById("promoHint").textContent = hint;
+
+const state = { country: "US", lang: "en", rates: null, rateDate: null, rateSource: null, rateStatus: "idle" };
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+const locale = () => `${state.lang}-${state.country}`;
+const cur = () => COUNTRIES[state.country].cur;
+const rate = () => (cur() === "USD" ? 1 : (state.rates && state.rates[cur()]) || null);
+const showCur = () => (rate() ? cur() : "USD");   // fall back to USD if rates are missing
+
+const LANGS = (typeof I18N !== "undefined" && I18N.en) ? I18N : { en: {} };
+function t(key, vals = {}) {
+  const dict = LANGS[state.lang] || LANGS.en;
+  let s = dict[key] ?? LANGS.en[key] ?? key;
+  return s.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m));
 }
-function toggleHelp() {
-  const box = document.getElementById("helpBox");
-  box.hidden = !box.hidden;
-  document.getElementById("helpToggle").textContent = box.hidden ? "? How to use this tool" : "× Hide instructions";
+
+const fmtInt = n => new Intl.NumberFormat(locale()).format(n);
+const fmtNum = (n, d) => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+function fmtMoney(usd, digits = 2) {
+  const c = showCur(), r = c === "USD" ? 1 : rate();
+  return new Intl.NumberFormat(locale(), { style: "currency", currency: c, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(usd * r);
+}
+const fmtUsdCode = (usd, digits = 2) =>
+  new Intl.NumberFormat(locale(), { style: "currency", currency: "USD", currencyDisplay: "code", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(usd);
+const toUsd = local => local / (showCur() === "USD" ? 1 : rate());
+
+function langName(code) {
+  try { const n = new Intl.DisplayNames([code], { type: "language" }).of(code); return n.charAt(0).toLocaleUpperCase(code) + n.slice(1); }
+  catch (e) { return code; }
+}
+function countryName(code) {
+  try { return new Intl.DisplayNames([state.lang], { type: "region" }).of(code); } catch (e) { return code; }
+}
+
+// ---------- Exchange rates (USD base, refreshed daily ~00:00 UTC) ----------
+async function loadRates() {
+  if (state.rates || state.rateStatus === "loading") return;
+  state.rateStatus = "loading"; renderRateLine();
+  try {
+    const r = await fetch("https://open.er-api.com/v6/latest/USD");
+    const j = await r.json();
+    if (j.result !== "success") throw new Error("bad response");
+    state.rates = j.rates;
+    state.rateDate = new Date(j.time_last_update_unix * 1000);
+    state.rateSource = { name: "ExchangeRate-API", url: "https://www.exchangerate-api.com" };
+  } catch (e) {
+    try {
+      const r = await fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json");
+      const j = await r.json();
+      state.rates = Object.fromEntries(Object.entries(j.usd).map(([k, v]) => [k.toUpperCase(), v]));
+      state.rateDate = new Date(j.date + "T00:00:00Z");
+      state.rateSource = { name: "fawazahmed0/currency-api", url: "https://github.com/fawazahmed0/exchange-api" };
+    } catch (e2) { state.rateStatus = "failed"; computeAndRender(); return; }
+  }
+  state.rateStatus = "ok";
+  computeAndRender();
+}
+
+function renderRateLine() {
+  const el = document.getElementById("rateLine");
+  if (cur() === "USD") { el.innerHTML = ""; return; }
+  if (state.rateStatus === "loading" || state.rateStatus === "idle") { el.textContent = t("rateLoading"); return; }
+  if (!rate()) { el.textContent = t("rateFailed"); return; }
+  const date = new Intl.DateTimeFormat(locale(), { dateStyle: "long", timeZone: "UTC" }).format(state.rateDate);
+  el.innerHTML = `${t("rateLine", { r: fmtNum(rate(), 4), cur: cur(), date })} ${t("rateEstimate", { cur: cur() })} ` +
+    `${t("rateSource")} <a href="${state.rateSource.url}" target="_blank" rel="noopener">${state.rateSource.name}</a>.`;
+}
+
+// ---------- Static text ----------
+function applyTranslations() {
+  document.documentElement.lang = state.lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.getElementById("helpToggle").textContent = t(document.getElementById("helpBox").hidden ? "helpShow" : "helpHide");
+  document.getElementById("promoToggle").textContent = t(document.getElementById("promoBox").hidden ? "promoAdd" : "promoRemove");
+  document.getElementById("maccLabel").textContent = t("macc", { cur: showCur() });
+  document.getElementById("macc").placeholder = t("maccPh");
+  const bd = document.getElementById("build-date");
+  if (bd.dataset.date) bd.textContent = new Intl.DateTimeFormat(locale(), { dateStyle: "long", timeZone: "UTC" }).format(new Date(bd.dataset.date + "T00:00:00Z"));
+  updatePromoHint();
+}
+
+function buildCountryList() {
+  const sel = document.getElementById("country");
+  const codes = Object.keys(COUNTRIES).sort((a, b) => countryName(a).localeCompare(countryName(b), state.lang));
+  sel.innerHTML = codes.map(c => `<option value="${c}">${countryName(c)}</option>`).join("");
+  sel.value = state.country;
+}
+
+function buildLangList() {
+  const langs = COUNTRIES[state.country].langs;
+  document.getElementById("langWrap").hidden = langs.length < 2;
+  const sel = document.getElementById("lang");
+  sel.innerHTML = langs.map(l => `<option value="${l}">${langName(l)}</option>`).join("");
+  sel.value = state.lang;
+}
+
+function setLocale(country, lang) {
+  state.country = COUNTRIES[country] ? country : "US";
+  const langs = COUNTRIES[state.country].langs;
+  state.lang = langs.includes(lang) ? lang : langs[0];
+  store.set("cco.country", state.country); store.set("cco.lang", state.lang);
+  const url = new URL(location.href);
+  url.searchParams.set("country", state.country); url.searchParams.set("lang", state.lang);
+  try { history.replaceState(null, "", url); } catch (e) {}
+  buildCountryList(); buildLangList(); applyTranslations();
+  if (cur() !== "USD") loadRates();
+  computeAndRender();
+}
+
+function onCountryChange() { setLocale(document.getElementById("country").value, null); }
+function onLangChange() { setLocale(state.country, document.getElementById("lang").value); }
+
+function updatePromoHint() {
+  const type = document.getElementById("promoType").value;
+  const map = { percent: ["promoValPercent", "promoHintPercent"], bonus: ["promoValBonus", "promoHintBonus"], amount: ["promoValAmount", "promoHintAmount"] };
+  document.getElementById("promoValueLabel").textContent = t(map[type][0], { cur: showCur() });
+  document.getElementById("promoHint").textContent = t(map[type][1]);
 }
 function togglePromo() {
   const box = document.getElementById("promoBox");
   box.hidden = !box.hidden;
-  document.getElementById("promoToggle").textContent = box.hidden ? "+ Add P3 special pricing" : "− Remove P3 special pricing";
+  document.getElementById("promoToggle").textContent = t(box.hidden ? "promoAdd" : "promoRemove");
   computeAndRender();
+}
+function toggleHelp() {
+  const box = document.getElementById("helpBox");
+  box.hidden = !box.hidden;
+  document.getElementById("helpToggle").textContent = t(box.hidden ? "helpShow" : "helpHide");
+}
+
+// ---------- Inputs and results ----------
+function readInputs() {
+  const monthly = Number(document.getElementById("monthly").value);
+  const months = Number(document.getElementById("months").value);
+  if (!Number.isFinite(monthly) || monthly <= 0 || !Number.isInteger(monthly)) return { error: t("eCredits") };
+  if (!Number.isInteger(months) || months < 1 || months > 12) return { error: t("eMonths") };
+  const maccRaw = document.getElementById("macc").value.trim();
+  const maccLocal = maccRaw === "" ? 0 : Number(maccRaw);
+  if (!Number.isFinite(maccLocal) || maccLocal < 0) return { error: t("eMacc") };
+  let promo = null, promoLocal = null;
+  if (!document.getElementById("promoBox").hidden) {
+    const type = document.getElementById("promoType").value;
+    const value = Number(document.getElementById("promoValue").value);
+    if (!Number.isFinite(value) || value < 0) return { error: t("ePromo") };
+    if (type === "percent" && value >= 100) return { error: t("ePromoPct") };
+    if (value > 0) { promo = { type, value: type === "amount" ? toUsd(value) : value }; promoLocal = value; }
+  }
+  return { monthly, months, promo, promoLocal, shortfall: toUsd(maccLocal) };
+}
+
+function promoLabel(promo, promoLocal) {
+  if (promo.type === "percent") return t("tagPercent", { v: fmtNum(promo.value, promo.value % 1 ? 1 : 0) });
+  if (promo.type === "bonus") return promo.value === 100 ? t("tagBogo") : t("tagBonus", { v: fmtNum(promo.value, promo.value % 1 ? 1 : 0) });
+  return t("tagAmount", { v: fmtMoney(promo.value) });
+}
+
+function noteText(notes) {
+  return notes.map(n => t(n.k, { n: fmtInt(n.n ?? 0), t: n.t, d: n.d })).join(" · ");
+}
+
+function moneyCell(usd, digits = 2) {
+  const main = fmtMoney(usd, digits);
+  return showCur() === "USD" ? main : `${main}<div class="usd">${fmtUsdCode(usd, digits)}</div>`;
 }
 
 function computeAndRender() {
   const errEl = document.getElementById("error");
   const tbody = document.getElementById("resultsBody");
+  const sumEl = document.getElementById("summary");
+  document.getElementById("maccLabel").textContent = t("macc", { cur: showCur() });
+  updatePromoHint();
+  renderRateLine();
   const input = readInputs();
   tbody.innerHTML = "";
-  if (input.error) { errEl.textContent = input.error; document.getElementById("summary").textContent = ""; return; }
+  if (input.error) { errEl.textContent = input.error; sumEl.textContent = ""; return; }
   errEl.textContent = "";
 
   const useMacc = input.shortfall > 0;
@@ -306,30 +2287,42 @@ function computeAndRender() {
   const bestCost = Math.min(...rows.map(score));
   const bestGross = Math.min(...rows.filter(r => Math.abs(score(r) - bestCost) < 0.005).map(r => r.cost));
   const payg = score(rows[0]);
+  const tag = input.promo ? ` <span class='promo-tag'>${promoLabel(input.promo, input.promoLocal)}</span>` : "";
 
   rows.forEach(r => {
     const tr = document.createElement("tr");
     const isBest = Math.abs(score(r) - bestCost) < 0.005 && Math.abs(r.cost - bestGross) < 0.005;
-    tr.innerHTML = `<td>${r.label}${r.tag || ""}${isBest ? " <span class='best'>Best</span>" : ""}</td>
-      <td>${r.used.toLocaleString()}</td>
-      <td>${r.bought.toLocaleString()}</td>
-      <td>${fmtUsd(r.cost)}</td>
-      ${useMacc ? `<td>${fmtUsd(r.net)}</td>` : ""}
-      <td>${(score(r) / r.used).toFixed(4)}</td>
-      <td>${r.notes}</td>`;
+    tr.innerHTML = `<td>${t(r.label)}${r.promo ? tag : ""}${isBest ? ` <span class='best'>${t("best")}</span>` : ""}</td>
+      <td>${fmtInt(r.used)}</td>
+      <td>${fmtInt(r.bought)}</td>
+      <td class="money">${moneyCell(r.cost)}</td>
+      ${useMacc ? `<td class="money">${moneyCell(r.net)}</td>` : ""}
+      <td class="money">${moneyCell(score(r) / r.used, 4)}</td>
+      <td>${noteText(r.notes)}</td>`;
     tbody.appendChild(tr);
   });
 
   const saving = payg - bestCost;
-  document.getElementById("summary").textContent =
-    `${(input.monthly * input.months).toLocaleString()} credits over ${input.months} month${input.months === 1 ? "" : "s"}. ` +
-    (useMacc ? `Ranked by net cost after a ${fmtUsd(input.shortfall)} MACC shortfall. ` : "") +
-    (saving > 0.005 ? `Best option saves ${fmtUsd(saving)}${payg > 0 ? ` (${(saving / payg * 100).toFixed(1)}%)` : ""} vs PAYG.` : "PAYG is the cheapest option.") +
-    (input.promo ? ` P3 rows include your promotion (${promoLabel(input.promo)}).` : "");
+  sumEl.textContent = [
+    t("sUsage", { n: fmtInt(input.monthly * input.months), m: input.months }),
+    useMacc ? t("sMacc", { v: fmtMoney(input.shortfall) }) : "",
+    saving > 0.005 ? t("sSaves", { v: fmtMoney(saving), p: fmtNum(payg > 0 ? saving / payg * 100 : 0, 1) }) : t("sPaygBest"),
+    input.promo ? t("sPromo", { p: promoLabel(input.promo, input.promoLocal) }) : ""
+  ].filter(Boolean).join(" ");
 }
 
-if (typeof module !== "undefined") module.exports = { tiers, computeAll };
-else { updatePromoHint(); computeAndRender(); }
+// ---------- Start-up: URL, then saved choice, then browser language, then US ----------
+(function init() {
+  const q = new URLSearchParams(location.search);
+  let country = (q.get("country") || store.get("cco.country") || "").toUpperCase();
+  let lang = (q.get("lang") || store.get("cco.lang") || "").toLowerCase();
+  if (!COUNTRIES[country]) {
+    const nav = (navigator.language || "en-US").split("-");
+    country = COUNTRIES[(nav[1] || "").toUpperCase()] ? nav[1].toUpperCase() : "US";
+    lang = nav[0].toLowerCase();
+  }
+  setLocale(country, lang);
+})();
 </script>
 </body>
 </html>

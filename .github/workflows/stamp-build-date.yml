@@ -23,8 +23,10 @@ jobs:
       - name: Write today's date (Pacific time) into index.html
         run: |
           DATE=$(TZ=America/Los_Angeles date +"%B %-d, %Y")
-          sed -i -E "s|(<span id=\"build-date\">)[^<]*(</span>)|\1${DATE}\2|" index.html
-          grep -o '<span id="build-date">[^<]*</span>' index.html
+          ISO=$(TZ=America/Los_Angeles date +"%Y-%m-%d")
+          # data-date is what the page shows (formatted in the visitor's language); the text is the English fallback
+          sed -i -E "s|<span id=\"build-date\"[^>]*>[^<]*</span>|<span id=\"build-date\" data-date=\"${ISO}\">${DATE}</span>|" index.html
+          grep -o '<span id="build-date"[^>]*>[^<]*</span>' index.html
 
       - name: Commit if the date changed
         run: |
