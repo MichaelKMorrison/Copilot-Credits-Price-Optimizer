@@ -93,6 +93,8 @@ Microsoft announced these P3 changes in December 2026:
 - **Existing plans stay valid until they expire.** Any balance left at expiry is lost.
 - **AI Flex Plan is the suggested alternative for eligible MCA-E customers.** It's one monetary commitment (one or three years, paid up front or monthly) that covers Copilot Credits plus Microsoft Foundry, GitHub AI and Security Copilot usage. Microsoft hasn't published Flex Plan pricing or discounts in the sources below.
 
+**Flex Plans in CSP (not yet confirmed for Copilot Credits).** Partner Center documents Flex Plans for CSP partners: a 1- or 3-year spending commitment billed monthly, with optional promotional discounts. As of November 25, 2026, they're in the Partner Center sandbox (from September 1, 2026). In production, the only Flex Plan offer is free Copilot Credit usage for up to six months, with a qualifying purchase of 300 or more ME7 seats on or after November 17, 2026. Microsoft hasn't said whether a paid AI Flex Plan for Copilot Credits will be sold through CSP. Tracked in [issue #1](https://github.com/MichaelKMorrison/Copilot-Credits-Price-Optimizer/issues/1).
+
 **What this means for the calculator:** the P3 rows are accurate only for plans bought before January 1, 2027. For a purchase after that date, P3 costs list price (the same as PAYG), so it no longer wins on price. Only the MACC drawdown benefit remains, and only for EA customers. The calculator doesn't model AI Flex Plan yet.
 
 Earlier versions of Microsoft's documents (the November 2026 v4 guide, and Microsoft Learn as quoted by LicenseQ on November 24, 2026) still describe P3 as available through EA or CSP, with tiered discounts. The v5 guide and the Learn page updated December 2, 2026 carry the change.
@@ -108,6 +110,7 @@ Checked December 14, 2026. Pricing and licensing terms change; verify before quo
 - [Copilot Credits (Microsoft Licensing)](https://www.microsoft.com/licensing/guidance/Copilot-Credits)
 - [Microsoft Copilot Studio (Microsoft Licensing)](https://www.microsoft.com/licensing/guidance/Microsoft-Copilot-Studio)
 - [What is a Flex Plan? (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/cost-management-billing/benefits/flex-plan/flex-plan-overview)
+- [Flex spend plans (Microsoft Learn, Partner Center)](https://learn.microsoft.com/en-us/partner-center/pricing/flex-spend-plans). Flex Plans for CSP partners: terms, discount types, and sandbox versus production availability. Last updated November 25, 2026.
 - [Copilot Credits overview (Microsoft Learn)](https://learn.microsoft.com/microsoft-copilot-studio/copilot-credits-overview). PAYG and capacity pack prices.
 - [Introducing Copilot Credit Pre-Purchase Plan (Microsoft Copilot Blog)](https://www.microsoft.com/en-us/microsoft-copilot/blog/copilot-studio/scale-your-agent-rollout-with-confidence-introducing-copilot-credit-pre-purchase-plan/). P3 launch announcement, October 27, 2025.
 - [Unlock savings with Copilot Credit Pre-Purchase Plan (Tech Community FinOps Blog)](https://techcommunity.microsoft.com/blog/finopsblog/unlock-savings-with-copilot-credit-pre-purchase-plan/4464511)
@@ -117,6 +120,7 @@ Checked December 14, 2026. Pricing and licensing terms change; verify before quo
 - [Copilot Credits Guide, November 2026 v5 (PDF, hosted by Licensing School)](https://www.licensingschool.co.uk/wp-content/uploads/2026/11/Copilot-Credits-Guide-November-2026-v5.pdf). Footnote under the P3 tier table: the tiered discounts no longer apply from January 1, 2027.
 - [Copilot Credits Guide, November 2026 v4 (PDF, hosted by Licensing School)](https://www.licensingschool.co.uk/wp-content/uploads/2026/11/Copilot-Credits-Guide-November-2026-v4.pdf). Earlier version, before the change.
 - [Microsoft Ignite 2026 licensing (LicenseQ)](https://licenseq.com/microsoft-ignite-2026-licensing/). Quotes the older EA-or-CSP wording from Microsoft Learn as it read on November 24, 2026.
+- [Copilot licensing changes in 2027 (Solv Systems)](https://solv-systems.com/resources/copilot-licensing-changes-2027). Consultancy summary, December 6, 2026: the end of tiered discounts, AI Flex Plan through MCA-E, and CSP changes to Microsoft 365 Copilot (end of sale for the add-on offers, and usage-based billing from January to March 2027). Check its claims against Microsoft's own pages.
 
 ### Exchange rates
 
