@@ -20,6 +20,18 @@
     button { background:#2563eb; color:#fff; border:none; cursor:pointer; margin-top:12px; }
     button.secondary { background:transparent; color:#93c5fd; border:1px dashed #374151; }
     select { padding:8px; margin:4px 0; border-radius:4px; border:1px solid #374151; width:100%; box-sizing:border-box; }
+    fieldset.seg { border:none; padding:0; margin:10px 0 0; }
+    fieldset.seg legend { font-size:14px; padding:0; margin-bottom:4px; }
+    .seg-btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    button.seg { margin:0; background:transparent; color:#cbd5e1; border:1px solid #374151; font-size:13px; line-height:1.25; }
+    button.seg[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:#fff; font-weight:bold; }
+    .seg-btns.chosen button.seg[aria-pressed="false"] { opacity:.45; }
+    .needs-choice .seg-btns { outline:2px solid #f59e0b; outline-offset:3px; border-radius:6px; }
+    input:disabled, button:disabled { opacity:.4; cursor:not-allowed; }
+    tr.na td { color:#6b7280; }
+    tr.na td:first-child { text-decoration:line-through; text-decoration-color:#6b7280; }
+    .na-tag { background:#374151; color:#cbd5e1; padding:1px 6px; border-radius:6px; font-size:11px; margin-left:4px; white-space:nowrap; display:inline-block; text-decoration:none; }
+    tr.info td { font-style:italic; }
     .promo { border:1px solid #374151; border-radius:6px; padding:4px 10px 10px; margin-top:8px; }
     .promo-tag { white-space:nowrap; display:inline-block; background:#f59e0b; color:#111827; padding:1px 6px; border-radius:6px; font-size:11px; margin-left:4px; }
     .error { color:#f87171; font-size:13px; min-height:1em; }
@@ -1920,6 +1932,338 @@ I18N.el = {
 </ul>`
 };
 
+
+// Customer type, purchase date and AI Flex Plan (December 2026). EA, MCA-E, CSP and P3 stay as Microsoft's acronyms.
+Object.assign(I18N.en, {
+  channel: "Customer type", channelHint: "How the customer buys from Microsoft. Options they can't buy are greyed out.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoft Customer Agreement for enterprise (MCA-E)", chDirect: "Direct online", chCSP: "Cloud Solution Provider (CSP)",
+  period: "Purchase date", periodHint: "Microsoft's AI purchasing changes take effect on January 1, 2027.",
+  periodBefore: "Before January 1, 2027", periodAfter: "On or after January 1, 2027",
+  eChannel: "Choose the customer type to see which options they can buy.",
+  maccNA: "MACC doesn't apply to {ch} customers.",
+  optFlex: "AI Flex Plan", nFlex: "Pricing is negotiated with Microsoft, so it isn't calculated here.",
+  naP3: "From January 1, 2027, new P3 purchases are available only through an EA.", naFlex: "Sold only through MCA-E.",
+  nTierList: "Tier {t} (list price, no tier discount)", notAvail: "Not available",
+  sChannel: "{ch}, {period}.",
+  footer2027: "From January 1, 2027: capacity packs rise to $250 per month, P3 tier discounts end and new P3 purchases are EA only.",
+  helpChannel: "<strong>Choose the customer type and purchase date.</strong> Options the customer can't buy are greyed out and left out of the comparison. AI Flex Plan is listed for MCA-E customers, but its price is negotiated, so it isn't calculated."
+});
+
+Object.assign(I18N.fr, {
+  channel: "Type de client", channelHint: "Mode d'achat du client auprès de Microsoft. Les options qu'il ne peut pas acheter sont grisées.",
+  chEA: "Contrat Entreprise (EA)", chMCAE: "Contrat client Microsoft pour les entreprises (MCA-E)", chDirect: "Achat direct en ligne", chCSP: "Fournisseur de solutions cloud (CSP)",
+  period: "Date d'achat", periodHint: "Les changements apportés par Microsoft à l'achat d'IA entrent en vigueur le 1er janvier 2027.",
+  periodBefore: "Avant le 1er janvier 2027", periodAfter: "À partir du 1er janvier 2027",
+  eChannel: "Choisissez le type de client pour voir les options qu'il peut acheter.",
+  maccNA: "Le MACC ne s'applique pas aux clients {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "Le prix est négocié avec Microsoft : il n'est donc pas calculé ici.",
+  naP3: "À partir du 1er janvier 2027, les nouveaux achats P3 ne sont possibles que via un EA.", naFlex: "Vendu uniquement via MCA-E.",
+  nTierList: "Palier {t} (prix catalogue, sans remise de palier)", notAvail: "Non disponible",
+  sChannel: "{ch}, {period}.",
+  footer2027: "À partir du 1er janvier 2027 : les packs de capacité passent à 250 $ par mois, les remises par palier P3 disparaissent et les nouveaux achats P3 sont réservés à l'EA.",
+  helpChannel: "<strong>Choisissez le type de client et la date d'achat.</strong> Les options que le client ne peut pas acheter sont grisées et exclues de la comparaison. L'AI Flex Plan figure pour les clients MCA-E, mais son prix est négocié : il n'est donc pas calculé."
+});
+
+Object.assign(I18N.de, {
+  channel: "Kundentyp", channelHint: "Wie der Kunde bei Microsoft kauft. Optionen, die er nicht kaufen kann, sind ausgegraut.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoft-Kundenvertrag für Unternehmen (MCA-E)", chDirect: "Direkt online", chCSP: "Cloud Solution Provider (CSP)",
+  period: "Kaufdatum", periodHint: "Die Änderungen von Microsoft beim KI-Einkauf gelten ab dem 1. Januar 2027.",
+  periodBefore: "Vor dem 1. Januar 2027", periodAfter: "Ab dem 1. Januar 2027",
+  eChannel: "Wählen Sie den Kundentyp, um zu sehen, welche Optionen er kaufen kann.",
+  maccNA: "MACC gilt nicht für {ch}-Kunden.",
+  optFlex: "AI Flex Plan", nFlex: "Der Preis wird mit Microsoft verhandelt und daher hier nicht berechnet.",
+  naP3: "Ab dem 1. Januar 2027 sind neue P3-Käufe nur über ein EA möglich.", naFlex: "Nur über MCA-E erhältlich.",
+  nTierList: "Stufe {t} (Listenpreis, kein Stufenrabatt)", notAvail: "Nicht verfügbar",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Ab dem 1. Januar 2027: Kapazitätspakete kosten 250 $ pro Monat, die P3-Stufenrabatte entfallen und neue P3-Käufe sind nur über EA möglich.",
+  helpChannel: "<strong>Kundentyp und Kaufdatum wählen.</strong> Optionen, die der Kunde nicht kaufen kann, sind ausgegraut und nicht Teil des Vergleichs. Der AI Flex Plan wird für MCA-E-Kunden aufgeführt, aber sein Preis wird verhandelt und daher nicht berechnet."
+});
+
+Object.assign(I18N.es, {
+  channel: "Tipo de cliente", channelHint: "Cómo compra el cliente a Microsoft. Las opciones que no puede comprar aparecen atenuadas.",
+  chEA: "Contrato Enterprise (EA)", chMCAE: "Contrato de cliente de Microsoft para empresas (MCA-E)", chDirect: "Directo en línea", chCSP: "Proveedor de soluciones en la nube (CSP)",
+  period: "Fecha de compra", periodHint: "Los cambios de Microsoft en la compra de IA entran en vigor el 1 de enero de 2027.",
+  periodBefore: "Antes del 1 de enero de 2027", periodAfter: "A partir del 1 de enero de 2027",
+  eChannel: "Elija el tipo de cliente para ver qué opciones puede comprar.",
+  maccNA: "El MACC no se aplica a los clientes {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "El precio se negocia con Microsoft, por lo que no se calcula aquí.",
+  naP3: "A partir del 1 de enero de 2027, las nuevas compras de P3 solo están disponibles mediante un EA.", naFlex: "Solo se vende mediante MCA-E.",
+  nTierList: "Nivel {t} (precio de lista, sin descuento por nivel)", notAvail: "No disponible",
+  sChannel: "{ch}, {period}.",
+  footer2027: "A partir del 1 de enero de 2027: los paquetes de capacidad suben a 250 USD al mes, desaparecen los descuentos por nivel de P3 y las nuevas compras de P3 solo son posibles mediante EA.",
+  helpChannel: "<strong>Elija el tipo de cliente y la fecha de compra.</strong> Las opciones que el cliente no puede comprar aparecen atenuadas y quedan fuera de la comparación. AI Flex Plan aparece para clientes MCA-E, pero su precio se negocia, por lo que no se calcula."
+});
+
+Object.assign(I18N.nl, {
+  channel: "Type klant", channelHint: "Hoe de klant bij Microsoft koopt. Opties die de klant niet kan kopen, zijn grijs.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoft-klantovereenkomst voor ondernemingen (MCA-E)", chDirect: "Rechtstreeks online", chCSP: "Cloud Solution Provider (CSP)",
+  period: "Aankoopdatum", periodHint: "De wijzigingen van Microsoft in de aankoop van AI gaan in op 1 januari 2027.",
+  periodBefore: "Vóór 1 januari 2027", periodAfter: "Vanaf 1 januari 2027",
+  eChannel: "Kies het type klant om te zien welke opties de klant kan kopen.",
+  maccNA: "MACC geldt niet voor {ch}-klanten.",
+  optFlex: "AI Flex Plan", nFlex: "De prijs wordt met Microsoft onderhandeld en wordt hier dus niet berekend.",
+  naP3: "Vanaf 1 januari 2027 zijn nieuwe P3-aankopen alleen via een EA mogelijk.", naFlex: "Alleen verkrijgbaar via MCA-E.",
+  nTierList: "Niveau {t} (catalogusprijs, geen niveaukorting)", notAvail: "Niet beschikbaar",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Vanaf 1 januari 2027: capaciteitspakketten kosten $ 250 per maand, de P3-niveaukortingen vervallen en nieuwe P3-aankopen zijn alleen via EA mogelijk.",
+  helpChannel: "<strong>Kies het type klant en de aankoopdatum.</strong> Opties die de klant niet kan kopen, zijn grijs en tellen niet mee in de vergelijking. AI Flex Plan staat vermeld voor MCA-E-klanten, maar de prijs wordt onderhandeld en dus niet berekend."
+});
+
+Object.assign(I18N.it, {
+  channel: "Tipo di cliente", channelHint: "Come il cliente acquista da Microsoft. Le opzioni che non può acquistare sono disattivate.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Contratto cliente Microsoft per le aziende (MCA-E)", chDirect: "Acquisto diretto online", chCSP: "Cloud Solution Provider (CSP)",
+  period: "Data di acquisto", periodHint: "Le modifiche di Microsoft all'acquisto di servizi IA entrano in vigore il 1° gennaio 2027.",
+  periodBefore: "Prima del 1° gennaio 2027", periodAfter: "Dal 1° gennaio 2027",
+  eChannel: "Scegli il tipo di cliente per vedere quali opzioni può acquistare.",
+  maccNA: "Il MACC non si applica ai clienti {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "Il prezzo è negoziato con Microsoft, quindi non viene calcolato qui.",
+  naP3: "Dal 1° gennaio 2027 i nuovi acquisti P3 sono disponibili solo tramite un EA.", naFlex: "Venduto solo tramite MCA-E.",
+  nTierList: "Livello {t} (prezzo di listino, senza sconto per livello)", notAvail: "Non disponibile",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Dal 1° gennaio 2027: i pacchetti di capacità passano a $ 250 al mese, gli sconti per livello P3 vengono eliminati e i nuovi acquisti P3 sono possibili solo tramite EA.",
+  helpChannel: "<strong>Scegli il tipo di cliente e la data di acquisto.</strong> Le opzioni che il cliente non può acquistare sono disattivate ed escluse dal confronto. AI Flex Plan compare per i clienti MCA-E, ma il prezzo è negoziato, quindi non viene calcolato."
+});
+
+Object.assign(I18N.pt, {
+  channel: "Tipo de cliente", channelHint: "Como o cliente compra à Microsoft. As opções que não pode comprar aparecem a cinzento.",
+  chEA: "Contrato Enterprise (EA)", chMCAE: "Contrato de Cliente Microsoft para empresas (MCA-E)", chDirect: "Compra direta online", chCSP: "Fornecedor de Soluções Cloud (CSP)",
+  period: "Data de compra", periodHint: "As alterações da Microsoft à compra de IA entram em vigor a 1 de janeiro de 2027.",
+  periodBefore: "Antes de 1 de janeiro de 2027", periodAfter: "A partir de 1 de janeiro de 2027",
+  eChannel: "Escolha o tipo de cliente para ver as opções que pode comprar.",
+  maccNA: "O MACC não se aplica a clientes {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "O preço é negociado com a Microsoft, pelo que não é calculado aqui.",
+  naP3: "A partir de 1 de janeiro de 2027, as novas compras P3 só estão disponíveis através de um EA.", naFlex: "Vendido apenas através de MCA-E.",
+  nTierList: "Escalão {t} (preço de tabela, sem desconto de escalão)", notAvail: "Não disponível",
+  sChannel: "{ch}, {period}.",
+  footer2027: "A partir de 1 de janeiro de 2027: os pacotes de capacidade passam a 250 US$ por mês, os descontos por escalão P3 terminam e as novas compras P3 só são possíveis através de EA.",
+  helpChannel: "<strong>Escolha o tipo de cliente e a data de compra.</strong> As opções que o cliente não pode comprar aparecem a cinzento e ficam fora da comparação. O AI Flex Plan aparece para clientes MCA-E, mas o preço é negociado, pelo que não é calculado."
+});
+
+Object.assign(I18N.pl, {
+  channel: "Typ klienta", channelHint: "Sposób, w jaki klient kupuje od Microsoft. Opcje niedostępne dla klienta są wyszarzone.",
+  chEA: "Umowa Enterprise (EA)", chMCAE: "Umowa klienta Microsoft dla przedsiębiorstw (MCA-E)", chDirect: "Zakup bezpośredni online", chCSP: "Dostawca rozwiązań w chmurze (CSP)",
+  period: "Data zakupu", periodHint: "Zmiany Microsoft w zakupach usług AI obowiązują od 1 stycznia 2027 r.",
+  periodBefore: "Przed 1 stycznia 2027 r.", periodAfter: "Od 1 stycznia 2027 r.",
+  eChannel: "Wybierz typ klienta, aby zobaczyć, które opcje może kupić.",
+  maccNA: "MACC nie dotyczy klientów {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "Cena jest negocjowana z Microsoft, więc nie jest tu obliczana.",
+  naP3: "Od 1 stycznia 2027 r. nowe zakupy P3 są dostępne tylko w ramach umowy EA.", naFlex: "Sprzedawany tylko w ramach MCA-E.",
+  nTierList: "Próg {t} (cena katalogowa, bez rabatu progowego)", notAvail: "Niedostępne",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Od 1 stycznia 2027 r.: pakiety pojemności kosztują 250 USD miesięcznie, rabaty progowe P3 znikają, a nowe zakupy P3 są możliwe tylko w ramach EA.",
+  helpChannel: "<strong>Wybierz typ klienta i datę zakupu.</strong> Opcje, których klient nie może kupić, są wyszarzone i pominięte w porównaniu. AI Flex Plan jest pokazany dla klientów MCA-E, ale jego cena jest negocjowana, więc nie jest obliczana."
+});
+
+Object.assign(I18N.sv, {
+  channel: "Kundtyp", channelHint: "Hur kunden köper från Microsoft. Alternativ som kunden inte kan köpa är nedtonade.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsofts kundavtal för företag (MCA-E)", chDirect: "Direkt online", chCSP: "Molnlösningsleverantör (CSP)",
+  period: "Köpdatum", periodHint: "Microsofts ändringar för köp av AI gäller från 1 januari 2027.",
+  periodBefore: "Före 1 januari 2027", periodAfter: "Från och med 1 januari 2027",
+  eChannel: "Välj kundtyp för att se vilka alternativ kunden kan köpa.",
+  maccNA: "MACC gäller inte för {ch}-kunder.",
+  optFlex: "AI Flex Plan", nFlex: "Priset förhandlas med Microsoft och beräknas därför inte här.",
+  naP3: "Från 1 januari 2027 kan nya P3-köp bara göras via ett EA.", naFlex: "Säljs bara via MCA-E.",
+  nTierList: "Nivå {t} (listpris, ingen nivårabatt)", notAvail: "Inte tillgängligt",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Från 1 januari 2027: kapacitetspaket kostar 250 USD per månad, P3-nivårabatterna försvinner och nya P3-köp kan bara göras via EA.",
+  helpChannel: "<strong>Välj kundtyp och köpdatum.</strong> Alternativ som kunden inte kan köpa är nedtonade och utesluts från jämförelsen. AI Flex Plan visas för MCA-E-kunder, men priset förhandlas och beräknas därför inte."
+});
+
+Object.assign(I18N.da, {
+  channel: "Kundetype", channelHint: "Hvordan kunden køber hos Microsoft. Muligheder, kunden ikke kan købe, er nedtonede.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsofts kundeaftale for virksomheder (MCA-E)", chDirect: "Direkte online", chCSP: "Cloud Solution Provider (CSP)",
+  period: "Købsdato", periodHint: "Microsofts ændringer for køb af AI træder i kraft 1. januar 2027.",
+  periodBefore: "Før 1. januar 2027", periodAfter: "Fra og med 1. januar 2027",
+  eChannel: "Vælg kundetype for at se, hvilke muligheder kunden kan købe.",
+  maccNA: "MACC gælder ikke for {ch}-kunder.",
+  optFlex: "AI Flex Plan", nFlex: "Prisen forhandles med Microsoft og beregnes derfor ikke her.",
+  naP3: "Fra 1. januar 2027 kan nye P3-køb kun foretages via en EA.", naFlex: "Sælges kun via MCA-E.",
+  nTierList: "Niveau {t} (listepris, ingen niveaurabat)", notAvail: "Ikke tilgængelig",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Fra 1. januar 2027: kapacitetspakker koster 250 USD pr. måned, P3-niveaurabatterne bortfalder, og nye P3-køb kan kun foretages via EA.",
+  helpChannel: "<strong>Vælg kundetype og købsdato.</strong> Muligheder, kunden ikke kan købe, er nedtonede og udeladt af sammenligningen. AI Flex Plan vises for MCA-E-kunder, men prisen forhandles og beregnes derfor ikke."
+});
+
+Object.assign(I18N.fi, {
+  channel: "Asiakastyyppi", channelHint: "Miten asiakas ostaa Microsoftilta. Vaihtoehdot, joita asiakas ei voi ostaa, näkyvät himmennettyinä.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoftin yritysasiakassopimus (MCA-E)", chDirect: "Suora verkko-osto", chCSP: "Pilviratkaisujen toimittaja (CSP)",
+  period: "Ostopäivä", periodHint: "Microsoftin tekoälyostojen muutokset tulevat voimaan 1.1.2027.",
+  periodBefore: "Ennen 1.1.2027", periodAfter: "1.1.2027 alkaen",
+  eChannel: "Valitse asiakastyyppi nähdäksesi, mitä vaihtoehtoja asiakas voi ostaa.",
+  maccNA: "MACC ei koske {ch}-asiakkaita.",
+  optFlex: "AI Flex Plan", nFlex: "Hinnasta neuvotellaan Microsoftin kanssa, joten sitä ei lasketa tässä.",
+  naP3: "1.1.2027 alkaen uusia P3-ostoja voi tehdä vain EA-sopimuksella.", naFlex: "Myydään vain MCA-E:n kautta.",
+  nTierList: "Taso {t} (listahinta, ei tasoalennusta)", notAvail: "Ei saatavilla",
+  sChannel: "{ch}, {period}.",
+  footer2027: "1.1.2027 alkaen: kapasiteettipaketit maksavat 250 USD kuukaudessa, P3-tasoalennukset poistuvat ja uusia P3-ostoja voi tehdä vain EA:n kautta.",
+  helpChannel: "<strong>Valitse asiakastyyppi ja ostopäivä.</strong> Vaihtoehdot, joita asiakas ei voi ostaa, näkyvät himmennettyinä eivätkä ole mukana vertailussa. AI Flex Plan näytetään MCA-E-asiakkaille, mutta sen hinnasta neuvotellaan, joten sitä ei lasketa."
+});
+
+Object.assign(I18N.et, {
+  channel: "Kliendi tüüp", channelHint: "Kuidas klient Microsoftilt ostab. Valikud, mida klient osta ei saa, on hallid.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsofti ettevõtte kliendileping (MCA-E)", chDirect: "Otse veebis", chCSP: "Pilvelahenduste pakkuja (CSP)",
+  period: "Ostu kuupäev", periodHint: "Microsofti tehisintellekti ostmise muudatused jõustuvad 1. jaanuaril 2027.",
+  periodBefore: "Enne 1. jaanuari 2027", periodAfter: "Alates 1. jaanuarist 2027",
+  eChannel: "Valige kliendi tüüp, et näha, milliseid valikuid klient osta saab.",
+  maccNA: "MACC ei kehti {ch}-klientidele.",
+  optFlex: "AI Flex Plan", nFlex: "Hinna üle peetakse läbirääkimisi Microsoftiga, seega seda siin ei arvutata.",
+  naP3: "Alates 1. jaanuarist 2027 saab uusi P3 oste teha ainult EA kaudu.", naFlex: "Müüakse ainult MCA-E kaudu.",
+  nTierList: "Tase {t} (hinnakirja hind, tasemeallahindluseta)", notAvail: "Pole saadaval",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Alates 1. jaanuarist 2027: mahupaketid maksavad 250 USD kuus, P3 tasemeallahindlused kaovad ja uusi P3 oste saab teha ainult EA kaudu.",
+  helpChannel: "<strong>Valige kliendi tüüp ja ostu kuupäev.</strong> Valikud, mida klient osta ei saa, on hallid ega ole võrdluses. AI Flex Plan on MCA-E klientidele loetletud, kuid selle hind on läbiräägitav, seega seda ei arvutata."
+});
+
+Object.assign(I18N.lv, {
+  channel: "Klienta veids", channelHint: "Kā klients iepērkas no Microsoft. Iespējas, ko klients nevar iegādāties, ir pelēkas.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoft klienta līgums uzņēmumiem (MCA-E)", chDirect: "Tieši tiešsaistē", chCSP: "Mākoņrisinājumu nodrošinātājs (CSP)",
+  period: "Pirkuma datums", periodHint: "Microsoft MI iegādes izmaiņas stājas spēkā 2027. gada 1. janvārī.",
+  periodBefore: "Pirms 2027. gada 1. janvāra", periodAfter: "No 2027. gada 1. janvāra",
+  eChannel: "Izvēlieties klienta veidu, lai redzētu, kuras iespējas klients var iegādāties.",
+  maccNA: "MACC neattiecas uz {ch} klientiem.",
+  optFlex: "AI Flex Plan", nFlex: "Cena tiek saskaņota ar Microsoft, tāpēc šeit tā netiek aprēķināta.",
+  naP3: "No 2027. gada 1. janvāra jaunus P3 pirkumus var veikt tikai ar EA.", naFlex: "Pieejams tikai ar MCA-E.",
+  nTierList: "{t}. līmenis (cenrāža cena, bez līmeņa atlaides)", notAvail: "Nav pieejams",
+  sChannel: "{ch}, {period}.",
+  footer2027: "No 2027. gada 1. janvāra: jaudas pakotnes maksā 250 USD mēnesī, P3 līmeņu atlaides tiek atceltas un jaunus P3 pirkumus var veikt tikai ar EA.",
+  helpChannel: "<strong>Izvēlieties klienta veidu un pirkuma datumu.</strong> Iespējas, ko klients nevar iegādāties, ir pelēkas un netiek iekļautas salīdzinājumā. AI Flex Plan ir norādīts MCA-E klientiem, taču tā cena tiek saskaņota, tāpēc tā netiek aprēķināta."
+});
+
+Object.assign(I18N.lt, {
+  channel: "Kliento tipas", channelHint: "Kaip klientas perka iš Microsoft. Parinktys, kurių klientas negali įsigyti, yra papilkintos.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoft kliento sutartis įmonėms (MCA-E)", chDirect: "Tiesiogiai internetu", chCSP: "Debesijos sprendimų teikėjas (CSP)",
+  period: "Pirkimo data", periodHint: "Microsoft DI pirkimo pakeitimai įsigalioja 2027 m. sausio 1 d.",
+  periodBefore: "Iki 2027 m. sausio 1 d.", periodAfter: "Nuo 2027 m. sausio 1 d.",
+  eChannel: "Pasirinkite kliento tipą, kad matytumėte, kokias parinktis jis gali įsigyti.",
+  maccNA: "MACC netaikomas {ch} klientams.",
+  optFlex: "AI Flex Plan", nFlex: "Kaina derinama su Microsoft, todėl čia ji neskaičiuojama.",
+  naP3: "Nuo 2027 m. sausio 1 d. naujus P3 pirkinius galima atlikti tik pagal EA.", naFlex: "Parduodama tik pagal MCA-E.",
+  nTierList: "{t} lygis (kainoraščio kaina, be lygio nuolaidos)", notAvail: "Neprieinama",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Nuo 2027 m. sausio 1 d.: pajėgumų paketai kainuoja 250 USD per mėnesį, P3 lygių nuolaidos panaikinamos, o naujus P3 pirkinius galima atlikti tik pagal EA.",
+  helpChannel: "<strong>Pasirinkite kliento tipą ir pirkimo datą.</strong> Parinktys, kurių klientas negali įsigyti, yra papilkintos ir neįtraukiamos į palyginimą. AI Flex Plan rodomas MCA-E klientams, tačiau jo kaina derinama, todėl ji neskaičiuojama."
+});
+
+Object.assign(I18N.cs, {
+  channel: "Typ zákazníka", channelHint: "Jak zákazník nakupuje od Microsoftu. Možnosti, které koupit nemůže, jsou zašedlé.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Zákaznická smlouva Microsoft pro podniky (MCA-E)", chDirect: "Přímo online", chCSP: "Poskytovatel cloudových řešení (CSP)",
+  period: "Datum nákupu", periodHint: "Změny Microsoftu v nákupu AI platí od 1. ledna 2027.",
+  periodBefore: "Před 1. lednem 2027", periodAfter: "Od 1. ledna 2027",
+  eChannel: "Vyberte typ zákazníka a uvidíte, které možnosti může koupit.",
+  maccNA: "MACC se na zákazníky {ch} nevztahuje.",
+  optFlex: "AI Flex Plan", nFlex: "Cena se vyjednává s Microsoftem, proto se zde nepočítá.",
+  naP3: "Od 1. ledna 2027 jsou nové nákupy P3 možné jen přes EA.", naFlex: "Prodává se jen přes MCA-E.",
+  nTierList: "Úroveň {t} (ceníková cena, bez slevy za úroveň)", notAvail: "Není k dispozici",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Od 1. ledna 2027: balíčky kapacity stojí 250 USD měsíčně, slevy za úrovně P3 končí a nové nákupy P3 jsou možné jen přes EA.",
+  helpChannel: "<strong>Vyberte typ zákazníka a datum nákupu.</strong> Možnosti, které zákazník koupit nemůže, jsou zašedlé a nejsou součástí porovnání. AI Flex Plan je uveden pro zákazníky MCA-E, ale jeho cena se vyjednává, proto se nepočítá."
+});
+
+Object.assign(I18N.sk, {
+  channel: "Typ zákazníka", channelHint: "Ako zákazník nakupuje od Microsoftu. Možnosti, ktoré kúpiť nemôže, sú sivé.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Zákaznícka zmluva Microsoft pre podniky (MCA-E)", chDirect: "Priamo online", chCSP: "Poskytovateľ cloudových riešení (CSP)",
+  period: "Dátum nákupu", periodHint: "Zmeny Microsoftu v nákupe AI platia od 1. januára 2027.",
+  periodBefore: "Pred 1. januárom 2027", periodAfter: "Od 1. januára 2027",
+  eChannel: "Vyberte typ zákazníka a uvidíte, ktoré možnosti môže kúpiť.",
+  maccNA: "MACC sa na zákazníkov {ch} nevzťahuje.",
+  optFlex: "AI Flex Plan", nFlex: "Cena sa vyjednáva s Microsoftom, preto sa tu nepočíta.",
+  naP3: "Od 1. januára 2027 sú nové nákupy P3 možné len cez EA.", naFlex: "Predáva sa len cez MCA-E.",
+  nTierList: "Úroveň {t} (cenníková cena, bez zľavy za úroveň)", notAvail: "Nie je k dispozícii",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Od 1. januára 2027: balíky kapacity stoja 250 USD mesačne, zľavy za úrovne P3 končia a nové nákupy P3 sú možné len cez EA.",
+  helpChannel: "<strong>Vyberte typ zákazníka a dátum nákupu.</strong> Možnosti, ktoré zákazník kúpiť nemôže, sú sivé a nie sú súčasťou porovnania. AI Flex Plan je uvedený pre zákazníkov MCA-E, ale jeho cena sa vyjednáva, preto sa nepočíta."
+});
+
+Object.assign(I18N.sl, {
+  channel: "Vrsta stranke", channelHint: "Kako stranka kupuje pri Microsoftu. Možnosti, ki jih stranka ne more kupiti, so zatemnjene.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoftova pogodba za podjetja (MCA-E)", chDirect: "Neposredno prek spleta", chCSP: "Ponudnik rešitev v oblaku (CSP)",
+  period: "Datum nakupa", periodHint: "Microsoftove spremembe pri nakupu umetne inteligence začnejo veljati 1. januarja 2027.",
+  periodBefore: "Pred 1. januarjem 2027", periodAfter: "Od 1. januarja 2027",
+  eChannel: "Izberite vrsto stranke, da vidite, katere možnosti lahko kupi.",
+  maccNA: "MACC ne velja za stranke {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "Cena se dogovori z Microsoftom, zato tukaj ni izračunana.",
+  naP3: "Od 1. januarja 2027 so novi nakupi P3 mogoči samo prek EA.", naFlex: "Na voljo samo prek MCA-E.",
+  nTierList: "Raven {t} (cenik, brez popusta za raven)", notAvail: "Ni na voljo",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Od 1. januarja 2027: paketi zmogljivosti stanejo 250 USD na mesec, popusti za ravni P3 se ukinejo, novi nakupi P3 pa so mogoči samo prek EA.",
+  helpChannel: "<strong>Izberite vrsto stranke in datum nakupa.</strong> Možnosti, ki jih stranka ne more kupiti, so zatemnjene in izključene iz primerjave. AI Flex Plan je naveden za stranke MCA-E, vendar se cena dogovori, zato ni izračunana."
+});
+
+Object.assign(I18N.hr, {
+  channel: "Vrsta klijenta", channelHint: "Kako klijent kupuje od Microsofta. Opcije koje klijent ne može kupiti zasivljene su.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoftov ugovor s klijentom za poduzeća (MCA-E)", chDirect: "Izravno na mreži", chCSP: "Pružatelj rješenja u oblaku (CSP)",
+  period: "Datum kupnje", periodHint: "Microsoftove promjene u kupnji umjetne inteligencije stupaju na snagu 1. siječnja 2027.",
+  periodBefore: "Prije 1. siječnja 2027.", periodAfter: "Od 1. siječnja 2027.",
+  eChannel: "Odaberite vrstu klijenta kako biste vidjeli koje opcije može kupiti.",
+  maccNA: "MACC se ne primjenjuje na klijente {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "Cijena se dogovara s Microsoftom pa se ovdje ne izračunava.",
+  naP3: "Od 1. siječnja 2027. nove P3 kupnje moguće su samo putem EA-a.", naFlex: "Prodaje se samo putem MCA-E-a.",
+  nTierList: "Razina {t} (cjenik, bez popusta za razinu)", notAvail: "Nije dostupno",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Od 1. siječnja 2027.: paketi kapaciteta stoje 250 USD mjesečno, P3 popusti po razinama ukidaju se, a nove P3 kupnje moguće su samo putem EA-a.",
+  helpChannel: "<strong>Odaberite vrstu klijenta i datum kupnje.</strong> Opcije koje klijent ne može kupiti zasivljene su i izostavljene iz usporedbe. AI Flex Plan naveden je za klijente MCA-E, ali cijena se dogovara pa se ne izračunava."
+});
+
+Object.assign(I18N.hu, {
+  channel: "Ügyféltípus", channelHint: "Hogyan vásárol az ügyfél a Microsofttól. Az általa nem megvásárolható lehetőségek szürkék.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Microsoft vállalati ügyfélszerződés (MCA-E)", chDirect: "Közvetlen online", chCSP: "Felhőalapú megoldásszolgáltató (CSP)",
+  period: "Vásárlás dátuma", periodHint: "A Microsoft MI-vásárlási változásai 2027. január 1-jén lépnek életbe.",
+  periodBefore: "2027. január 1. előtt", periodAfter: "2027. január 1-jétől",
+  eChannel: "Válassza ki az ügyféltípust, hogy lássa, mely lehetőségeket vásárolhatja meg.",
+  maccNA: "A MACC nem vonatkozik a(z) {ch} ügyfelekre.",
+  optFlex: "AI Flex Plan", nFlex: "Az árat a Microsofttal kell egyeztetni, ezért itt nem számoljuk.",
+  naP3: "2027. január 1-jétől új P3 csak EA-n keresztül vásárolható.", naFlex: "Csak MCA-E-n keresztül vásárolható.",
+  nTierList: "{t}. szint (listaár, szintkedvezmény nélkül)", notAvail: "Nem érhető el",
+  sChannel: "{ch}, {period}.",
+  footer2027: "2027. január 1-jétől: a kapacitáscsomagok havi 250 USD-be kerülnek, a P3-szintkedvezmények megszűnnek, és új P3 csak EA-n keresztül vásárolható.",
+  helpChannel: "<strong>Válassza ki az ügyféltípust és a vásárlás dátumát.</strong> Az ügyfél által nem megvásárolható lehetőségek szürkék, és kimaradnak az összehasonlításból. Az AI Flex Plan az MCA-E ügyfeleknél szerepel, de az árát egyeztetni kell, ezért nem számoljuk."
+});
+
+Object.assign(I18N.ro, {
+  channel: "Tipul clientului", channelHint: "Cum cumpără clientul de la Microsoft. Opțiunile pe care nu le poate cumpăra sunt estompate.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Contractul de client Microsoft pentru întreprinderi (MCA-E)", chDirect: "Direct online", chCSP: "Furnizor de soluții cloud (CSP)",
+  period: "Data achiziției", periodHint: "Modificările Microsoft privind achiziția de servicii AI intră în vigoare la 1 ianuarie 2027.",
+  periodBefore: "Înainte de 1 ianuarie 2027", periodAfter: "Începând cu 1 ianuarie 2027",
+  eChannel: "Alegeți tipul clientului pentru a vedea ce opțiuni poate cumpăra.",
+  maccNA: "MACC nu se aplică clienților {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "Prețul se negociază cu Microsoft, deci nu este calculat aici.",
+  naP3: "Începând cu 1 ianuarie 2027, achizițiile P3 noi sunt disponibile doar printr-un EA.", naFlex: "Se vinde doar prin MCA-E.",
+  nTierList: "Nivelul {t} (preț de listă, fără reducere de nivel)", notAvail: "Indisponibil",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Începând cu 1 ianuarie 2027: pachetele de capacitate costă 250 USD pe lună, reducerile pe niveluri P3 dispar, iar achizițiile P3 noi sunt posibile doar prin EA.",
+  helpChannel: "<strong>Alegeți tipul clientului și data achiziției.</strong> Opțiunile pe care clientul nu le poate cumpăra sunt estompate și excluse din comparație. AI Flex Plan apare pentru clienții MCA-E, dar prețul se negociază, deci nu este calculat."
+});
+
+Object.assign(I18N.bg, {
+  channel: "Вид клиент", channelHint: "Как клиентът купува от Microsoft. Вариантите, които не може да купи, са засивени.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Клиентско споразумение на Microsoft за предприятия (MCA-E)", chDirect: "Директно онлайн", chCSP: "Доставчик на облачни решения (CSP)",
+  period: "Дата на покупка", periodHint: "Промените на Microsoft в покупките на ИИ влизат в сила на 1 януари 2027 г.",
+  periodBefore: "Преди 1 януари 2027 г.", periodAfter: "От 1 януари 2027 г.",
+  eChannel: "Изберете вида клиент, за да видите кои варианти може да купи.",
+  maccNA: "MACC не се прилага за клиенти с {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "Цената се договаря с Microsoft, затова не се изчислява тук.",
+  naP3: "От 1 януари 2027 г. нови покупки на P3 са възможни само чрез EA.", naFlex: "Продава се само чрез MCA-E.",
+  nTierList: "Ниво {t} (цена по ценоразпис, без отстъпка за ниво)", notAvail: "Не е налично",
+  sChannel: "{ch}, {period}.",
+  footer2027: "От 1 януари 2027 г.: пакетите капацитет струват 250 USD на месец, отстъпките по нива за P3 отпадат, а нови покупки на P3 са възможни само чрез EA.",
+  helpChannel: "<strong>Изберете вида клиент и датата на покупка.</strong> Вариантите, които клиентът не може да купи, са засивени и не участват в сравнението. AI Flex Plan е посочен за клиенти с MCA-E, но цената му се договаря, затова не се изчислява."
+});
+
+Object.assign(I18N.el, {
+  channel: "Τύπος πελάτη", channelHint: "Πώς αγοράζει ο πελάτης από τη Microsoft. Οι επιλογές που δεν μπορεί να αγοράσει εμφανίζονται απενεργοποιημένες.",
+  chEA: "Enterprise Agreement (EA)", chMCAE: "Σύμβαση πελάτη Microsoft για επιχειρήσεις (MCA-E)", chDirect: "Απευθείας online", chCSP: "Πάροχος λύσεων cloud (CSP)",
+  period: "Ημερομηνία αγοράς", periodHint: "Οι αλλαγές της Microsoft στις αγορές ΤΝ ισχύουν από την 1η Ιανουαρίου 2027.",
+  periodBefore: "Πριν από την 1η Ιανουαρίου 2027", periodAfter: "Από την 1η Ιανουαρίου 2027",
+  eChannel: "Επιλέξτε τύπο πελάτη για να δείτε ποιες επιλογές μπορεί να αγοράσει.",
+  maccNA: "Το MACC δεν ισχύει για πελάτες {ch}.",
+  optFlex: "AI Flex Plan", nFlex: "Η τιμή συμφωνείται με τη Microsoft, γι' αυτό δεν υπολογίζεται εδώ.",
+  naP3: "Από την 1η Ιανουαρίου 2027, νέες αγορές P3 γίνονται μόνο μέσω EA.", naFlex: "Διατίθεται μόνο μέσω MCA-E.",
+  nTierList: "Βαθμίδα {t} (τιμή καταλόγου, χωρίς έκπτωση βαθμίδας)", notAvail: "Μη διαθέσιμο",
+  sChannel: "{ch}, {period}.",
+  footer2027: "Από την 1η Ιανουαρίου 2027: τα πακέτα χωρητικότητας κοστίζουν 250 USD τον μήνα, οι εκπτώσεις βαθμίδων P3 καταργούνται και νέες αγορές P3 γίνονται μόνο μέσω EA.",
+  helpChannel: "<strong>Επιλέξτε τύπο πελάτη και ημερομηνία αγοράς.</strong> Οι επιλογές που ο πελάτης δεν μπορεί να αγοράσει εμφανίζονται απενεργοποιημένες και εξαιρούνται από τη σύγκριση. Το AI Flex Plan εμφανίζεται για πελάτες MCA-E, αλλά η τιμή του συμφωνείται, γι' αυτό δεν υπολογίζεται."
+});
+
 </script>
 </head>
 <body>
@@ -1940,6 +2284,24 @@ I18N.el = {
 <main>
   <section class="card">
     <h2 data-i18n="inputs"></h2>
+    <fieldset class="seg">
+      <legend data-i18n="channel"></legend>
+      <div class="seg-btns" id="channelBtns">
+        <button type="button" class="seg" data-ch="EA" onclick="setChannel('EA')" data-i18n="chEA"></button>
+        <button type="button" class="seg" data-ch="MCAE" onclick="setChannel('MCAE')" data-i18n="chMCAE"></button>
+        <button type="button" class="seg" data-ch="Direct" onclick="setChannel('Direct')" data-i18n="chDirect"></button>
+        <button type="button" class="seg" data-ch="CSP" onclick="setChannel('CSP')" data-i18n="chCSP"></button>
+      </div>
+      <p class="hint" data-i18n="channelHint"></p>
+    </fieldset>
+    <fieldset class="seg">
+      <legend data-i18n="period"></legend>
+      <div class="seg-btns" id="periodBtns">
+        <button type="button" class="seg" data-period="before" onclick="setPeriod('before')" data-i18n="periodBefore"></button>
+        <button type="button" class="seg" data-period="after" onclick="setPeriod('after')" data-i18n="periodAfter"></button>
+      </div>
+      <p class="hint" data-i18n="periodHint"></p>
+    </fieldset>
     <label for="monthly" data-i18n="monthly"></label>
     <input type="number" id="monthly" value="100000" min="1" step="1" />
     <label for="months" data-i18n="months"></label>
@@ -1947,7 +2309,7 @@ I18N.el = {
     <p class="hint" data-i18n="monthsHint"></p>
     <label for="macc" id="maccLabel"></label>
     <input type="number" id="macc" value="" min="0" step="any" />
-    <p class="hint" data-i18n="maccHint"></p>
+    <p class="hint" id="maccHint" data-i18n="maccHint"></p>
     <button type="button" class="secondary" id="promoToggle" onclick="togglePromo()"></button>
     <div id="promoBox" class="promo" hidden>
       <label for="promoType" data-i18n="promoType"></label>
@@ -1979,14 +2341,16 @@ I18N.el = {
 </main>
 <footer>
   <p class="note" data-i18n="note"></p>
-  <span data-i18n="footerPrices"></span> <span class="warn" data-i18n="verify"></span>
+  <span data-i18n="footerPrices"></span> <span data-i18n="footer2027"></span> <span class="warn" data-i18n="verify"></span>
   <p class="build"><span data-i18n="lastCompiled">Last compiled:</span> <span id="build-date" data-date="2026-12-14">December 14, 2026</span></p>
 </footer>
 
 <script id="pricing">
 // ---------- Pricing (all math in USD) ----------
 const PAYG_PRICE = 0.01;          // $ per credit
-const PACK_PRICE = 200;           // $ per pack per month
+// Capacity pack list price per month: $200 before January 1, 2027, $250 from then (Partner Center blog, Dec 4, 2026)
+const PACK_PRICES = { before: 200, after: 250 };
+let PACK_PRICE = PACK_PRICES.before;     // set by computeAll for the chosen purchase date
 const PACK_SIZE  = 25000;         // credits per pack
 
 // P3 tiers: annual credits and discount vs PAYG (Microsoft Copilot Credits guide)
@@ -2001,6 +2365,23 @@ const tiers = [
   { tier:8, credits:225000000, discount:0.17 },
   { tier:9, credits:300000000, discount:0.20 }
 ].map(t => ({ ...t, cost: Math.round(t.credits * PAYG_PRICE * (1 - t.discount) * 100) / 100 }));
+
+// From January 1, 2027 the built-in tier discounts end: same tier sizes, list price ($0.01/credit).
+function tiersFor(period) {
+  return period === "after" ? tiers.map(t => ({ ...t, discount: 0, cost: t.credits * PAYG_PRICE })) : tiers;
+}
+
+// What each customer type can buy (Microsoft Learn P3 notice, Dec 2026; Partner Center blog, Dec 4, 2026).
+//   channel: "EA" | "MCAE" | "Direct" | "CSP";  period: "before" | "after" January 1, 2027
+function availability(channel, period) {
+  return {
+    payg: true,
+    packs: true,
+    p3: period === "before" || channel === "EA",   // from 2027 new P3 purchases are EA only
+    flex: channel === "MCAE",                      // AI Flex Plan is sold through MCA-E only
+    macc: channel === "EA" || channel === "MCAE"   // assumption: MACC applies to EA and MCA-E customers
+  };
+}
 
 // Notes are structured ({key, ...values}) so they can be translated at render time.
 function paygCost(monthly, months) {
@@ -2046,13 +2427,15 @@ function applyPromo(baseTiers, promo) {
   });
 }
 
+const tierNote = tier => tier.discount > 0 ? { k: "nTier", t: tier.tier, d: Math.round(tier.discount * 100) } : { k: "nTierList", t: tier.tier };
+
 function commitOnlyCost(termUsage, p3) {
   const tier = p3.find(t => t.credits >= termUsage) || p3[p3.length - 1];
   const overage = Math.max(0, termUsage - tier.credits);
   const cost = tier.cost + overage * PAYG_PRICE;
   return {
     used: termUsage, bought: tier.credits + overage, cost, azure: cost,
-    notes: [{ k: "nTier", t: tier.tier, d: Math.round(tier.discount * 100) }, overage > 0 ? { k: "nOverTier9", n: overage } : { k: "nExpireTerm" }]
+    notes: [tierNote(tier), overage > 0 ? { k: "nOverTier9", n: overage } : { k: "nExpireTerm" }]
   };
 }
 
@@ -2066,23 +2449,30 @@ function commitHybridCost(termUsage, p3) {
   const { tier, overflow, cost } = best;
   return {
     used: termUsage, bought: tier.credits + overflow, cost, azure: cost,
-    notes: [{ k: "nTier", t: tier.tier, d: Math.round(tier.discount * 100) }, overflow > 0 ? { k: "nPaygExtra", n: overflow } : { k: "nNoPayg" }]
+    notes: [tierNote(tier), overflow > 0 ? { k: "nPaygExtra", n: overflow } : { k: "nNoPayg" }]
   };
 }
 
-function computeAll(monthly, months, promo = null, shortfall = 0) {
+function computeAll(monthly, months, promo = null, shortfall = 0, ctx = { channel: "EA", period: "before" }) {
+  const av = availability(ctx.channel, ctx.period);
+  PACK_PRICE = PACK_PRICES[ctx.period] || PACK_PRICES.before;
+  if (!av.macc) shortfall = 0;
   const termUsage = monthly * months;
-  const p3 = applyPromo(tiers, promo);
-  return [
-    { label: "optPayg",       ...paygCost(monthly, months) },
-    { label: "optPacks",      ...packOnlyCost(monthly, months) },
-    { label: "optPackHybrid", ...packHybridCost(monthly, months, shortfall) },
-    { label: "optP3",       promo: !!promo, ...commitOnlyCost(termUsage, p3) },
-    { label: "optP3Hybrid", promo: !!promo, ...commitHybridCost(termUsage, p3) }
+  const p3 = applyPromo(tiersFor(ctx.period), av.p3 ? promo : null);
+  const p3Promo = !!promo && av.p3;
+  const rows = [
+    { label: "optPayg",       available: av.payg,  ...paygCost(monthly, months) },
+    { label: "optPacks",      available: av.packs, ...packOnlyCost(monthly, months) },
+    { label: "optPackHybrid", available: av.packs, ...packHybridCost(monthly, months, shortfall) },
+    { label: "optP3",       available: av.p3, reason: av.p3 ? null : "naP3", promo: p3Promo, ...commitOnlyCost(termUsage, p3) },
+    { label: "optP3Hybrid", available: av.p3, reason: av.p3 ? null : "naP3", promo: p3Promo, ...commitHybridCost(termUsage, p3) }
   ].map(r => ({ ...r, net: r.cost - Math.min(r.azure, shortfall) }));
+  // AI Flex Plan: pricing is negotiated with Microsoft, so it's listed but never priced or ranked.
+  rows.push({ label: "optFlex", info: true, available: av.flex, reason: av.flex ? null : "naFlex", notes: [{ k: "nFlex" }] });
+  return rows;
 }
 
-if (typeof module !== "undefined") module.exports = { tiers, computeAll };
+if (typeof module !== "undefined") module.exports = { tiers, computeAll, availability };
 </script>
 
 <script>
@@ -2098,7 +2488,10 @@ const COUNTRIES = {
   SI:{langs:["sl"],cur:"EUR"}, ES:{langs:["es"],cur:"EUR"}, SE:{langs:["sv"],cur:"SEK"}
 };
 
-const state = { country: "US", lang: "en", rates: null, rateDate: null, rateSource: null, rateStatus: "idle" };
+const state = { country: "US", lang: "en", rates: null, rateDate: null, rateSource: null, rateStatus: "idle",
+  channel: null,   // "EA" | "MCAE" | "Direct" | "CSP" — chosen by the user, required before results show
+  period: Date.now() < Date.UTC(2027, 0, 1) ? "before" : "after" };
+const CHANNEL_KEYS = { EA: "chEA", MCAE: "chMCAE", Direct: "chDirect", CSP: "chCSP" };
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -2175,6 +2568,8 @@ function applyTranslations() {
   document.title = t("title");
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  const helpList = document.querySelector("#helpBox ol");
+  if (helpList) helpList.insertAdjacentHTML("afterbegin", `<li>${t("helpChannel")}</li>`);
   document.getElementById("helpToggle").textContent = t(document.getElementById("helpBox").hidden ? "helpShow" : "helpHide");
   document.getElementById("promoToggle").textContent = t(document.getElementById("promoBox").hidden ? "promoAdd" : "promoRemove");
   document.getElementById("maccLabel").textContent = t("macc", { cur: showCur() });
@@ -2206,10 +2601,38 @@ function setLocale(country, lang) {
   store.set("cco.country", state.country); store.set("cco.lang", state.lang);
   const url = new URL(location.href);
   url.searchParams.set("country", state.country); url.searchParams.set("lang", state.lang);
+  if (state.channel) url.searchParams.set("customer", state.channel); else url.searchParams.delete("customer");
+  url.searchParams.set("purchase", state.period);
   try { history.replaceState(null, "", url); } catch (e) {}
   buildCountryList(); buildLangList(); applyTranslations();
   if (cur() !== "USD") loadRates();
   computeAndRender();
+}
+
+function syncUrl() {
+  store.set("cco.customer", state.channel || ""); store.set("cco.purchase", state.period);
+  const url = new URL(location.href);
+  if (state.channel) url.searchParams.set("customer", state.channel);
+  url.searchParams.set("purchase", state.period);
+  try { history.replaceState(null, "", url); } catch (e) {}
+}
+function setChannel(ch) { state.channel = CHANNEL_KEYS[ch] ? ch : null; syncUrl(); computeAndRender(); }
+function setPeriod(p) { state.period = p === "after" ? "after" : "before"; syncUrl(); computeAndRender(); }
+
+// Show the current choices, and switch off inputs that don't apply to this customer type.
+function renderChoices(av) {
+  document.querySelectorAll("#channelBtns button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ch === state.channel)));
+  document.getElementById("channelBtns").classList.toggle("chosen", !!state.channel);
+  document.getElementById("channelBtns").parentElement.classList.toggle("needs-choice", !state.channel);
+  document.querySelectorAll("#periodBtns button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.period === state.period)));
+  document.getElementById("periodBtns").classList.add("chosen");
+  const macc = document.getElementById("macc"), maccHint = document.getElementById("maccHint");
+  const maccOk = !av || av.macc;
+  macc.disabled = !maccOk;
+  maccHint.textContent = maccOk ? t("maccHint") : t("maccNA", { ch: t(CHANNEL_KEYS[state.channel]) });
+  const promoBtn = document.getElementById("promoToggle"), promoBox = document.getElementById("promoBox");
+  promoBtn.disabled = !!av && !av.p3;
+  if (promoBtn.disabled && !promoBox.hidden) { promoBox.hidden = true; promoBtn.textContent = t("promoAdd"); }
 }
 
 function onCountryChange() { setLocale(document.getElementById("country").value, null); }
@@ -2275,39 +2698,54 @@ function computeAndRender() {
   document.getElementById("maccLabel").textContent = t("macc", { cur: showCur() });
   updatePromoHint();
   renderRateLine();
-  const input = readInputs();
+  const av = state.channel ? availability(state.channel, state.period) : null;
+  renderChoices(av);
   tbody.innerHTML = "";
+  if (!state.channel) { errEl.textContent = ""; sumEl.textContent = t("eChannel"); document.querySelectorAll(".macc-col").forEach(el => el.hidden = true); return; }
+  const input = readInputs();
   if (input.error) { errEl.textContent = input.error; sumEl.textContent = ""; return; }
   errEl.textContent = "";
 
-  const useMacc = input.shortfall > 0;
+  const useMacc = av.macc && input.shortfall > 0;
   document.querySelectorAll(".macc-col").forEach(el => el.hidden = !useMacc);
-  const rows = computeAll(input.monthly, input.months, input.promo, input.shortfall);
+  const rows = computeAll(input.monthly, input.months, input.promo, useMacc ? input.shortfall : 0, { channel: state.channel, period: state.period });
   const score = r => useMacc ? r.net : r.cost;
-  const bestCost = Math.min(...rows.map(score));
-  const bestGross = Math.min(...rows.filter(r => Math.abs(score(r) - bestCost) < 0.005).map(r => r.cost));
+  const ranked = rows.filter(r => r.available && !r.info);
+  const bestCost = Math.min(...ranked.map(score));
+  const bestGross = Math.min(...ranked.filter(r => Math.abs(score(r) - bestCost) < 0.005).map(r => r.cost));
+  // One Best: lowest net, then lowest gross, then the earliest row (pay-as-you-go first, as it has no commitment)
+  const best = ranked.find(r => Math.abs(score(r) - bestCost) < 0.005 && Math.abs(r.cost - bestGross) < 0.005);
   const payg = score(rows[0]);
   const tag = input.promo ? ` <span class='promo-tag'>${promoLabel(input.promo, input.promoLocal)}</span>` : "";
+  const dash = "—";
 
   rows.forEach(r => {
     const tr = document.createElement("tr");
-    const isBest = Math.abs(score(r) - bestCost) < 0.005 && Math.abs(r.cost - bestGross) < 0.005;
-    tr.innerHTML = `<td>${t(r.label)}${r.promo ? tag : ""}${isBest ? ` <span class='best'>${t("best")}</span>` : ""}</td>
-      <td>${fmtInt(r.used)}</td>
-      <td>${fmtInt(r.bought)}</td>
-      <td class="money">${moneyCell(r.cost)}</td>
-      ${useMacc ? `<td class="money">${moneyCell(r.net)}</td>` : ""}
-      <td class="money">${moneyCell(score(r) / r.used, 4)}</td>
-      <td>${noteText(r.notes)}</td>`;
+    if (!r.available) tr.className = "na"; else if (r.info) tr.className = "info";
+    const label = `${t(r.label)}${r.available && r.promo ? tag : ""}${r === best ? ` <span class='best'>${t("best")}</span>` : ""}` +
+      `${!r.available ? ` <span class='na-tag'>${t("notAvail")}</span>` : ""}`;
+    if (!r.available || r.info) {
+      tr.innerHTML = `<td>${label}</td><td>${dash}</td><td>${dash}</td><td>${dash}</td>${useMacc ? `<td>${dash}</td>` : ""}<td>${dash}</td>
+        <td>${r.available ? noteText(r.notes) : t(r.reason)}</td>`;
+    } else {
+      tr.innerHTML = `<td>${label}</td>
+        <td>${fmtInt(r.used)}</td>
+        <td>${fmtInt(r.bought)}</td>
+        <td class="money">${moneyCell(r.cost)}</td>
+        ${useMacc ? `<td class="money">${moneyCell(r.net)}</td>` : ""}
+        <td class="money">${moneyCell(score(r) / r.used, 4)}</td>
+        <td>${noteText(r.notes)}</td>`;
+    }
     tbody.appendChild(tr);
   });
 
   const saving = payg - bestCost;
   sumEl.textContent = [
+    t("sChannel", { ch: t(CHANNEL_KEYS[state.channel]), period: t(state.period === "after" ? "periodAfter" : "periodBefore") }),
     t("sUsage", { n: fmtInt(input.monthly * input.months), m: input.months }),
     useMacc ? t("sMacc", { v: fmtMoney(input.shortfall) }) : "",
     saving > 0.005 ? t("sSaves", { v: fmtMoney(saving), p: fmtNum(payg > 0 ? saving / payg * 100 : 0, 1) }) : t("sPaygBest"),
-    input.promo ? t("sPromo", { p: promoLabel(input.promo, input.promoLocal) }) : ""
+    input.promo && av.p3 ? t("sPromo", { p: promoLabel(input.promo, input.promoLocal) }) : ""
   ].filter(Boolean).join(" ");
 }
 
@@ -2321,6 +2759,10 @@ function computeAndRender() {
     country = COUNTRIES[(nav[1] || "").toUpperCase()] ? nav[1].toUpperCase() : "US";
     lang = nav[0].toLowerCase();
   }
+  const ch = q.get("customer") || store.get("cco.customer");
+  if (CHANNEL_KEYS[ch]) state.channel = ch;
+  const pr = q.get("purchase") || store.get("cco.purchase");
+  if (pr === "before" || pr === "after") state.period = pr;
   setLocale(country, lang);
 })();
 </script>

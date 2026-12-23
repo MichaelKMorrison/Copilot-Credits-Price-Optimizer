@@ -5,7 +5,24 @@ A single-page calculator that compares the ways to buy Microsoft Copilot Credits
 Open `index.html` in a browser. There's nothing to install or build. Click **? How to use this tool** at the top of the page for the same instructions in the app.
 
 > [!WARNING]
-> **P3 changes on January 1, 2027.** The P3 rows in this calculator use the tiered discounts, which only apply to plans bought before that date. See [Licensing changes from January 1, 2027](#licensing-changes-from-january-1-2027).
+> **Microsoft's AI purchasing changes take effect on January 1, 2027.** Choose the customer type and purchase date in the app; see [Customer type and purchase date](#customer-type-and-purchase-date).
+
+## Customer type and purchase date
+
+Pick how the customer buys from Microsoft (**EA**, **MCA-E**, **Direct online** or **CSP**) and whether they buy **before** or **on or after January 1, 2027**. Options they can't buy are greyed out, labeled "Not available" with the reason, and left out of the comparison.
+
+| Option | Before January 1, 2027 | On or after January 1, 2027 |
+|---|---|---|
+| Pay-as-you-go ($0.01 per credit) | All customer types | All customer types |
+| Capacity packs (25,000 credits) | All, $200 per month | All, **$250 per month** |
+| P3 pre-purchase plan | All, with 5–20% tier discounts | **EA only**, list price (no tier discounts) |
+| AI Flex Plan | MCA-E only | MCA-E only |
+
+- **AI Flex Plan** is listed for MCA-E customers but not priced, because its price is negotiated with Microsoft.
+- **MACC shortfall** only applies to EA and MCA-E customers (an assumption: MACC is an Azure commitment those agreements carry). The field is switched off for Direct and CSP.
+- **P3 special pricing** is switched off when P3 isn't available.
+- The purchase date starts on whichever side of January 1, 2027 today falls. Both choices are saved in the browser and the link, for example `?customer=CSP&purchase=after`.
+- From January 1, 2027, every option costs $0.01 per credit, so they tie on price. Pay-as-you-go is tagged Best in a tie, because it has no commitment; for EA and MCA-E customers, MACC drawdown can still separate them.
 
 ## Countries, languages and currencies
 
@@ -28,6 +45,7 @@ Translations live in `index.html`, in the `<script id="i18n">` block: one `I18N.
 ## How to use it
 
 1. **Pick a country** (and language, if the country has more than one).
+1. **Choose the customer type and purchase date.**
 1. **Enter average monthly usage.** The Copilot Credits the customer uses in a typical month. Find it in the Power Platform admin center (Licensing → Copilot Studio) or the Azure cost report for the Copilot Studio meter.
 1. **Set the months.** 12 for a full year, or fewer for part of the term (a 6-month pilot, say).
 1. **Add P3 special pricing (optional).** Click **+ Add P3 special pricing**, pick the type and enter the value. See [P3 special pricing](#p3-special-pricing).
@@ -95,16 +113,19 @@ Microsoft announced these P3 changes in December 2026:
 
 **Flex Plans in CSP (not yet confirmed for Copilot Credits).** Partner Center documents Flex Plans for CSP partners: a 1- or 3-year spending commitment billed monthly, with optional promotional discounts. As of November 25, 2026, they're in the Partner Center sandbox (from September 1, 2026). In production, the only Flex Plan offer is free Copilot Credit usage for up to six months, with a qualifying purchase of 300 or more ME7 seats on or after November 17, 2026. Microsoft hasn't said whether a paid AI Flex Plan for Copilot Credits will be sold through CSP. Tracked in [issue #1](https://github.com/MichaelKMorrison/Copilot-Credits-Price-Optimizer/issues/1).
 
-**What this means for the calculator:** the P3 rows are accurate only for plans bought before January 1, 2027. For a purchase after that date, P3 costs list price (the same as PAYG), so it no longer wins on price. Only the MACC drawdown benefit remains, and only for EA customers. The calculator doesn't model AI Flex Plan yet.
+**Capacity packs (Partner Center, December 4, 2026).** From January 1, 2027, capacity packs rise from $200 to $250 per month for 25,000 credits, the same per-credit price as pay-as-you-go. Education and nonprofit capacity pack discounts end for new purchases and renewals, and the CSP partner margin on capacity packs is removed. Microsoft recommends CSP partners lead with pay-as-you-go. Capacity pack pricing protected by an existing EA stays until that EA renews.
+
+**What this means for the calculator:** the [customer type and purchase date](#customer-type-and-purchase-date) choices apply these rules. Not modeled: AI Flex Plan pricing, education and nonprofit discounts, EA-protected capacity pack pricing, and CSP partner margin.
 
 Earlier versions of Microsoft's documents (the November 2026 v4 guide, and Microsoft Learn as quoted by LicenseQ on November 24, 2026) still describe P3 as available through EA or CSP, with tiered discounts. The v5 guide and the Learn page updated December 2, 2026 carry the change.
 
 ## Sources
 
-Checked December 14, 2026. Pricing and licensing terms change; verify before quoting a customer.
+Checked December 23, 2026. Pricing and licensing terms change; verify before quoting a customer.
 
 ### Microsoft
 
+- [Upcoming changes to Microsoft AI purchasing options (Microsoft Partner blog)](https://microsoftpartners.microsoft.com/abs/Blog/?title=Upcoming+changes+to+Microsoft+AI+purchasing+options). December 4, 2026: P3 channel changes, the $250 capacity pack price, and the end of education, nonprofit and CSP partner margin discounts on capacity packs.
 - [Copilot Credit pre-purchase plan (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/copilot-credit-p3). The "Important" notice on the January 1, 2027 changes. Last updated December 2, 2026.
 - [Copilot Credits Guide (Microsoft Licensing)](https://www.microsoft.com/licensing/guidance/CopilotCreditsGuide). P3 tier table and AI Flex Plan details.
 - [Copilot Credits (Microsoft Licensing)](https://www.microsoft.com/licensing/guidance/Copilot-Credits)
@@ -131,7 +152,8 @@ Checked December 14, 2026. Pricing and licensing terms change; verify before quo
 - Uses one average monthly figure; it doesn't model seasonal usage.
 - Doesn't model stacking multiple P3 plans, or combining P3 with capacity packs.
 - Treats the MACC shortfall as one figure for the term; it doesn't model other Azure spend changing during the year.
-- Uses pre-2027 P3 tiered discounts and doesn't model AI Flex Plan. See [Licensing changes from January 1, 2027](#licensing-changes-from-january-1-2027).
+- Lists AI Flex Plan but doesn't price it, and doesn't model education or nonprofit discounts, EA-protected pricing or CSP partner margin.
+- Assumes MACC applies only to EA and MCA-E customers.
 
 ## Last compiled date
 
