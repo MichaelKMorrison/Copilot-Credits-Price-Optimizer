@@ -5,9 +5,11 @@
   <title>Copilot Credits Price Optimizer</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
+    [hidden] { display:none !important; }
     body { font-family: Arial, sans-serif; background:#0f172a; color:#e5e7eb; margin:0; }
     header { text-align:center; padding:20px 20px 8px; }
     header p { color:#9ca3af; margin:4px 0; }
+    header p.disclaimer { display:inline-block; max-width:760px; margin:0 0 8px; padding:4px 10px; font-size:12px; color:#fcd34d; border:1px solid #78350f; background:rgba(120,53,15,.25); border-radius:6px; }
     .locale-bar { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:flex-end; margin-top:10px; }
     .locale-bar label { margin:0; font-size:12px; color:#9ca3af; text-align:left; }
     .locale-bar select { width:auto; min-width:180px; display:block; }
@@ -2264,11 +2266,40 @@ Object.assign(I18N.el, {
   helpChannel: "<strong>Επιλέξτε τύπο πελάτη και ημερομηνία αγοράς.</strong> Οι επιλογές που ο πελάτης δεν μπορεί να αγοράσει εμφανίζονται απενεργοποιημένες και εξαιρούνται από τη σύγκριση. Το AI Flex Plan εμφανίζεται για πελάτες MCA-E, αλλά η τιμή του συμφωνείται, γι' αυτό δεν υπολογίζεται."
 });
 
+
+// Disclaimer under the title (December 2026).
+const DISCLAIMERS = {
+  en: "This tool helps estimate costs. It isn't an official Microsoft pricing source; confirm prices with Microsoft or your partner before quoting.",
+  fr: "Cet outil aide à estimer les coûts. Ce n'est pas une source officielle de prix Microsoft : confirmez les prix auprès de Microsoft ou de votre partenaire avant toute offre.",
+  de: "Dieses Tool hilft bei der Kostenschätzung. Es ist keine offizielle Preisquelle von Microsoft; bestätigen Sie die Preise vor einem Angebot bei Microsoft oder Ihrem Partner.",
+  es: "Esta herramienta ayuda a estimar costos. No es una fuente oficial de precios de Microsoft; confirme los precios con Microsoft o su socio antes de cotizar.",
+  nl: "Deze tool helpt bij het schatten van kosten. Het is geen officiële prijsbron van Microsoft; bevestig de prijzen bij Microsoft of uw partner voordat u een offerte maakt.",
+  it: "Questo strumento aiuta a stimare i costi. Non è una fonte ufficiale dei prezzi Microsoft; conferma i prezzi con Microsoft o il tuo partner prima di fare un'offerta.",
+  pt: "Esta ferramenta ajuda a estimar custos. Não é uma fonte oficial de preços da Microsoft; confirme os preços com a Microsoft ou o seu parceiro antes de apresentar uma proposta.",
+  pl: "To narzędzie pomaga oszacować koszty. Nie jest oficjalnym źródłem cen Microsoft; przed złożeniem oferty potwierdź ceny u Microsoft lub swojego partnera.",
+  sv: "Verktyget hjälper till att uppskatta kostnader. Det är ingen officiell priskälla från Microsoft; bekräfta priserna med Microsoft eller din partner innan du lämnar offert.",
+  da: "Værktøjet hjælper med at anslå omkostninger. Det er ikke en officiel priskilde fra Microsoft; bekræft priserne hos Microsoft eller din partner, før du giver et tilbud.",
+  fi: "Työkalu auttaa arvioimaan kustannuksia. Se ei ole Microsoftin virallinen hintalähde; vahvista hinnat Microsoftilta tai kumppaniltasi ennen tarjousta.",
+  et: "See tööriist aitab kulusid hinnata. See ei ole Microsofti ametlik hinnaallikas; kinnitage hinnad enne pakkumist Microsofti või oma partneriga.",
+  lv: "Šis rīks palīdz aplēst izmaksas. Tas nav oficiāls Microsoft cenu avots; pirms piedāvājuma apstipriniet cenas pie Microsoft vai sava partnera.",
+  lt: "Šis įrankis padeda įvertinti išlaidas. Tai nėra oficialus Microsoft kainų šaltinis; prieš teikdami pasiūlymą patvirtinkite kainas su Microsoft arba savo partneriu.",
+  cs: "Tento nástroj pomáhá odhadnout náklady. Nejde o oficiální cenový zdroj Microsoftu; před nabídkou ověřte ceny u Microsoftu nebo svého partnera.",
+  sk: "Tento nástroj pomáha odhadnúť náklady. Nejde o oficiálny cenový zdroj Microsoftu; pred ponukou si overte ceny u Microsoftu alebo svojho partnera.",
+  sl: "To orodje pomaga oceniti stroške. Ni uradni vir Microsoftovih cen; pred ponudbo cene potrdite pri Microsoftu ali svojem partnerju.",
+  hr: "Ovaj alat pomaže procijeniti troškove. Nije službeni izvor Microsoftovih cijena; prije ponude potvrdite cijene s Microsoftom ili svojim partnerom.",
+  hu: "Ez az eszköz a költségek becslését segíti. Nem hivatalos Microsoft-árforrás; ajánlattétel előtt erősítse meg az árakat a Microsoftnál vagy a partnerénél.",
+  ro: "Acest instrument ajută la estimarea costurilor. Nu este o sursă oficială de prețuri Microsoft; confirmați prețurile cu Microsoft sau cu partenerul dvs. înainte de a face o ofertă.",
+  bg: "Този инструмент помага за оценка на разходите. Той не е официален източник на цени на Microsoft; потвърдете цените с Microsoft или с вашия партньор, преди да дадете оферта.",
+  el: "Το εργαλείο βοηθά στην εκτίμηση του κόστους. Δεν αποτελεί επίσημη πηγή τιμών της Microsoft· επιβεβαιώστε τις τιμές με τη Microsoft ή τον συνεργάτη σας πριν από κάθε προσφορά."
+};
+for (const [lang, text] of Object.entries(DISCLAIMERS)) I18N[lang].disclaimer = text;
+
 </script>
 </head>
 <body>
 <header>
   <h1 data-i18n="title">Copilot Credits Price Optimizer</h1>
+  <p class="disclaimer" data-i18n="disclaimer">This tool helps estimate costs. It isn't an official Microsoft pricing source; confirm prices with Microsoft or your partner before quoting.</p>
   <p data-i18n="subtitle"></p>
   <div class="locale-bar">
     <label><span data-i18n="country">Country</span>
