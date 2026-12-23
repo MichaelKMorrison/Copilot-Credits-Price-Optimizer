@@ -52,6 +52,7 @@
     .help { max-width:1160px; margin:0 auto 4px; line-height:1.5; font-size:14px; }
     .help h3 { margin:14px 0 4px; font-size:15px; }
     .help li { margin:3px 0; }
+    .help img.help-table { display:block; width:100%; max-width:1100px; height:auto; margin:6px 0 4px; border-radius:8px; border:1px solid #374151; background:#fff; }
     .warn { color:#f87171; font-weight:bold; }
     .build { margin:8px 0 0; }
     footer { max-width:1200px; margin:auto; padding:0 20px 20px; color:#9ca3af; font-size:12px; }
@@ -2295,6 +2296,34 @@ const DISCLAIMERS = {
 };
 for (const [lang, text] of Object.entries(DISCLAIMERS)) I18N[lang].disclaimer = text;
 
+
+// Table image in the help panel (December 2026). The image itself is in English.
+const HELP_TABLE = {
+  en: ["What each customer type can buy", "Table of Copilot Credit options (pay-as-you-go, capacity packs, P3, AI Flex Plan) for EA, MCA-E, Direct online and CSP customers, before and after January 1, 2027."],
+  fr: ["Ce que chaque type de client peut acheter (tableau en anglais)", "Tableau des options de crédits Copilot (paiement à l'utilisation, packs de capacité, P3, AI Flex Plan) pour les clients EA, MCA-E, achat direct en ligne et CSP, avant et après le 1er janvier 2027."],
+  de: ["Was jeder Kundentyp kaufen kann (Tabelle auf Englisch)", "Tabelle der Copilot-Credit-Optionen (PAYG, Kapazitätspakete, P3, AI Flex Plan) für EA-, MCA-E-, Direkt-online- und CSP-Kunden, vor und ab dem 1. Januar 2027."],
+  es: ["Qué puede comprar cada tipo de cliente (tabla en inglés)", "Tabla de opciones de créditos de Copilot (pago por uso, paquetes de capacidad, P3, AI Flex Plan) para clientes EA, MCA-E, directos en línea y CSP, antes y después del 1 de enero de 2027."],
+  nl: ["Wat elk type klant kan kopen (tabel in het Engels)", "Tabel met opties voor Copilot Credits (betalen naar gebruik, capaciteitspakketten, P3, AI Flex Plan) voor EA-, MCA-E-, rechtstreeks online- en CSP-klanten, vóór en na 1 januari 2027."],
+  it: ["Cosa può acquistare ogni tipo di cliente (tabella in inglese)", "Tabella delle opzioni dei crediti Copilot (consumo, pacchetti di capacità, P3, AI Flex Plan) per clienti EA, MCA-E, acquisto diretto online e CSP, prima e dopo il 1° gennaio 2027."],
+  pt: ["O que cada tipo de cliente pode comprar (tabela em inglês)", "Tabela das opções de créditos Copilot (pagamento conforme o uso, pacotes de capacidade, P3, AI Flex Plan) para clientes EA, MCA-E, compra direta online e CSP, antes e depois de 1 de janeiro de 2027."],
+  pl: ["Co może kupić każdy typ klienta (tabela po angielsku)", "Tabela opcji kredytów Copilot (płatność za użycie, pakiety pojemności, P3, AI Flex Plan) dla klientów EA, MCA-E, zakupu bezpośredniego online i CSP, przed 1 stycznia 2027 r. i po tej dacie."],
+  sv: ["Vad varje kundtyp kan köpa (tabell på engelska)", "Tabell över alternativ för Copilot-krediter (per användning, kapacitetspaket, P3, AI Flex Plan) för EA-, MCA-E-, direkt online- och CSP-kunder, före och efter 1 januari 2027."],
+  da: ["Hvad hver kundetype kan købe (tabel på engelsk)", "Tabel over muligheder for Copilot-kreditter (forbrug, kapacitetspakker, P3, AI Flex Plan) for EA-, MCA-E-, direkte online- og CSP-kunder, før og efter 1. januar 2027."],
+  fi: ["Mitä kukin asiakastyyppi voi ostaa (taulukko englanniksi)", "Taulukko Copilot-krediittien vaihtoehdoista (käytön mukainen, kapasiteettipaketit, P3, AI Flex Plan) EA-, MCA-E-, suora verkko-osto- ja CSP-asiakkaille ennen 1.1.2027 ja sen jälkeen."],
+  et: ["Mida iga kliendi tüüp osta saab (tabel inglise keeles)", "Tabel Copiloti krediitide valikutest (kasutuspõhine, mahupaketid, P3, AI Flex Plan) EA, MCA-E, otse veebis ostvatele ja CSP klientidele enne ja pärast 1. jaanuari 2027."],
+  lv: ["Ko katrs klienta veids var iegādāties (tabula angļu valodā)", "Copilot kredītu iespēju tabula (maksa par lietojumu, jaudas pakotnes, P3, AI Flex Plan) EA, MCA-E, tiešsaistes tiešajiem un CSP klientiem pirms un pēc 2027. gada 1. janvāra."],
+  lt: ["Ką gali įsigyti kiekvieno tipo klientas (lentelė anglų kalba)", "Copilot kreditų parinkčių lentelė (mokėjimas pagal naudojimą, pajėgumų paketai, P3, AI Flex Plan) EA, MCA-E, tiesioginio pirkimo internetu ir CSP klientams iki 2027 m. sausio 1 d. ir po jos."],
+  cs: ["Co může koupit každý typ zákazníka (tabulka v angličtině)", "Tabulka možností kreditů Copilot (platba podle využití, balíčky kapacity, P3, AI Flex Plan) pro zákazníky EA, MCA-E, přímého nákupu online a CSP před 1. lednem 2027 a po něm."],
+  sk: ["Čo môže kúpiť každý typ zákazníka (tabuľka v angličtine)", "Tabuľka možností kreditov Copilot (platba podľa využitia, balíky kapacity, P3, AI Flex Plan) pre zákazníkov EA, MCA-E, priameho nákupu online a CSP pred 1. januárom 2027 a po ňom."],
+  sl: ["Kaj lahko kupi posamezna vrsta stranke (tabela v angleščini)", "Tabela možnosti kreditov Copilot (plačilo po porabi, paketi zmogljivosti, P3, AI Flex Plan) za stranke EA, MCA-E, neposrednega spletnega nakupa in CSP pred 1. januarjem 2027 in po njem."],
+  hr: ["Što može kupiti svaka vrsta klijenta (tablica na engleskom)", "Tablica opcija Copilot kredita (plaćanje prema korištenju, paketi kapaciteta, P3, AI Flex Plan) za klijente EA, MCA-E, izravne kupnje na mreži i CSP prije i nakon 1. siječnja 2027."],
+  hu: ["Mit vásárolhat az egyes ügyféltípus (angol nyelvű táblázat)", "A Copilot-kreditek lehetőségeinek táblázata (használatalapú, kapacitáscsomagok, P3, AI Flex Plan) EA, MCA-E, közvetlen online és CSP ügyfelek számára, 2027. január 1. előtt és után."],
+  ro: ["Ce poate cumpăra fiecare tip de client (tabel în engleză)", "Tabelul opțiunilor pentru creditele Copilot (plată în funcție de utilizare, pachete de capacitate, P3, AI Flex Plan) pentru clienții EA, MCA-E, direct online și CSP, înainte și după 1 ianuarie 2027."],
+  bg: ["Какво може да купи всеки вид клиент (таблица на английски)", "Таблица с вариантите за кредити за Copilot (плащане според използването, пакети капацитет, P3, AI Flex Plan) за клиенти с EA, MCA-E, директно онлайн и CSP преди и след 1 януари 2027 г."],
+  el: ["Τι μπορεί να αγοράσει κάθε τύπος πελάτη (πίνακας στα αγγλικά)", "Πίνακας επιλογών πιστώσεων Copilot (χρέωση βάσει χρήσης, πακέτα χωρητικότητας, P3, AI Flex Plan) για πελάτες EA, MCA-E, απευθείας online και CSP, πριν και μετά την 1η Ιανουαρίου 2027."]
+};
+for (const [lang, [title, alt]] of Object.entries(HELP_TABLE)) { I18N[lang].helpTableTitle = title; I18N[lang].helpTableAlt = alt; }
+
 </script>
 </head>
 <body>
@@ -2602,6 +2631,10 @@ function applyTranslations() {
   document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   const helpList = document.querySelector("#helpBox ol");
   if (helpList) helpList.insertAdjacentHTML("afterbegin", `<li>${t("helpChannel")}</li>`);
+  const helpBox = document.getElementById("helpBox");
+  helpBox.insertAdjacentHTML("beforeend",
+    `<h3>${t("helpTableTitle")}</h3>` +
+    `<a href="images/copilot-credits-changes-2027.png" target="_blank" rel="noopener"><img class="help-table" src="images/copilot-credits-changes-2027.png" alt="${t("helpTableAlt")}" loading="lazy" /></a>`);
   document.getElementById("helpToggle").textContent = t(document.getElementById("helpBox").hidden ? "helpShow" : "helpHide");
   document.getElementById("promoToggle").textContent = t(document.getElementById("promoBox").hidden ? "promoAdd" : "promoRemove");
   document.getElementById("maccLabel").textContent = t("macc", { cur: showCur() });

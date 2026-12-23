@@ -18,6 +18,8 @@ Pick how the customer buys from Microsoft (**EA**, **MCA-E**, **Direct online** 
 | P3 pre-purchase plan | All, with 5–20% tier discounts | **EA only**, list price (no tier discounts) |
 | AI Flex Plan | MCA-E only | MCA-E only |
 
+![What each customer type can buy, before and after January 1, 2027](images/copilot-credits-changes-2027.png)
+
 - **AI Flex Plan** is listed for MCA-E customers but not priced, because its price is negotiated with Microsoft.
 - **MACC shortfall** only applies to EA and MCA-E customers (an assumption: MACC is an Azure commitment those agreements carry). The field is switched off for Direct and CSP.
 - **P3 special pricing** is switched off when P3 isn't available.
