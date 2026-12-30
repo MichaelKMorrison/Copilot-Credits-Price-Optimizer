@@ -20,6 +20,8 @@ Pick how the customer buys from Microsoft (**EA**, **MCA-E**, **Direct online** 
 
 ![What each customer type can buy, before and after January 1, 2027](images/copilot-credits-changes-2027.png)
 
+The app's **How to use this tool** panel shows the same table in the selected language, with prices converted to the selected currency.
+
 - **AI Flex Plan** is listed for MCA-E customers but not priced, because its price is negotiated with Microsoft.
 - **MACC shortfall** only applies to EA and MCA-E customers (an assumption: MACC is an Azure commitment those agreements carry). The field is switched off for Direct and CSP.
 - **P3 special pricing** is switched off when P3 isn't available.

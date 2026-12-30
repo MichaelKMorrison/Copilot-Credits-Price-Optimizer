@@ -52,6 +52,20 @@
     .help { max-width:1160px; margin:0 auto 4px; line-height:1.5; font-size:14px; }
     .help h3 { margin:14px 0 4px; font-size:15px; }
     .help li { margin:3px 0; }
+    .ctable { width:100%; min-width:760px; border-collapse:separate; border-spacing:6px; table-layout:fixed; margin:4px 0; }
+    .ctable th, .ctable td { border:none; text-align:left; vertical-align:top; padding:8px 10px; border-radius:8px; }
+    .ctable thead th { background:#1d4ed8; color:#fff; text-align:center; font-size:14px; }
+    .ctable thead th small, .ctable th.trow small { display:block; font-weight:normal; font-size:11px; color:#cbd5e1; margin-top:2px; }
+    .ctable thead th.tcorner { background:transparent; color:#9ca3af; font-size:12px; text-align:left; vertical-align:bottom; width:130px; }
+    .ctable th.trow { background:#1e3a5f; color:#fff; font-size:15px; }
+    .ctable td { background:#0f172a; border:1px solid #374151; font-size:13px; line-height:1.3; }
+    .ctable .tl { display:flex; gap:6px; align-items:flex-start; margin:2px 0; }
+    .ctable .tw { flex:0 0 74px; font-size:10px; font-weight:bold; color:#9ca3af; text-transform:uppercase; padding-top:2px; }
+    .ctable .tsep { border-top:1px dashed #374151; margin:5px 0; }
+    .ty { color:#4ade80; font-weight:bold; } .tc { color:#fbbf24; font-weight:bold; } .tn { color:#f87171; font-weight:bold; }
+    .tscroll { overflow-x:auto; }
+    .help .tsub { color:#9ca3af; margin:0 0 4px; }
+    .help .tlegend, .help .tsrc { color:#9ca3af; font-size:12px; margin:4px 0; }
     .help img.help-table { display:block; width:100%; max-width:1100px; height:auto; margin:6px 0 4px; border-radius:8px; border:1px solid #374151; background:#fff; }
     .warn { color:#f87171; font-weight:bold; }
     .build { margin:8px 0 0; }
@@ -2324,6 +2338,128 @@ const HELP_TABLE = {
 };
 for (const [lang, [title, alt]] of Object.entries(HELP_TABLE)) { I18N[lang].helpTableTitle = title; I18N[lang].helpTableAlt = alt; }
 
+
+// Help-panel table: what each customer type can buy, before and after January 1, 2027 (December 2026).
+// Prices are filled in at run time in the selected currency: {v} = amount, {n} = credits, {date} = a date.
+const TB_KEYS = ["tbTitle","tbSub","tbCorner","tbPacksSub","tbP3","tbBefore","tbAfter","tbPerCredit","tbPerMonth","tbNoChange",
+  "tbTiers","tbP3EA","tbWithdrawn","tbFlexSince","tbNegotiated","tbRecommended","tbNoMargin","tbNotAnnounced",
+  "tbLegendYes","tbLegendChange","tbLegendNo","tbLegendEA","tbSource","tbCurrency"];
+const TB = {
+  en: ["Copilot Credits: what each customer can buy","Before January 1, 2027 vs. from January 1, 2027","Customer type ↓ / Option →","{n} credits","P3 pre-purchase plan","Before","From Jan 1","{v}/credit","{v}/month","No change",
+    "5–20% tier discounts","New only, list price, no renewals","Withdrawn","Since {date}","Negotiated pricing","Microsoft's recommended lead","{v}/month, no partner margin","Not announced",
+    "Available","Available, terms change","Not available","* EA-protected pricing holds until EA renewal",
+    "Source: Microsoft Partner blog, “Upcoming changes to Microsoft AI purchasing options,” December 4, 2026. Existing commitments are honored. Not an official pricing source.",
+    "Prices converted from USD list prices at the exchange rate shown under the results; estimates only."],
+  fr: ["Crédits Copilot : ce que chaque client peut acheter","Avant le 1er janvier 2027 et à partir du 1er janvier 2027","Type de client ↓ / Option →","{n} crédits","Plan de prépaiement P3","Avant","Dès le 1er janv.","{v}/crédit","{v}/mois","Aucun changement",
+    "Remises de 5 à 20 % par palier","Nouveaux achats uniquement, prix catalogue, sans renouvellement","Retiré","Depuis le {date}","Prix négocié","Option recommandée par Microsoft","{v}/mois, sans marge partenaire","Non annoncé",
+    "Disponible","Disponible, conditions modifiées","Non disponible","* Les prix protégés par un EA restent valables jusqu'au renouvellement de l'EA",
+    "Source : blog Microsoft Partner, « Upcoming changes to Microsoft AI purchasing options », 4 décembre 2026. Les engagements existants sont honorés. Ce n'est pas une source officielle de prix.",
+    "Prix convertis à partir des prix catalogue en USD au taux de change indiqué sous les résultats ; estimations uniquement."],
+  de: ["Copilot Credits: was jeder Kunde kaufen kann","Vor dem 1. Januar 2027 und ab dem 1. Januar 2027","Kundentyp ↓ / Option →","{n} Credits","P3 Pre-Purchase Plan","Vorher","Ab 1. Jan.","{v}/Credit","{v}/Monat","Keine Änderung",
+    "5–20 % Stufenrabatt","Nur Neukauf, Listenpreis, keine Verlängerung","Entfällt","Seit {date}","Verhandelter Preis","Von Microsoft empfohlen","{v}/Monat, ohne Partnermarge","Nicht angekündigt",
+    "Verfügbar","Verfügbar, geänderte Bedingungen","Nicht verfügbar","* Durch ein EA geschützte Preise gelten bis zur Verlängerung des EA",
+    "Quelle: Microsoft Partner-Blog, „Upcoming changes to Microsoft AI purchasing options“, 4. Dezember 2026. Bestehende Verpflichtungen bleiben gültig. Keine offizielle Preisquelle.",
+    "Preise aus USD-Listenpreisen zum unter den Ergebnissen angezeigten Wechselkurs umgerechnet; nur Schätzungen."],
+  es: ["Créditos de Copilot: qué puede comprar cada cliente","Antes del 1 de enero de 2027 y a partir del 1 de enero de 2027","Tipo de cliente ↓ / Opción →","{n} créditos","Plan de compra anticipada P3","Antes","Desde el 1 de ene.","{v}/crédito","{v}/mes","Sin cambios",
+    "Descuentos del 5 al 20 % por nivel","Solo compras nuevas, precio de lista, sin renovaciones","Retirado","Desde el {date}","Precio negociado","Opción recomendada por Microsoft","{v}/mes, sin margen para el socio","No anunciado",
+    "Disponible","Disponible, cambian las condiciones","No disponible","* Los precios protegidos por un EA se mantienen hasta su renovación",
+    "Fuente: blog de Microsoft Partner, “Upcoming changes to Microsoft AI purchasing options”, 4 de diciembre de 2026. Se respetan los compromisos existentes. No es una fuente oficial de precios.",
+    "Precios convertidos desde los precios de lista en USD al tipo de cambio que aparece debajo de los resultados; solo son estimaciones."],
+  nl: ["Copilot Credits: wat elke klant kan kopen","Vóór 1 januari 2027 en vanaf 1 januari 2027","Type klant ↓ / Optie →","{n} credits","P3 Pre-Purchase Plan","Vóór","Vanaf 1 jan.","{v}/credit","{v}/maand","Geen wijziging",
+    "5–20% niveaukorting","Alleen nieuwe aankopen, catalogusprijs, geen verlenging","Ingetrokken","Sinds {date}","Onderhandelde prijs","Door Microsoft aanbevolen","{v}/maand, geen partnermarge","Niet aangekondigd",
+    "Beschikbaar","Beschikbaar, gewijzigde voorwaarden","Niet beschikbaar","* Door een EA beschermde prijzen gelden tot de verlenging van de EA",
+    "Bron: Microsoft Partner-blog, ‘Upcoming changes to Microsoft AI purchasing options’, 4 december 2026. Bestaande verplichtingen blijven gelden. Geen officiële prijsbron.",
+    "Prijzen omgerekend vanuit USD-catalogusprijzen tegen de wisselkoers onder de resultaten; alleen schattingen."],
+  it: ["Crediti Copilot: cosa può acquistare ogni cliente","Prima del 1° gennaio 2027 e dal 1° gennaio 2027","Tipo di cliente ↓ / Opzione →","{n} crediti","Piano di acquisto anticipato P3","Prima","Dal 1° gen.","{v}/credito","{v}/mese","Nessuna modifica",
+    "Sconti del 5-20% per livello","Solo nuovi acquisti, prezzo di listino, nessun rinnovo","Ritirato","Dal {date}","Prezzo negoziato","Opzione consigliata da Microsoft","{v}/mese, senza margine partner","Non annunciato",
+    "Disponibile","Disponibile, condizioni modificate","Non disponibile","* I prezzi protetti da un EA restano validi fino al rinnovo dell'EA",
+    "Fonte: blog Microsoft Partner, \"Upcoming changes to Microsoft AI purchasing options\", 4 dicembre 2026. Gli impegni esistenti vengono rispettati. Non è una fonte ufficiale dei prezzi.",
+    "Prezzi convertiti dai prezzi di listino in USD al tasso di cambio indicato sotto i risultati; solo stime."],
+  pt: ["Créditos Copilot: o que cada cliente pode comprar","Antes de 1 de janeiro de 2027 e a partir de 1 de janeiro de 2027","Tipo de cliente ↓ / Opção →","{n} créditos","Plano de pré-compra P3","Antes","A partir de 1 jan.","{v}/crédito","{v}/mês","Sem alteração",
+    "Descontos de 5% a 20% por escalão","Só compras novas, preço de tabela, sem renovação","Retirado","Desde {date}","Preço negociado","Opção recomendada pela Microsoft","{v}/mês, sem margem de parceiro","Não anunciado",
+    "Disponível","Disponível, condições alteradas","Não disponível","* Os preços protegidos por um EA mantêm-se até à renovação do EA",
+    "Fonte: blogue Microsoft Partner, \"Upcoming changes to Microsoft AI purchasing options\", 4 de dezembro de 2026. Os compromissos existentes são respeitados. Não é uma fonte oficial de preços.",
+    "Preços convertidos a partir dos preços de tabela em USD à taxa de câmbio indicada abaixo dos resultados; apenas estimativas."],
+  pl: ["Kredyty Copilot: co może kupić każdy klient","Przed 1 stycznia 2027 r. i od 1 stycznia 2027 r.","Typ klienta ↓ / Opcja →","{n} kredytów","Plan przedpłaty P3","Przed","Od 1 stycznia","{v}/kredyt","{v}/mies.","Bez zmian",
+    "Rabaty progowe 5–20%","Tylko nowe zakupy, cena katalogowa, bez odnowień","Wycofany","Od {date}","Cena negocjowana","Opcja zalecana przez Microsoft","{v}/mies., bez marży partnera","Nie ogłoszono",
+    "Dostępne","Dostępne, zmienione warunki","Niedostępne","* Ceny chronione umową EA obowiązują do jej odnowienia",
+    "Źródło: blog Microsoft Partner, „Upcoming changes to Microsoft AI purchasing options”, 4 grudnia 2026 r. Istniejące zobowiązania są honorowane. To nie jest oficjalne źródło cen.",
+    "Ceny przeliczone z cen katalogowych w USD według kursu podanego pod wynikami; tylko szacunki."],
+  sv: ["Copilot-krediter: vad varje kund kan köpa","Före 1 januari 2027 och från 1 januari 2027","Kundtyp ↓ / Alternativ →","{n} krediter","P3-förköpsplan","Före","Från 1 jan.","{v}/kredit","{v}/månad","Ingen ändring",
+    "5–20 % nivårabatt","Endast nyköp, listpris, ingen förnyelse","Dras in","Sedan {date}","Förhandlat pris","Microsofts rekommenderade alternativ","{v}/månad, ingen partnermarginal","Inte aviserat",
+    "Tillgängligt","Tillgängligt, ändrade villkor","Inte tillgängligt","* Priser skyddade av ett EA gäller tills EA förnyas",
+    "Källa: Microsoft Partner-bloggen, ”Upcoming changes to Microsoft AI purchasing options”, 4 december 2026. Befintliga åtaganden gäller. Ingen officiell priskälla.",
+    "Priserna är omräknade från listpriser i USD till växelkursen under resultatet; endast uppskattningar."],
+  da: ["Copilot-kreditter: hvad hver kunde kan købe","Før 1. januar 2027 og fra 1. januar 2027","Kundetype ↓ / Mulighed →","{n} kreditter","P3-forudbetalingsplan","Før","Fra 1. jan.","{v}/kredit","{v}/måned","Ingen ændring",
+    "5-20 % niveaurabat","Kun nye køb, listepris, ingen fornyelse","Trækkes tilbage","Siden {date}","Forhandlet pris","Microsofts anbefalede valg","{v}/måned, ingen partnermargin","Ikke annonceret",
+    "Tilgængelig","Tilgængelig, ændrede vilkår","Ikke tilgængelig","* Priser beskyttet af en EA gælder til EA fornyes",
+    "Kilde: Microsoft Partner-bloggen, \"Upcoming changes to Microsoft AI purchasing options\", 4. december 2026. Eksisterende forpligtelser overholdes. Ikke en officiel priskilde.",
+    "Priserne er omregnet fra listepriser i USD til valutakursen under resultaterne; kun skøn."],
+  fi: ["Copilot-krediitit: mitä kukin asiakas voi ostaa","Ennen 1.1.2027 ja 1.1.2027 alkaen","Asiakastyyppi ↓ / Vaihtoehto →","{n} krediittiä","P3-ennakko-ostosuunnitelma","Ennen","1.1. alkaen","{v}/krediitti","{v}/kk","Ei muutosta",
+    "5–20 %:n tasoalennukset","Vain uudet ostot, listahinta, ei uusimista","Poistuu","{date} alkaen","Neuvoteltu hinta","Microsoftin suosittelema","{v}/kk, ei kumppanikatetta","Ei ilmoitettu",
+    "Saatavilla","Saatavilla, ehdot muuttuvat","Ei saatavilla","* EA:n suojaamat hinnat ovat voimassa EA:n uusimiseen asti",
+    "Lähde: Microsoft Partner -blogi, ”Upcoming changes to Microsoft AI purchasing options”, 4.12.2026. Nykyiset sitoumukset pysyvät voimassa. Ei virallinen hintalähde.",
+    "Hinnat on muunnettu USD-listahinnoista tulosten alla näkyvällä valuuttakurssilla; vain arvioita."],
+  et: ["Copiloti krediidid: mida iga klient osta saab","Enne 1. jaanuari 2027 ja alates 1. jaanuarist 2027","Kliendi tüüp ↓ / Valik →","{n} krediiti","P3 ettemaksuplaan","Enne","Alates 1. jaan","{v}/krediit","{v}/kuu","Muutuseta",
+    "5–20% tasemeallahindlus","Ainult uued ostud, hinnakirja hind, pikendamiseta","Kaotatakse","Alates {date}","Läbiräägitud hind","Microsofti soovitatud valik","{v}/kuu, ilma partneri marginaalita","Pole teatatud",
+    "Saadaval","Saadaval, tingimused muutuvad","Pole saadaval","* EA-ga kaitstud hinnad kehtivad EA pikendamiseni",
+    "Allikas: Microsoft Partneri blogi „Upcoming changes to Microsoft AI purchasing options“, 4. detsember 2026. Olemasolevad kohustused kehtivad. Pole ametlik hinnaallikas.",
+    "Hinnad on teisendatud USD hinnakirjahindadest tulemuste all näidatud vahetuskursiga; ainult hinnangud."],
+  lv: ["Copilot kredīti: ko katrs klients var iegādāties","Pirms 2027. gada 1. janvāra un no 2027. gada 1. janvāra","Klienta veids ↓ / Iespēja →","{n} kredīti","P3 priekšapmaksas plāns","Pirms","No 1. janv.","{v}/kredīts","{v}/mēnesī","Bez izmaiņām",
+    "5–20% līmeņu atlaides","Tikai jauni pirkumi, cenrāža cena, bez atjaunošanas","Atcelts","Kopš {date}","Saskaņota cena","Microsoft ieteiktā iespēja","{v}/mēnesī, bez partnera uzcenojuma","Nav paziņots",
+    "Pieejams","Pieejams, mainās nosacījumi","Nav pieejams","* EA aizsargātās cenas ir spēkā līdz EA atjaunošanai",
+    "Avots: Microsoft Partner emuārs “Upcoming changes to Microsoft AI purchasing options”, 2026. gada 4. decembris. Esošās saistības tiek ievērotas. Tas nav oficiāls cenu avots.",
+    "Cenas pārrēķinātas no USD cenrāža cenām pēc kursa, kas norādīts zem rezultātiem; tikai aplēses."],
+  lt: ["Copilot kreditai: ką gali įsigyti kiekvienas klientas","Iki 2027 m. sausio 1 d. ir nuo 2027 m. sausio 1 d.","Kliento tipas ↓ / Parinktis →","{n} kreditų","P3 išankstinio pirkimo planas","Iki","Nuo sausio 1 d.","{v}/kreditas","{v}/mėn.","Be pakeitimų",
+    "5–20 % lygių nuolaidos","Tik nauji pirkiniai, kainoraščio kaina, be atnaujinimo","Panaikinama","Nuo {date}","Suderinta kaina","Microsoft rekomenduojama parinktis","{v}/mėn., be partnerio maržos","Nepaskelbta",
+    "Prieinama","Prieinama, keičiasi sąlygos","Neprieinama","* EA apsaugotos kainos galioja iki EA atnaujinimo",
+    "Šaltinis: Microsoft Partner tinklaraštis „Upcoming changes to Microsoft AI purchasing options“, 2026 m. gruodžio 4 d. Esami įsipareigojimai vykdomi. Tai nėra oficialus kainų šaltinis.",
+    "Kainos perskaičiuotos iš USD kainoraščio kainų pagal kursą, nurodytą po rezultatais; tik įverčiai."],
+  cs: ["Kredity Copilot: co může koupit každý zákazník","Před 1. lednem 2027 a od 1. ledna 2027","Typ zákazníka ↓ / Možnost →","{n} kreditů","Plán předplacení P3","Před","Od 1. ledna","{v}/kredit","{v}/měsíc","Beze změny",
+    "Slevy 5–20 % podle úrovně","Jen nové nákupy, ceníková cena, bez prodloužení","Ruší se","Od {date}","Vyjednaná cena","Doporučeno Microsoftem","{v}/měsíc, bez marže partnera","Neoznámeno",
+    "K dispozici","K dispozici, mění se podmínky","Není k dispozici","* Ceny chráněné smlouvou EA platí do jejího prodloužení",
+    "Zdroj: blog Microsoft Partner „Upcoming changes to Microsoft AI purchasing options“, 4. prosince 2026. Stávající závazky zůstávají v platnosti. Nejde o oficiální cenový zdroj.",
+    "Ceny přepočtené z ceníkových cen v USD kurzem uvedeným pod výsledky; pouze odhady."],
+  sk: ["Kredity Copilot: čo môže kúpiť každý zákazník","Pred 1. januárom 2027 a od 1. januára 2027","Typ zákazníka ↓ / Možnosť →","{n} kreditov","Plán predplatenia P3","Pred","Od 1. januára","{v}/kredit","{v}/mesiac","Bez zmeny",
+    "Zľavy 5 – 20 % podľa úrovne","Len nové nákupy, cenníková cena, bez predĺženia","Ruší sa","Od {date}","Vyjednaná cena","Odporúčané Microsoftom","{v}/mesiac, bez marže partnera","Neoznámené",
+    "K dispozícii","K dispozícii, menia sa podmienky","Nie je k dispozícii","* Ceny chránené zmluvou EA platia do jej predĺženia",
+    "Zdroj: blog Microsoft Partner „Upcoming changes to Microsoft AI purchasing options“, 4. decembra 2026. Existujúce záväzky zostávajú v platnosti. Nejde o oficiálny cenový zdroj.",
+    "Ceny prepočítané z cenníkových cien v USD kurzom uvedeným pod výsledkami; len odhady."],
+  sl: ["Krediti Copilot: kaj lahko kupi posamezna stranka","Pred 1. januarjem 2027 in od 1. januarja 2027","Vrsta stranke ↓ / Možnost →","{n} kreditov","Načrt predplačila P3","Pred","Od 1. jan.","{v}/kredit","{v}/mesec","Brez sprememb",
+    "Popusti 5–20 % glede na raven","Samo novi nakupi, cenik, brez podaljšanja","Ukinjeno","Od {date}","Dogovorjena cena","Microsoftova priporočena možnost","{v}/mesec, brez marže partnerja","Ni objavljeno",
+    "Na voljo","Na voljo, spremenjeni pogoji","Ni na voljo","* Cene, zaščitene z EA, veljajo do podaljšanja EA",
+    "Vir: blog Microsoft Partner »Upcoming changes to Microsoft AI purchasing options«, 4. december 2026. Obstoječe zaveze ostanejo v veljavi. Ni uradni vir cen.",
+    "Cene so preračunane iz cenika v USD po tečaju, prikazanem pod rezultati; samo ocene."],
+  hr: ["Copilot krediti: što svaki klijent može kupiti","Prije 1. siječnja 2027. i od 1. siječnja 2027.","Vrsta klijenta ↓ / Opcija →","{n} kredita","P3 plan pretplate","Prije","Od 1. sij.","{v}/kredit","{v}/mjesečno","Bez promjene",
+    "Popusti od 5 do 20 % po razini","Samo nove kupnje, cjenik, bez obnove","Ukida se","Od {date}","Dogovorena cijena","Microsoftova preporučena opcija","{v}/mjesečno, bez partnerske marže","Nije najavljeno",
+    "Dostupno","Dostupno, mijenjaju se uvjeti","Nije dostupno","* Cijene zaštićene EA-om vrijede do obnove EA-a",
+    "Izvor: blog Microsoft Partner, „Upcoming changes to Microsoft AI purchasing options”, 4. prosinca 2026. Postojeće obveze se poštuju. Nije službeni izvor cijena.",
+    "Cijene su preračunate iz cjenika u USD po tečaju prikazanom ispod rezultata; samo procjene."],
+  hu: ["Copilot-kreditek: mit vásárolhat az egyes ügyfél","2027. január 1. előtt és 2027. január 1-jétől","Ügyféltípus ↓ / Lehetőség →","{n} kredit","P3 előre fizetett csomag","Előtte","Jan. 1-jétől","{v}/kredit","{v}/hó","Nincs változás",
+    "5–20%-os szintkedvezmény","Csak új vásárlás, listaár, megújítás nélkül","Megszűnik","{date} óta","Egyeztetett ár","A Microsoft által ajánlott","{v}/hó, partnerárrés nélkül","Nem jelentették be",
+    "Elérhető","Elérhető, változó feltételekkel","Nem érhető el","* Az EA által védett árak az EA megújításáig érvényesek",
+    "Forrás: Microsoft Partner blog, „Upcoming changes to Microsoft AI purchasing options”, 2026. december 4. A meglévő kötelezettségvállalások érvényesek maradnak. Nem hivatalos árforrás.",
+    "Az árak az USD-listaárakból, az eredmények alatt látható árfolyamon átszámítva; csak becslések."],
+  ro: ["Credite Copilot: ce poate cumpăra fiecare client","Înainte de 1 ianuarie 2027 și de la 1 ianuarie 2027","Tipul clientului ↓ / Opțiune →","{n} credite","Plan de achiziție anticipată P3","Înainte","De la 1 ian.","{v}/credit","{v}/lună","Fără schimbări",
+    "Reduceri de 5–20% pe niveluri","Doar achiziții noi, preț de listă, fără reînnoire","Retras","Din {date}","Preț negociat","Opțiunea recomandată de Microsoft","{v}/lună, fără marjă pentru partener","Neanunțat",
+    "Disponibil","Disponibil, condiții modificate","Indisponibil","* Prețurile protejate de un EA rămân valabile până la reînnoirea EA",
+    "Sursă: blogul Microsoft Partner, „Upcoming changes to Microsoft AI purchasing options”, 4 decembrie 2026. Angajamentele existente sunt respectate. Nu este o sursă oficială de prețuri.",
+    "Prețuri convertite din prețurile de listă în USD la cursul afișat sub rezultate; doar estimări."],
+  bg: ["Кредити за Copilot: какво може да купи всеки клиент","Преди 1 януари 2027 г. и от 1 януари 2027 г.","Вид клиент ↓ / Вариант →","{n} кредита","План за предварителна покупка P3","Преди","От 1 яну.","{v}/кредит","{v}/месец","Без промяна",
+    "Отстъпки по нива 5–20%","Само нови покупки, цена по ценоразпис, без подновяване","Оттегля се","От {date}","Договорена цена","Препоръчано от Microsoft","{v}/месец, без партньорски марж","Не е обявено",
+    "Налично","Налично, с променени условия","Не е налично","* Цените, защитени с EA, важат до подновяването на EA",
+    "Източник: блог на Microsoft Partner, „Upcoming changes to Microsoft AI purchasing options“, 4 декември 2026 г. Съществуващите ангажименти се спазват. Не е официален източник на цени.",
+    "Цените са преизчислени от цените по ценоразпис в USD по курса под резултатите; само приблизителни."],
+  el: ["Πιστώσεις Copilot: τι μπορεί να αγοράσει κάθε πελάτης","Πριν από την 1η Ιανουαρίου 2027 και από την 1η Ιανουαρίου 2027","Τύπος πελάτη ↓ / Επιλογή →","{n} πιστώσεις","Πρόγραμμα προαγοράς P3","Πριν","Από 1 Ιαν.","{v}/πίστωση","{v}/μήνα","Καμία αλλαγή",
+    "Εκπτώσεις βαθμίδων 5–20%","Μόνο νέες αγορές, τιμή καταλόγου, χωρίς ανανέωση","Αποσύρεται","Από {date}","Τιμή κατόπιν διαπραγμάτευσης","Η επιλογή που προτείνει η Microsoft","{v}/μήνα, χωρίς περιθώριο συνεργάτη","Δεν έχει ανακοινωθεί",
+    "Διαθέσιμο","Διαθέσιμο, αλλάζουν οι όροι","Μη διαθέσιμο","* Οι τιμές που προστατεύονται από EA ισχύουν έως την ανανέωσή της",
+    "Πηγή: ιστολόγιο Microsoft Partner, «Upcoming changes to Microsoft AI purchasing options», 4 Δεκεμβρίου 2026. Οι υπάρχουσες δεσμεύσεις τηρούνται. Δεν αποτελεί επίσημη πηγή τιμών.",
+    "Οι τιμές έχουν μετατραπεί από τις τιμές καταλόγου σε USD με την ισοτιμία κάτω από τα αποτελέσματα· μόνο εκτιμήσεις."]
+};
+for (const [lang, vals] of Object.entries(TB)) TB_KEYS.forEach((k, i) => { I18N[lang][k] = vals[i]; });
+// The table is now translated, so drop the "(table in English)" note from the help heading.
+for (const lang of Object.keys(I18N)) if (I18N[lang].helpTableTitle) I18N[lang].helpTableTitle = I18N[lang].helpTableTitle.replace(/\s*\([^)]*\)\s*$/, "");
+
 </script>
 </head>
 <body>
@@ -2631,10 +2767,8 @@ function applyTranslations() {
   document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   const helpList = document.querySelector("#helpBox ol");
   if (helpList) helpList.insertAdjacentHTML("afterbegin", `<li>${t("helpChannel")}</li>`);
-  const helpBox = document.getElementById("helpBox");
-  helpBox.insertAdjacentHTML("beforeend",
-    `<h3>${t("helpTableTitle")}</h3>` +
-    `<a href="images/copilot-credits-changes-2027.png" target="_blank" rel="noopener"><img class="help-table" src="images/copilot-credits-changes-2027.png" alt="${t("helpTableAlt")}" loading="lazy" /></a>`);
+  document.getElementById("helpBox").insertAdjacentHTML("beforeend", `<div id="helpTableBox"></div>`);
+  renderHelpTable();
   document.getElementById("helpToggle").textContent = t(document.getElementById("helpBox").hidden ? "helpShow" : "helpHide");
   document.getElementById("promoToggle").textContent = t(document.getElementById("promoBox").hidden ? "promoAdd" : "promoRemove");
   document.getElementById("maccLabel").textContent = t("macc", { cur: showCur() });
@@ -2642,6 +2776,45 @@ function applyTranslations() {
   const bd = document.getElementById("build-date");
   if (bd.dataset.date) bd.textContent = new Intl.DateTimeFormat(locale(), { dateStyle: "long", timeZone: "UTC" }).format(new Date(bd.dataset.date + "T00:00:00Z"));
   updatePromoHint();
+}
+
+// Help-panel table: what each customer type can buy, before and from January 1, 2027.
+// Built from the translations and shown in the selected currency (estimated from USD list prices).
+// Rows are in priority order: CSP first.
+function renderHelpTable() {
+  const box = document.getElementById("helpTableBox");
+  if (!box) return;
+  const conv = showCur() !== "USD";
+  const perCredit = t("tbPerCredit", { v: fmtMoney(PAYG_PRICE, conv ? 4 : 2) });
+  const month = usd => t("tbPerMonth", { v: fmtMoney(usd, conv ? 2 : 0) });
+  const flexDate = new Intl.DateTimeFormat(locale(), { dateStyle: "long", timeZone: "UTC" }).format(new Date("2026-11-17T00:00:00Z"));
+  const Y = txt => `<span class="ty">✓ ${txt}</span>`;
+  const C = txt => `<span class="tc">✓ ${txt}</span>`;
+  const N = (txt = "") => `<span class="tn">✗${txt ? " " + txt : ""}</span>`;
+  const cell = (before, after) => `<td><div class="tl"><span class="tw">${t("tbBefore")}</span>${before}</div>` +
+    `<div class="tsep"></div><div class="tl"><span class="tw">${t("tbAfter")}</span>${after}</div></td>`;
+  const longName = key => t(key).replace(/\s*\([^)]*\)\s*$/, "");
+  const head = (code, key) => `<th class="trow">${code}<small>${longName(key)}</small></th>`;
+  const payg = () => cell(Y(perCredit), Y(t("tbNoChange")));
+  const packs = (afterTxt) => cell(Y(month(PACK_PRICES.before)), C(afterTxt));
+  const tiers = Y(t("tbTiers"));
+  const rows = [
+    [head("CSP", "chCSP"), cell(Y(perCredit), Y(t("tbRecommended"))),
+      cell(Y(month(PACK_PRICES.before)), C(t("tbNoMargin", { v: fmtMoney(PACK_PRICES.after, conv ? 2 : 0) }))),
+      cell(tiers, N(t("tbWithdrawn"))), cell(N(), N(t("tbNotAnnounced")))],
+    [head("MCA-E", "chMCAE"), payg(), packs(month(PACK_PRICES.after)), cell(tiers, N(t("tbWithdrawn"))),
+      cell(Y(t("tbFlexSince", { date: flexDate })), Y(t("tbNegotiated")))],
+    [`<th class="trow">${t("chDirect")}</th>`, payg(), packs(month(PACK_PRICES.after)), cell(tiers, N(t("tbWithdrawn"))), cell(N(), N())],
+    [head("EA", "chEA"), payg(), packs(month(PACK_PRICES.after) + "*"), cell(tiers, C(t("tbP3EA"))), cell(N(), N())]
+  ];
+  box.innerHTML = `<h3>${t("tbTitle")}</h3><p class="tsub">${t("tbSub")}</p>
+    <div class="tscroll"><table class="ctable">
+      <thead><tr><th class="tcorner">${t("tbCorner")}</th><th>${t("optPayg")}</th>
+        <th>${t("optPacks")}<small>${t("tbPacksSub", { n: fmtInt(PACK_SIZE) })}</small></th><th>${t("tbP3")}</th><th>${t("optFlex")}</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>${r.join("")}</tr>`).join("")}</tbody>
+    </table></div>
+    <p class="tlegend"><span class="ty">✓</span> ${t("tbLegendYes")} &nbsp; <span class="tc">✓</span> ${t("tbLegendChange")} &nbsp; <span class="tn">✗</span> ${t("tbLegendNo")} &nbsp; ${t("tbLegendEA")}</p>
+    <p class="tsrc">${t("tbSource")}${conv ? " " + t("tbCurrency") : ""}</p>`;
 }
 
 function buildCountryList() {
@@ -2763,6 +2936,7 @@ function computeAndRender() {
   document.getElementById("maccLabel").textContent = t("macc", { cur: showCur() });
   updatePromoHint();
   renderRateLine();
+  renderHelpTable();
   const av = state.channel ? availability(state.channel, state.period) : null;
   renderChoices(av);
   tbody.innerHTML = "";
