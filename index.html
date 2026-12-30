@@ -2492,6 +2492,18 @@ const TB_RATE = {
 };
 for (const [lang, text] of Object.entries(TB_RATE)) I18N[lang].tbRateNote = text;
 
+
+// "Exchange rate as of" stamp in the help-panel table note (December 2026). {date} is always YYYY.MM.DD.
+const TB_ASOF = {
+  en: "Exchange rate as of {date}.", fr: "Taux de change au {date}.", de: "Wechselkurs vom {date}.", es: "Tipo de cambio al {date}.",
+  nl: "Wisselkoers per {date}.", it: "Tasso di cambio al {date}.", pt: "Taxa de câmbio a {date}.", pl: "Kurs wymiany z dnia {date}.",
+  sv: "Växelkurs per {date}.", da: "Valutakurs pr. {date}.", fi: "Valuuttakurssi {date}.", et: "Vahetuskurss seisuga {date}.",
+  lv: "Valūtas kurss uz {date}.", lt: "Valiutos kursas {date}.", cs: "Směnný kurz k {date}.", sk: "Výmenný kurz k {date}.",
+  sl: "Menjalni tečaj na dan {date}.", hr: "Tečaj na dan {date}.", hu: "Árfolyam: {date}.", ro: "Curs de schimb la {date}.",
+  bg: "Обменен курс към {date}.", el: "Συναλλαγματική ισοτιμία στις {date}."
+};
+for (const [lang, text] of Object.entries(TB_ASOF)) I18N[lang].tbAsOf = text;
+
 </script>
 </head>
 <body>
@@ -2847,7 +2859,13 @@ function renderHelpTable() {
     </table></div>
     <p class="tlegend"><span class="ty">✓</span> ${t("tbLegendYes")} &nbsp; <span class="tc">✓</span> ${t("tbLegendChange")} &nbsp; <span class="tn">✗</span> ${t("tbLegendNo")} &nbsp; ${t("tbLegendEA")}</p>
     <p class="tsrc">${t("tbSource")}${conv ? " " + t("tbCurrency") : ""}</p>
-    ${conv ? `<p class="trate">${t("tbRateNote").replace(/\[\[(.+?)\]\]/, '<a href="#rateLine" onclick="return showRate()">$1</a>')}</p>` : ""}`;
+    ${conv ? `<p class="trate"><strong>${t("tbAsOf", { date: ymdDots(state.rateDate) })}</strong> ${t("tbRateNote").replace(/\[\[(.+?)\]\]/, '<a href="#rateLine" onclick="return showRate()">$1</a>')}</p>` : ""}`;
+}
+
+// YYYY.MM.DD in UTC, the day the exchange rates were published (today once the day's rates are out).
+function ymdDots(d) {
+  const x = d instanceof Date && !isNaN(d) ? d : new Date();
+  return `${x.getUTCFullYear()}.${String(x.getUTCMonth() + 1).padStart(2, "0")}.${String(x.getUTCDate()).padStart(2, "0")}`;
 }
 
 // Close the help panel and scroll to the exchange rate under the Results table.
