@@ -67,6 +67,8 @@
     .help .tsub { color:#9ca3af; margin:0 0 4px; }
     .help .trate { margin:8px 0 2px; padding:6px 10px; font-size:12px; color:#fcd34d; border:1px solid #78350f; background:rgba(120,53,15,.25); border-radius:6px; }
     .help .trate a { color:#fde68a; }
+    .help h3 .ttrate { font-weight:normal; font-size:13px; color:#fcd34d; }
+    .help h3 .ttrate a { color:#fde68a; }
     .rate.flash { outline:2px solid #f59e0b; outline-offset:4px; border-radius:4px; transition:outline-color .3s; }
     .help .tlegend, .help .tsrc { color:#9ca3af; font-size:12px; margin:4px 0; }
     .help img.help-table { display:block; width:100%; max-width:1100px; height:auto; margin:6px 0 4px; border-radius:8px; border:1px solid #374151; background:#fff; }
@@ -2504,6 +2506,35 @@ const TB_ASOF = {
 };
 for (const [lang, text] of Object.entries(TB_ASOF)) I18N[lang].tbAsOf = text;
 
+
+// Continuation of the help-table title when prices are converted (December 2026).
+// {date} is YYYY.MM.DD; [[...]] becomes a link to the exchange rate under the Results table.
+const TB_TITLE_RATE = {
+  en: "exchange rate as of {date}; for current rates, see [[the price estimate]]",
+  fr: "taux de change au {date} ; pour les taux actuels, consultez [[l'estimation des prix]]",
+  de: "Wechselkurs vom {date}; aktuelle Kurse finden Sie [[in der Preisschätzung]]",
+  es: "tipo de cambio al {date}; para los tipos actuales, consulte [[la estimación de precios]]",
+  nl: "wisselkoers per {date}; actuele koersen staan [[bij de prijsschatting]]",
+  it: "tasso di cambio al {date}; per i tassi attuali, vedi [[la stima dei prezzi]]",
+  pt: "taxa de câmbio a {date}; para as taxas atuais, consulte [[a estimativa de preços]]",
+  pl: "kurs wymiany z dnia {date}; aktualne kursy znajdziesz [[w szacunku cen]]",
+  sv: "växelkurs per {date}; aktuella kurser finns [[i prisuppskattningen]]",
+  da: "valutakurs pr. {date}; aktuelle kurser står [[i prisoverslaget]]",
+  fi: "valuuttakurssi {date}; ajantasaiset kurssit näet [[hinta-arviosta]]",
+  et: "vahetuskurss seisuga {date}; kehtivad kursid leiate [[hinnangust]]",
+  lv: "valūtas kurss uz {date}; aktuālos kursus skatiet [[cenu aplēsē]]",
+  lt: "valiutos kursas {date}; dabartinius kursus rasite [[kainų įvertyje]]",
+  cs: "směnný kurz k {date}; aktuální kurzy najdete [[v cenovém odhadu]]",
+  sk: "výmenný kurz k {date}; aktuálne kurzy nájdete [[v cenovom odhade]]",
+  sl: "menjalni tečaj na dan {date}; trenutne tečaje najdete [[v oceni cen]]",
+  hr: "tečaj na dan {date}; trenutačne tečajeve pronaći ćete [[u procjeni cijena]]",
+  hu: "árfolyam: {date}; az aktuális árfolyamokat [[az árbecslésnél]] találja",
+  ro: "curs de schimb la {date}; pentru cursurile actuale, consultați [[estimarea prețurilor]]",
+  bg: "обменен курс към {date}; актуалните курсове ще намерите [[в ценовата оценка]]",
+  el: "συναλλαγματική ισοτιμία στις {date}· για τις τρέχουσες ισοτιμίες, δείτε [[την εκτίμηση τιμών]]"
+};
+for (const [lang, text] of Object.entries(TB_TITLE_RATE)) I18N[lang].tbTitleRate = text;
+
 </script>
 </head>
 <body>
@@ -2851,7 +2882,9 @@ function renderHelpTable() {
     [`<th class="trow">${t("chDirect")}</th>`, payg(), packs(month(PACK_PRICES.after)), cell(tiers, N(t("tbWithdrawn"))), cell(N(), N())],
     [head("EA", "chEA"), payg(), packs(month(PACK_PRICES.after) + "*"), cell(tiers, C(t("tbP3EA"))), cell(N(), N())]
   ];
-  box.innerHTML = `<h3>${t("tbTitle")}</h3><p class="tsub">${t("tbSub")}</p>
+  const rateLink = txt => txt.replace(/\[\[(.+?)\]\]/, '<a href="#rateLine" onclick="return showRate()">$1</a>');
+  const titleRate = conv ? ` <span class="ttrate">– ${rateLink(t("tbTitleRate", { date: ymdDots(state.rateDate) }))}</span>` : "";
+  box.innerHTML = `<h3>${t("helpTableTitle")}${titleRate}</h3><p class="tsub">${t("tbSub")}</p>
     <div class="tscroll"><table class="ctable">
       <thead><tr><th class="tcorner">${t("tbCorner")}</th><th>${t("optPayg")}</th>
         <th>${t("optPacks")}<small>${t("tbPacksSub", { n: fmtInt(PACK_SIZE) })}</small></th><th>${t("tbP3")}</th><th>${t("optFlex")}</th></tr></thead>
