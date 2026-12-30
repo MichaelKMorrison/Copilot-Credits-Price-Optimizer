@@ -65,6 +65,9 @@
     .ty { color:#4ade80; font-weight:bold; } .tc { color:#fbbf24; font-weight:bold; } .tn { color:#f87171; font-weight:bold; }
     .tscroll { overflow-x:auto; }
     .help .tsub { color:#9ca3af; margin:0 0 4px; }
+    .help .trate { margin:8px 0 2px; padding:6px 10px; font-size:12px; color:#fcd34d; border:1px solid #78350f; background:rgba(120,53,15,.25); border-radius:6px; }
+    .help .trate a { color:#fde68a; }
+    .rate.flash { outline:2px solid #f59e0b; outline-offset:4px; border-radius:4px; transition:outline-color .3s; }
     .help .tlegend, .help .tsrc { color:#9ca3af; font-size:12px; margin:4px 0; }
     .help img.help-table { display:block; width:100%; max-width:1100px; height:auto; margin:6px 0 4px; border-radius:8px; border:1px solid #374151; background:#fff; }
     .warn { color:#f87171; font-weight:bold; }
@@ -2460,6 +2463,35 @@ for (const [lang, vals] of Object.entries(TB)) TB_KEYS.forEach((k, i) => { I18N[
 // The table is now translated, so drop the "(table in English)" note from the help heading.
 for (const lang of Object.keys(I18N)) if (I18N[lang].helpTableTitle) I18N[lang].helpTableTitle = I18N[lang].helpTableTitle.replace(/\s*\([^)]*\)\s*$/, "");
 
+
+// Exchange-rate note under the help-panel table (December 2026). Shown when prices are converted from USD.
+// {link} becomes a link to the exchange rate under the Results table; [[...]] marks the link text.
+const TB_RATE = {
+  en: "Exchange rates change daily. For the latest rate, see [[the exchange rate under the price estimate results]].",
+  fr: "Les taux de change évoluent chaque jour. Pour le taux le plus récent, consultez [[le taux de change sous les résultats de l'estimation]].",
+  de: "Wechselkurse ändern sich täglich. Den aktuellen Kurs finden Sie [[unter den Ergebnissen der Preisschätzung]].",
+  es: "Los tipos de cambio varían a diario. Para ver el más reciente, consulte [[el tipo de cambio debajo de los resultados de la estimación]].",
+  nl: "Wisselkoersen veranderen dagelijks. De meest recente koers staat [[onder de resultaten van de prijsschatting]].",
+  it: "I tassi di cambio cambiano ogni giorno. Per il tasso più recente, vedi [[il tasso di cambio sotto i risultati della stima]].",
+  pt: "As taxas de câmbio mudam todos os dias. Para a taxa mais recente, consulte [[a taxa de câmbio abaixo dos resultados da estimativa]].",
+  pl: "Kursy walut zmieniają się codziennie. Najnowszy kurs znajdziesz [[pod wynikami szacunku cen]].",
+  sv: "Växelkurser ändras dagligen. Den senaste kursen finns [[under resultatet av prisuppskattningen]].",
+  da: "Valutakurser ændrer sig dagligt. Den seneste kurs står [[under resultaterne af prisoverslaget]].",
+  fi: "Valuuttakurssit muuttuvat päivittäin. Uusin kurssi näkyy [[hinta-arvion tulosten alla]].",
+  et: "Vahetuskursid muutuvad iga päev. Värskeima kursi leiate [[hinnangu tulemuste alt]].",
+  lv: "Valūtas kursi mainās katru dienu. Jaunāko kursu skatiet [[zem cenu aplēses rezultātiem]].",
+  lt: "Valiutų kursai kinta kasdien. Naujausią kursą rasite [[po kainų įverčio rezultatais]].",
+  cs: "Směnné kurzy se mění každý den. Aktuální kurz najdete [[pod výsledky cenového odhadu]].",
+  sk: "Výmenné kurzy sa menia každý deň. Aktuálny kurz nájdete [[pod výsledkami cenového odhadu]].",
+  sl: "Menjalni tečaji se spreminjajo vsak dan. Najnovejši tečaj je [[pod rezultati ocene cen]].",
+  hr: "Tečajevi se mijenjaju svakodnevno. Najnoviji tečaj pronaći ćete [[ispod rezultata procjene cijena]].",
+  hu: "Az árfolyamok naponta változnak. A legfrissebb árfolyamot [[az árbecslés eredményei alatt]] találja.",
+  ro: "Cursurile de schimb se modifică zilnic. Pentru cel mai recent curs, consultați [[cursul de sub rezultatele estimării]].",
+  bg: "Обменните курсове се променят всеки ден. Най-актуалния курс ще намерите [[под резултатите от ценовата оценка]].",
+  el: "Οι συναλλαγματικές ισοτιμίες αλλάζουν καθημερινά. Για την πιο πρόσφατη ισοτιμία, δείτε [[την ισοτιμία κάτω από τα αποτελέσματα της εκτίμησης]]."
+};
+for (const [lang, text] of Object.entries(TB_RATE)) I18N[lang].tbRateNote = text;
+
 </script>
 </head>
 <body>
@@ -2814,7 +2846,18 @@ function renderHelpTable() {
       <tbody>${rows.map(r => `<tr>${r.join("")}</tr>`).join("")}</tbody>
     </table></div>
     <p class="tlegend"><span class="ty">✓</span> ${t("tbLegendYes")} &nbsp; <span class="tc">✓</span> ${t("tbLegendChange")} &nbsp; <span class="tn">✗</span> ${t("tbLegendNo")} &nbsp; ${t("tbLegendEA")}</p>
-    <p class="tsrc">${t("tbSource")}${conv ? " " + t("tbCurrency") : ""}</p>`;
+    <p class="tsrc">${t("tbSource")}${conv ? " " + t("tbCurrency") : ""}</p>
+    ${conv ? `<p class="trate">${t("tbRateNote").replace(/\[\[(.+?)\]\]/, '<a href="#rateLine" onclick="return showRate()">$1</a>')}</p>` : ""}`;
+}
+
+// Close the help panel and scroll to the exchange rate under the Results table.
+function showRate() {
+  const box = document.getElementById("helpBox");
+  if (!box.hidden) toggleHelp();
+  const el = document.getElementById("rateLine");
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600);
+  return false;
 }
 
 function buildCountryList() {
