@@ -74,8 +74,61 @@
     .help img.help-table { display:block; width:100%; max-width:1100px; height:auto; margin:6px 0 4px; border-radius:8px; border:1px solid #374151; background:#fff; }
     .warn { color:#f87171; font-weight:bold; }
     .build { margin:8px 0 0; }
+    header { position:relative; }
+    .theme-switch { position:absolute; top:14px; right:20px; display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .theme-switch button { width:42px; height:42px; margin:0; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      background:#1e293b; color:#e5e7eb; border:1px solid #374151; }
+    .theme-switch button:hover { border-color:#93c5fd; }
+    .theme-switch button:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
+    .theme-switch #themeLabel { font-size:11px; color:#9ca3af; }
+    .ico-sun { display:none; }
+    html[data-theme="day"] .ico-sun { display:block; color:#f59e0b; }
+    html[data-theme="day"] .ico-moon { display:none; }
+    @media (max-width: 800px) { .theme-switch { top:8px; right:8px; } header h1 { padding:0 52px; } }
+
+    /* ---- Day theme ---- */
+    html[data-theme="day"] body { background:#f1f5f9; color:#1f2937; }
+    html[data-theme="day"] header p { color:#4b5563; }
+    html[data-theme="day"] header p[data-i18n="subtitle"] { color:#1f2937; }
+    html[data-theme="day"] header p.disclaimer, html[data-theme="day"] .help .trate { color:#92400e; border-color:#f59e0b; background:#fffbeb; }
+    html[data-theme="day"] .help .trate a, html[data-theme="day"] .help h3 .ttrate a { color:#b45309; }
+    html[data-theme="day"] .help h3 .ttrate { color:#92400e; }
+    html[data-theme="day"] .locale-bar label, html[data-theme="day"] .hint, html[data-theme="day"] .muted, html[data-theme="day"] .rate,
+      html[data-theme="day"] td .usd, html[data-theme="day"] footer, html[data-theme="day"] .help .tsub,
+      html[data-theme="day"] .help .tlegend, html[data-theme="day"] .help .tsrc, html[data-theme="day"] .theme-switch #themeLabel { color:#4b5563; }
+    html[data-theme="day"] .rate a { color:#1d4ed8; }
+    html[data-theme="day"] .card, html[data-theme="day"] .note { background:#ffffff; color:#1f2937; box-shadow:0 1px 3px rgba(15,23,42,.08); }
+    html[data-theme="day"] .card { border:1px solid #e2e8f0; }
+    html[data-theme="day"] input, html[data-theme="day"] select { background:#fff; color:#111827; border-color:#cbd5e1; }
+    html[data-theme="day"] button.secondary { color:#1d4ed8; border-color:#94a3b8; }
+    html[data-theme="day"] button.seg { color:#334155; border-color:#cbd5e1; background:#fff; }
+    html[data-theme="day"] button.seg[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:#fff; }
+    html[data-theme="day"] .promo { border-color:#cbd5e1; }
+    html[data-theme="day"] th, html[data-theme="day"] td { border-bottom-color:#e2e8f0; }
+    html[data-theme="day"] tr.na td { color:#9ca3af; }
+    html[data-theme="day"] .na-tag { background:#e5e7eb; color:#374151; }
+    html[data-theme="day"] .error, html[data-theme="day"] .warn { color:#b91c1c; }
+    html[data-theme="day"] .ctable thead th { background:#0f6cbd; }
+    html[data-theme="day"] .ctable thead th.tcorner { background:transparent; color:#64748b; }
+    html[data-theme="day"] .ctable th.trow { background:#e8f1fb; color:#0f172a; }
+    html[data-theme="day"] .ctable th.trow small { color:#475569; }
+    html[data-theme="day"] .ctable td { background:#f8fafc; border-color:#e2e8f0; }
+    html[data-theme="day"] .ctable .tw { color:#64748b; }
+    html[data-theme="day"] .ctable .tsep { border-top-color:#cbd5e1; }
+    html[data-theme="day"] .ty { color:#15803d; } html[data-theme="day"] .tc { color:#b45309; } html[data-theme="day"] .tn { color:#b91c1c; }
+    html[data-theme="day"] .theme-switch button { background:#fff; color:#334155; border-color:#cbd5e1; }
+
     footer { max-width:1200px; margin:auto; padding:0 20px 20px; color:#9ca3af; font-size:12px; }
   </style>
+  <script>
+    // Day/night theme: saved choice, else the device setting, else night.
+    (function () {
+      let th = null;
+      try { th = localStorage.getItem("cco.theme"); } catch (e) {}
+      if (th !== "day" && th !== "night") th = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "day" : "night";
+      document.documentElement.dataset.theme = th;
+    })();
+  </script>
   <script id="i18n">
 // Translations for the Copilot Credits Price Optimizer.
 // Keys missing from a language fall back to English. {placeholders} are filled in at run time.
@@ -2535,10 +2588,45 @@ const TB_TITLE_RATE = {
 };
 for (const [lang, text] of Object.entries(TB_TITLE_RATE)) I18N[lang].tbTitleRate = text;
 
+
+// Day/night theme switch (December 2026): [day label, night label, button tooltip].
+const THEME_TXT = {
+  en: ["Day", "Night", "Switch between day and night themes"],
+  fr: ["Jour", "Nuit", "Basculer entre les thèmes jour et nuit"],
+  de: ["Tag", "Nacht", "Zwischen Tag- und Nachtdesign wechseln"],
+  es: ["Día", "Noche", "Cambiar entre los temas de día y de noche"],
+  nl: ["Dag", "Nacht", "Wisselen tussen dag- en nachtthema"],
+  it: ["Giorno", "Notte", "Passa dal tema giorno al tema notte"],
+  pt: ["Dia", "Noite", "Alternar entre os temas de dia e de noite"],
+  pl: ["Dzień", "Noc", "Przełącz między motywem dziennym a nocnym"],
+  sv: ["Dag", "Natt", "Växla mellan dag- och nattema"],
+  da: ["Dag", "Nat", "Skift mellem dag- og nattema"],
+  fi: ["Päivä", "Yö", "Vaihda päivä- ja yöteeman välillä"],
+  et: ["Päev", "Öö", "Vaheta päeva- ja öökujundust"],
+  lv: ["Diena", "Nakts", "Pārslēgt dienas un nakts motīvu"],
+  lt: ["Diena", "Naktis", "Perjungti dienos ir nakties temą"],
+  cs: ["Den", "Noc", "Přepnout mezi denním a nočním motivem"],
+  sk: ["Deň", "Noc", "Prepnúť medzi denným a nočným motívom"],
+  sl: ["Dan", "Noč", "Preklopi med dnevno in nočno temo"],
+  hr: ["Dan", "Noć", "Prebaci između dnevne i noćne teme"],
+  hu: ["Nappal", "Éjszaka", "Váltás a nappali és az éjszakai téma között"],
+  ro: ["Zi", "Noapte", "Comutați între tema de zi și cea de noapte"],
+  bg: ["Ден", "Нощ", "Превключване между дневна и нощна тема"],
+  el: ["Ημέρα", "Νύχτα", "Εναλλαγή μεταξύ ημερήσιου και νυχτερινού θέματος"]
+};
+for (const [lang, [day, night, aria]] of Object.entries(THEME_TXT)) Object.assign(I18N[lang], { themeDay: day, themeNight: night, themeAria: aria });
+
 </script>
 </head>
 <body>
 <header>
+  <div class="theme-switch">
+    <button type="button" id="themeToggle" onclick="toggleTheme()">
+      <svg class="ico-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+    </button>
+    <span id="themeLabel"></span>
+  </div>
   <h1 data-i18n="title">Copilot Credits Price Optimizer</h1>
   <p class="disclaimer" data-i18n="disclaimer">This tool helps estimate costs. It isn't an official Microsoft pricing source; confirm prices with Microsoft or your partner before quoting.</p>
   <p data-i18n="subtitle"></p>
@@ -2851,6 +2939,7 @@ function applyTranslations() {
   const bd = document.getElementById("build-date");
   if (bd.dataset.date) bd.textContent = new Intl.DateTimeFormat(locale(), { dateStyle: "long", timeZone: "UTC" }).format(new Date(bd.dataset.date + "T00:00:00Z"));
   updatePromoHint();
+  renderTheme();
 }
 
 // Help-panel table: what each customer type can buy, before and from January 1, 2027.
@@ -2982,6 +3071,20 @@ function togglePromo() {
   document.getElementById("promoToggle").textContent = t(box.hidden ? "promoAdd" : "promoRemove");
   computeAndRender();
 }
+function renderTheme() {
+  const th = document.documentElement.dataset.theme === "day" ? "day" : "night";
+  const label = t(th === "day" ? "themeDay" : "themeNight");
+  document.getElementById("themeLabel").textContent = label;
+  const btn = document.getElementById("themeToggle");
+  btn.title = t("themeAria"); btn.setAttribute("aria-label", `${t("themeAria")} (${label})`);
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "day" ? "night" : "day";
+  document.documentElement.dataset.theme = next;
+  store.set("cco.theme", next);
+  renderTheme();
+}
+
 function toggleHelp() {
   const box = document.getElementById("helpBox");
   box.hidden = !box.hidden;
